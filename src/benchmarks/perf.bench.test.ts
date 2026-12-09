@@ -1,3 +1,21 @@
+/**
+ * ⚠️ M0 / D-5 处置说明（GAQ-12-03 §20.7 / 计划硬约束）
+ *
+ * 1. 本文件的 30+ 条墙钟断言（形如 `expect(elapsed).toBeLessThan(N)`）**阈值一字未改**。
+ *    GAQ-12-03 §20.7 明确禁止通过修改测试阈值掩盖真实回归。
+ * 2. 本文件测的是 `field` / `composition` / `motion` / `performance` / `worker` 等
+ *    **完全不在运行时链路上**的模块（GAP-029）。真实渲染路径基线见
+ *    ./render-path.bench.ts + ./render-path.baseline.test.ts（M0 / D-1～D-4）。
+ * 3. CI 中由独立的 `perf` job 以 `npx vitest run src/benchmarks` 执行并标
+ *    `continue-on-error: true`（环境敏感，非门禁）。但**不修改** vitest.config.ts 的
+ *    include —— 那会改变 `npm test` 语义与 A-5 基线数字（计划 D-5 硬约束）。
+ *    因此本文件仍会随 `npm test` 运行；墙钟断言的稳定性风险登记为 GAP-028 / R-05。
+ *
+ * TODO(M5-01): 接入真实 benchmark 框架（固定迭代次数 + 预热 + 置信区间 +
+ *   CPU 频率/散热归一化），替换本文件的「单次墙钟 < N ms」模式。
+ *   届时本文件的墙钟断言应迁移为预算门禁（budget gate），而非删除。
+ */
+
 import { describe, it, expect } from 'vitest'
 import { createSeed } from '../core/seed'
 import { createSimplexNoise } from '../field/noise'

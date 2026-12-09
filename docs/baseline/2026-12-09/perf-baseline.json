@@ -1,0 +1,335 @@
+{
+  "schema": "gaq.perf-baseline/1",
+  "generatedBy": "M0 / D-3 (src/benchmarks/render-path.baseline.test.ts)",
+  "honesty": {
+    "rasterizationIncluded": false,
+    "statement": "本基线不含光栅化成本。frame.cpu_duration 是 CPU 侧命令提交时间，不是 GPU 执行时间。",
+    "unavailableMetrics": [
+      "gaq.renderer.frame.gpu_duration",
+      "gaq.renderer.frame.interval"
+    ],
+    "note": "以上指标在无 GPU 计时、无真实 rAF 节流的 node 环境下不可测量，按 GAQ-06-01 §5.3 / GAQ-06-06 §5.2 记为 \"Unavailable\"，不得记为 0。"
+  },
+  "constants": {
+    "seed": 20261209,
+    "seedIsFixed": true,
+    "viewport": {
+      "width": 1280,
+      "height": 720,
+      "dpr": 1
+    },
+    "runtime": {
+      "node": "v24.13.0"
+    }
+  },
+  "scenarios": [
+    {
+      "scenario": "flow",
+      "preset": "flow",
+      "stress": "curve layer 数量最多（预期 12）",
+      "metrics": {
+        "gaq.runtime.initialization.duration": 0.718,
+        "gaq.scene.build.duration": 0.512,
+        "gaq.renderer.frame.cpu_duration": 0.577,
+        "gaq.renderer.frame.gpu_duration": "Unavailable",
+        "gaq.renderer.frame.interval": "Unavailable",
+        "gaq.renderer.frame.draw_call_count": 25,
+        "gaq.renderer.frame.shadow_op_count": 25,
+        "gaq.renderer.frame.point_allocation_count": 7200,
+        "gaq.scene.layer_count": 12
+      },
+      "provenance": {
+        "gaq.runtime.initialization.duration": "measured",
+        "gaq.scene.build.duration": "derived",
+        "gaq.renderer.frame.cpu_duration": "measured",
+        "gaq.renderer.frame.gpu_duration": "Unavailable",
+        "gaq.renderer.frame.interval": "Unavailable",
+        "gaq.renderer.frame.draw_call_count": "measured",
+        "gaq.renderer.frame.shadow_op_count": "measured",
+        "gaq.renderer.frame.point_allocation_count": "estimated",
+        "gaq.scene.layer_count": "measured"
+      },
+      "frameCpuDurationMs": {
+        "samples": 29,
+        "mean": 0.577,
+        "p50": 0.536,
+        "p95": 0.834,
+        "p99": 0.985,
+        "min": 0.385,
+        "max": 1.62
+      },
+      "ctxCallBreakdown": {
+        "bezierCurveTo": 215280,
+        "save": 1110,
+        "restore": 1110,
+        "beginPath": 720,
+        "moveTo": 720,
+        "stroke": 720,
+        "setTransform": 30,
+        "clearRect": 30,
+        "scale": 1
+      },
+      "ctxSetBreakdown": {
+        "globalAlpha": 720,
+        "shadowBlur": 720,
+        "strokeStyle": 720,
+        "lineWidth": 720,
+        "lineCap": 720,
+        "lineJoin": 720,
+        "globalCompositeOperation": 360,
+        "shadowColor": 360
+      },
+      "unplannedCtxMembers": [],
+      "requiredButNotExercised": [
+        "lineTo",
+        "closePath",
+        "fill",
+        "arc",
+        "createLinearGradient",
+        "createRadialGradient"
+      ],
+      "sceneFacts": {
+        "layerCount": 12,
+        "drawCommandCount": 12,
+        "sampleCallCount": 348,
+        "sampledPointCount": 104400,
+        "expectedLayers": 12,
+        "layerCountMatchesExpectation": true
+      },
+      "unavailable": {
+        "gaq.renderer.frame.gpu_duration": "node stub-ctx 无 GPU 计时；记为 Unavailable 而非 0（GAQ-06-01 §5.3 / PGOV-014）",
+        "gaq.renderer.frame.interval": "rAF 由 harness 手动驱动，无真实帧间隔；记为 Unavailable 而非 0（GAQ-06-06 §5.2）"
+      }
+    },
+    {
+      "scenario": "mesh",
+      "preset": "mesh",
+      "stress": "layer 分配最差（预期 20）",
+      "metrics": {
+        "gaq.runtime.initialization.duration": 0.32,
+        "gaq.scene.build.duration": 0.294,
+        "gaq.renderer.frame.cpu_duration": 0.741,
+        "gaq.renderer.frame.gpu_duration": "Unavailable",
+        "gaq.renderer.frame.interval": "Unavailable",
+        "gaq.renderer.frame.draw_call_count": 41,
+        "gaq.renderer.frame.shadow_op_count": 41,
+        "gaq.renderer.frame.point_allocation_count": 12000,
+        "gaq.scene.layer_count": 20
+      },
+      "provenance": {
+        "gaq.runtime.initialization.duration": "measured",
+        "gaq.scene.build.duration": "derived",
+        "gaq.renderer.frame.cpu_duration": "measured",
+        "gaq.renderer.frame.gpu_duration": "Unavailable",
+        "gaq.renderer.frame.interval": "Unavailable",
+        "gaq.renderer.frame.draw_call_count": "measured",
+        "gaq.renderer.frame.shadow_op_count": "measured",
+        "gaq.renderer.frame.point_allocation_count": "estimated",
+        "gaq.scene.layer_count": "measured"
+      },
+      "frameCpuDurationMs": {
+        "samples": 29,
+        "mean": 0.741,
+        "p50": 0.672,
+        "p95": 0.998,
+        "p99": 1.195,
+        "min": 0.657,
+        "max": 1.238
+      },
+      "ctxCallBreakdown": {
+        "bezierCurveTo": 358800,
+        "save": 1830,
+        "restore": 1830,
+        "beginPath": 1200,
+        "moveTo": 1200,
+        "stroke": 1200,
+        "setTransform": 30,
+        "clearRect": 30,
+        "scale": 1
+      },
+      "ctxSetBreakdown": {
+        "globalAlpha": 1200,
+        "shadowBlur": 1200,
+        "strokeStyle": 1200,
+        "lineWidth": 1200,
+        "lineCap": 1200,
+        "lineJoin": 1200,
+        "globalCompositeOperation": 600,
+        "shadowColor": 600
+      },
+      "unplannedCtxMembers": [],
+      "requiredButNotExercised": [
+        "lineTo",
+        "closePath",
+        "fill",
+        "arc",
+        "createLinearGradient",
+        "createRadialGradient"
+      ],
+      "sceneFacts": {
+        "layerCount": 20,
+        "drawCommandCount": 20,
+        "sampleCallCount": 580,
+        "sampledPointCount": 174000,
+        "expectedLayers": 20,
+        "layerCountMatchesExpectation": true
+      },
+      "unavailable": {
+        "gaq.renderer.frame.gpu_duration": "node stub-ctx 无 GPU 计时；记为 Unavailable 而非 0（GAQ-06-01 §5.3 / PGOV-014）",
+        "gaq.renderer.frame.interval": "rAF 由 harness 手动驱动，无真实帧间隔；记为 Unavailable 而非 0（GAQ-06-06 §5.2）"
+      }
+    },
+    {
+      "scenario": "orbital",
+      "preset": "orbital",
+      "stress": "shadowBlur 成本最差（预期 70 point）",
+      "metrics": {
+        "gaq.runtime.initialization.duration": 0.203,
+        "gaq.scene.build.duration": 0.176,
+        "gaq.renderer.frame.cpu_duration": 0.059,
+        "gaq.renderer.frame.gpu_duration": "Unavailable",
+        "gaq.renderer.frame.interval": "Unavailable",
+        "gaq.renderer.frame.draw_call_count": 145,
+        "gaq.renderer.frame.shadow_op_count": 72,
+        "gaq.renderer.frame.point_allocation_count": "Unavailable",
+        "gaq.scene.layer_count": 5
+      },
+      "provenance": {
+        "gaq.runtime.initialization.duration": "measured",
+        "gaq.scene.build.duration": "derived",
+        "gaq.renderer.frame.cpu_duration": "measured",
+        "gaq.renderer.frame.gpu_duration": "Unavailable",
+        "gaq.renderer.frame.interval": "Unavailable",
+        "gaq.renderer.frame.draw_call_count": "measured",
+        "gaq.renderer.frame.shadow_op_count": "measured",
+        "gaq.renderer.frame.point_allocation_count": "Unavailable",
+        "gaq.scene.layer_count": "measured"
+      },
+      "frameCpuDurationMs": {
+        "samples": 29,
+        "mean": 0.059,
+        "p50": 0.059,
+        "p95": 0.07,
+        "p99": 0.07,
+        "min": 0.049,
+        "max": 0.071
+      },
+      "ctxCallBreakdown": {
+        "save": 4380,
+        "restore": 4380,
+        "beginPath": 4200,
+        "arc": 4200,
+        "fill": 4200,
+        "setTransform": 30,
+        "clearRect": 30,
+        "scale": 1
+      },
+      "ctxSetBreakdown": {
+        "fillStyle": 4200,
+        "globalAlpha": 2250,
+        "shadowColor": 2100,
+        "shadowBlur": 2100
+      },
+      "unplannedCtxMembers": [],
+      "requiredButNotExercised": [
+        "moveTo",
+        "lineTo",
+        "bezierCurveTo",
+        "closePath",
+        "stroke",
+        "createLinearGradient",
+        "createRadialGradient"
+      ],
+      "sceneFacts": {
+        "layerCount": 5,
+        "drawCommandCount": 5,
+        "sampleCallCount": 0,
+        "sampledPointCount": 0,
+        "expectedLayers": 7,
+        "layerCountMatchesExpectation": false
+      },
+      "unavailable": {
+        "gaq.renderer.frame.gpu_duration": "node stub-ctx 无 GPU 计时；记为 Unavailable 而非 0（GAQ-06-01 §5.3 / PGOV-014）",
+        "gaq.renderer.frame.interval": "rAF 由 harness 手动驱动，无真实帧间隔；记为 Unavailable 而非 0（GAQ-06-06 §5.2）"
+      }
+    },
+    {
+      "scenario": "synthetic-60-layer",
+      "preset": "flow",
+      "stress": "合成 60-layer 最坏场景（源自 'flow'，复制倍率 5.00×）",
+      "metrics": {
+        "gaq.runtime.initialization.duration": "Unavailable",
+        "gaq.scene.build.duration": "Unavailable",
+        "gaq.renderer.frame.cpu_duration": 2.02,
+        "gaq.renderer.frame.gpu_duration": "Unavailable",
+        "gaq.renderer.frame.interval": "Unavailable",
+        "gaq.renderer.frame.draw_call_count": 121,
+        "gaq.renderer.frame.shadow_op_count": 121,
+        "gaq.renderer.frame.point_allocation_count": 180000,
+        "gaq.scene.layer_count": 60
+      },
+      "provenance": {
+        "gaq.runtime.initialization.duration": "Unavailable",
+        "gaq.scene.build.duration": "Unavailable",
+        "gaq.renderer.frame.cpu_duration": "measured",
+        "gaq.renderer.frame.gpu_duration": "Unavailable",
+        "gaq.renderer.frame.interval": "Unavailable",
+        "gaq.renderer.frame.draw_call_count": "measured",
+        "gaq.renderer.frame.shadow_op_count": "measured",
+        "gaq.renderer.frame.point_allocation_count": "estimated",
+        "gaq.scene.layer_count": "measured"
+      },
+      "frameCpuDurationMs": {
+        "samples": 30,
+        "mean": 2.02,
+        "p50": 2.007,
+        "p95": 2.112,
+        "p99": 2.126,
+        "min": 1.948,
+        "max": 2.24
+      },
+      "ctxCallBreakdown": {
+        "bezierCurveTo": 1083576,
+        "save": 5467,
+        "restore": 5467,
+        "beginPath": 3624,
+        "moveTo": 3624,
+        "stroke": 3624,
+        "setTransform": 31,
+        "clearRect": 31,
+        "scale": 2
+      },
+      "ctxSetBreakdown": {
+        "globalAlpha": 3624,
+        "shadowBlur": 3624,
+        "strokeStyle": 3624,
+        "lineWidth": 3624,
+        "lineCap": 3624,
+        "lineJoin": 3624,
+        "globalCompositeOperation": 1812,
+        "shadowColor": 1812
+      },
+      "unplannedCtxMembers": [],
+      "requiredButNotExercised": [
+        "lineTo",
+        "closePath",
+        "fill",
+        "arc",
+        "createLinearGradient",
+        "createRadialGradient"
+      ],
+      "sceneFacts": {
+        "layerCount": 60,
+        "drawCommandCount": 60,
+        "sampleCallCount": 9000,
+        "sampledPointCount": 2700000,
+        "expectedLayers": 60,
+        "layerCountMatchesExpectation": true
+      },
+      "unavailable": {
+        "gaq.renderer.frame.gpu_duration": "同 D-1；合成场景亦无 GPU 计时",
+        "gaq.renderer.frame.interval": "合成场景由循环直接调用 render()，无帧间隔语义"
+      }
+    }
+  ]
+}
