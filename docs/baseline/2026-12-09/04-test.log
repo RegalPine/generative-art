@@ -1,0 +1,108 @@
+
+ RUN  v1.6.1 /Users/wangqingsong/Documents/generative-art
+
+ ✓ src/core/core.test.ts > Seed > should produce deterministic results
+ ✓ src/core/core.test.ts > Seed > should produce values in [0, 1)
+ ✓ src/core/core.test.ts > Seed > range() should produce values in [min, max)
+ ✓ src/core/core.test.ts > Seed > int() should produce integers in [min, max]
+ ✓ src/core/core.test.ts > Seed > pick() should select from array
+ ✓ src/core/core.test.ts > Seed > child() should produce a different but deterministic seed
+ ✓ src/core/core.test.ts > LifecycleStateMachine > should start in CREATED state
+ ✓ src/core/core.test.ts > LifecycleStateMachine > should follow valid transitions
+ ✓ src/core/core.test.ts > LifecycleStateMachine > should reject invalid transitions
+ ✓ src/core/core.test.ts > LifecycleStateMachine > should report canTransitionTo correctly
+ ✓ src/core/core.test.ts > LifecycleStateMachine > is() should check current state
+ ✓ src/core/core.test.ts > Config Normalization > should fill defaults for missing values
+ ✓ src/core/core.test.ts > Config Normalization > should clamp values to [0, 1]
+ ✓ src/core/core.test.ts > Config Normalization > should merge partial config with defaults
+ ✓ src/field/field.test.ts > SimplexNoise > should be deterministic
+ ✓ src/field/field.test.ts > SimplexNoise > different seeds produce different values
+ ✓ src/field/field.test.ts > SimplexNoise > should return values in approximately [-1, 1]
+ ✓ src/field/field.test.ts > SimplexNoise > supports 3D noise
+ ✓ src/field/field.test.ts > FractalNoise > should be deterministic
+ ✓ src/field/field.test.ts > FractalNoise > should normalize output to approximately [-1, 1]
+ ✓ src/field/field.test.ts > ScalarNoiseField > should sample a scalar value
+ ✓ src/field/field.test.ts > VectorNoiseField > should sample a vector value
+ ✓ src/field/field.test.ts > CurlField > should produce a vector
+ ✓ src/field/field.test.ts > CurlField > should be deterministic
+ ✓ src/field/field.test.ts > ForceField > attractor pulls toward center
+ ✓ src/field/field.test.ts > ForceField > repulsor pushes away from center
+ ✓ src/field/field.test.ts > ForceField > directional produces uniform field
+ ✓ src/field/field.test.ts > ForceField > vortex produces rotational flow
+ ✓ src/field/field.test.ts > CompositeField > should sum multiple fields
+ ✓ src/field/field.test.ts > Falloff > constant falloff returns full value
+ ✓ src/field/field.test.ts > Falloff > linear falloff at edge returns 0
+ ✓ src/field/field.test.ts > Falloff > linear falloff at center returns full value
+ ✓ src/field/field.test.ts > Falloff > beyond radius returns 0
+ ✓ src/geometry/geometry.test.ts > Polyline > should interpolate between points
+ ✓ src/geometry/geometry.test.ts > Polyline > should have correct length
+ ✓ src/geometry/geometry.test.ts > Polyline > sample should produce uniform points
+ ✓ src/geometry/geometry.test.ts > Polyline > transform should not modify original
+ ✓ src/geometry/geometry.test.ts > QuadraticBezier > endpoints match control points
+ ✓ src/geometry/geometry.test.ts > QuadraticBezier > should have positive length
+ ✓ src/geometry/geometry.test.ts > CubicBezier > endpoints match control points
+ ✓ src/geometry/geometry.test.ts > Spline > passes through control points
+ ✓ src/geometry/geometry.test.ts > Spline > should throw for < 2 points
+ ✓ src/geometry/geometry.test.ts > Circle > should have correct circumference
+ ✓ src/geometry/geometry.test.ts > Circle > pointAt should trace the circle
+ ✓ src/geometry/geometry.test.ts > Circle > bounds should be correct
+ ✓ src/geometry/geometry.test.ts > Wave > should start and end at configured points
+ ✓ src/geometry/geometry.test.ts > Ribbon > should produce edge points
+ ✓ src/geometry/geometry.test.ts > DefaultGeometryGenerator > should generate deterministic geometry
+ ✓ src/geometry/geometry.test.ts > DefaultGeometryGenerator > should generate all MVP types
+ ✓ src/geometry/geometry.test.ts > DefaultGeometryGenerator > should throw for unknown type
+ ✓ src/visual-regression.test.ts > Visual Regression: Deterministic Seed > same seed produces identical noise field
+ ✓ src/visual-regression.test.ts > Visual Regression: Deterministic Seed > different seeds produce different noise
+ ✓ src/visual-regression.test.ts > Visual Regression: Deterministic Seed > same seed produces identical CurlField
+ ✓ src/visual-regression.test.ts > Visual Regression: Deterministic Seed > same seed produces identical Poisson distribution
+ ✓ src/visual-regression.test.ts > Visual Regression: Deterministic Seed > same seed produces identical Golden distribution
+ ✓ src/visual-regression.test.ts > Visual Regression: Deterministic Seed > same seed produces identical Spiral distribution
+ ✓ src/visual-regression.test.ts > Visual Regression: Deterministic Seed > same seed produces identical motion output
+ ✓ src/visual-regression.test.ts > Visual Regression: Color Consistency > parseHexColor produces consistent RGB
+ ✓ src/visual-regression.test.ts > Visual Regression: Color Consistency > OKLab interpolation is deterministic
+ ✓ src/visual-regression.test.ts > Visual Regression: Color Consistency > OKLab interpolation t=0 returns near start color
+ ✓ src/visual-regression.test.ts > Visual Regression: Color Consistency > OKLab interpolation t=1 returns near end color
+ ✓ src/visual-regression.test.ts > Visual Regression: Preset Consistency > FLOW_PRESET is stable across calls
+ ✓ src/visual-regression.test.ts > Visual Regression: Preset Consistency > all built-in presets have valid semantic ranges
+ ✓ src/visual-regression.test.ts > Visual Regression: Preset Consistency > preset geometry count is positive
+ ✓ src/visual-regression.test.ts > Visual Regression: Field Continuity > CurlField produces continuous vectors (nearby points → similar vectors)
+ ✓ src/visual-regression.test.ts > Visual Regression: Field Continuity > FlowField produces bounded vectors
+ ✓ src/visual-regression.test.ts > Visual Regression: Field Continuity > MagneticField produces finite vectors
+ ✓ src/visual-regression.test.ts > Visual Regression: Distribution Bounds > all distributions produce points in [0,1] × [0,1]
+ ✓ src/benchmarks/perf.bench.test.ts > Field Performance > SimplexNoise: 10,000 samples < 100ms
+ ✓ src/benchmarks/perf.bench.test.ts > Field Performance > FractalNoise: 10,000 samples < 200ms
+ ✓ src/benchmarks/perf.bench.test.ts > Field Performance > CurlField: 5,000 samples < 100ms
+ ✓ src/benchmarks/perf.bench.test.ts > Field Performance > FlowField: 5,000 samples < 100ms
+ ✓ src/benchmarks/perf.bench.test.ts > Field Performance > MagneticField: 1,000 samples < 50ms
+ ✓ src/benchmarks/perf.bench.test.ts > Field Performance > DomainWarpField: 1,000 samples < 100ms
+ ✓ src/benchmarks/perf.bench.test.ts > Composition Performance > PoissonDistribution: 500 points < 200ms
+ ✓ src/benchmarks/perf.bench.test.ts > Composition Performance > GoldenDistribution: 1000 points < 50ms
+ ✓ src/benchmarks/perf.bench.test.ts > Composition Performance > SpiralDistribution: 500 points < 20ms
+ ✓ src/benchmarks/perf.bench.test.ts > Composition Performance > applySymmetry: 200 points × 3 modes < 20ms
+ ✓ src/benchmarks/perf.bench.test.ts > Composition Performance > assignHierarchy: 500 points < 10ms
+ ✓ src/benchmarks/perf.bench.test.ts > Composition Performance > applyRhythm: 300 values × 5 modes < 20ms
+ ✓ src/benchmarks/perf.bench.test.ts > Motion Performance > OrbitMotion: 1000 updates < 20ms
+ ✓ src/benchmarks/perf.bench.test.ts > Motion Performance > PulseMotion: 1000 updates < 20ms
+ ✓ src/benchmarks/perf.bench.test.ts > Motion Performance > MotionComposer: 500 updates with 3 layers < 30ms
+ ✓ src/benchmarks/perf.bench.test.ts > Material Performance > parseHexColor: 10,000 parses < 50ms
+ ✓ src/benchmarks/perf.bench.test.ts > Material Performance > OKLab interpolation: 5,000 interpolations < 100ms
+ ✓ src/benchmarks/perf.bench.test.ts > Material Performance > MaterialStack: 1000 create + query < 20ms
+ ✓ src/benchmarks/perf.bench.test.ts > Preset Performance > validatePreset: 1000 validations < 50ms
+ ✓ src/benchmarks/perf.bench.test.ts > Preset Performance > parseVersion + compareVersions: 5000 ops < 20ms
+ ✓ src/benchmarks/perf.bench.test.ts > Preset Performance > getPerformanceConstraints: 1000 lookups < 10ms
+ ✓ src/benchmarks/perf.bench.test.ts > Performance System > FPSMonitor: 1000 ticks < 20ms
+ ✓ src/benchmarks/perf.bench.test.ts > Performance System > getTierConfig: 1000 lookups < 5ms
+ ✓ src/benchmarks/perf.bench.test.ts > Performance System > detectDevice: 100 calls < 20ms
+ ✓ src/benchmarks/perf.bench.test.ts > Performance System > detectInitialTier: 100 calls < 20ms
+ ✓ src/benchmarks/perf.bench.test.ts > Worker Protocol Performance > createWorkerRequest: 5000 requests < 20ms
+ ✓ src/benchmarks/perf.bench.test.ts > Worker Protocol Performance > getTransferables: 1000 extractions < 20ms
+ ✓ src/benchmarks/perf.bench.test.ts > Renderer Utilities Performance > createDefaultPostProcessPipeline: 500 calls < 20ms
+ ✓ src/benchmarks/perf.bench.test.ts > Renderer Utilities Performance > createBloomEffect: 1000 calls < 10ms
+ ✓ src/benchmarks/perf.bench.test.ts > Renderer Utilities Performance > createDefaultCompositePipeline: 500 calls < 20ms
+
+ Test Files  5 passed (5)
+      Tests  98 passed (98)
+   Start at  22:15:56
+   Duration  375ms (transform 286ms, setup 1ms, collect 486ms, tests 84ms, environment 0ms, prepare 328ms)
+
+JSON report written to /Users/wangqingsong/Documents/generative-art/docs/baseline/2026-12-09/04-test.json

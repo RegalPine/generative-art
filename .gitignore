@@ -8,3 +8,8 @@ coverage/
 .env.*
 .playwright/
 .playwright-cli/
+
+# 基线与治理证据目录必须进版本库（GAQ-12-03 §6 证据可追溯 / GAQ-13-02 §4.3）
+# 上方通配 *.log 会误排除 docs/baseline/** 的原始工具输出日志，此处显式豁免。
+!docs/baseline/**/*.log
+!evidence/**/*.log

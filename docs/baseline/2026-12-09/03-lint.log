@@ -1,0 +1,98 @@
+
+> @regalpine/generative-art@0.0.0 lint
+> eslint src/ --ext .ts
+
+
+/Users/wangqingsong/Documents/generative-art/src/core/runtime.ts
+  18:3  error  'createLissajous' is defined but never used. Allowed unused vars must match /^_/u          @typescript-eslint/no-unused-vars
+  19:3  error  'createRose' is defined but never used. Allowed unused vars must match /^_/u               @typescript-eslint/no-unused-vars
+  20:3  error  'createLogSpiral' is defined but never used. Allowed unused vars must match /^_/u          @typescript-eslint/no-unused-vars
+  21:3  error  'createArchimedeanSpiral' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  22:3  error  'createCycloid' is defined but never used. Allowed unused vars must match /^_/u            @typescript-eslint/no-unused-vars
+  23:3  error  'createCardioid' is defined but never used. Allowed unused vars must match /^_/u           @typescript-eslint/no-unused-vars
+  24:3  error  'createAstroid' is defined but never used. Allowed unused vars must match /^_/u            @typescript-eslint/no-unused-vars
+  25:3  error  'createAMWave' is defined but never used. Allowed unused vars must match /^_/u             @typescript-eslint/no-unused-vars
+  26:3  error  'createFMWave' is defined but never used. Allowed unused vars must match /^_/u             @typescript-eslint/no-unused-vars
+  27:3  error  'createMoire' is defined but never used. Allowed unused vars must match /^_/u              @typescript-eslint/no-unused-vars
+  28:3  error  'createFourier' is defined but never used. Allowed unused vars must match /^_/u            @typescript-eslint/no-unused-vars
+  29:3  error  'createGaussian' is defined but never used. Allowed unused vars must match /^_/u           @typescript-eslint/no-unused-vars
+  30:3  error  'createSinc' is defined but never used. Allowed unused vars must match /^_/u               @typescript-eslint/no-unused-vars
+  31:3  error  'createCatenary' is defined but never used. Allowed unused vars must match /^_/u           @typescript-eslint/no-unused-vars
+  32:3  error  'createKoch' is defined but never used. Allowed unused vars must match /^_/u               @typescript-eslint/no-unused-vars
+  33:3  error  'createDragon' is defined but never used. Allowed unused vars must match /^_/u             @typescript-eslint/no-unused-vars
+  34:3  error  'createHilbert' is defined but never used. Allowed unused vars must match /^_/u            @typescript-eslint/no-unused-vars
+  35:3  error  'createCubicBezier' is defined but never used. Allowed unused vars must match /^_/u        @typescript-eslint/no-unused-vars
+  36:3  error  'createQuadraticBezier' is defined but never used. Allowed unused vars must match /^_/u    @typescript-eslint/no-unused-vars
+
+/Users/wangqingsong/Documents/generative-art/src/geometry/math-curves.ts
+    11:7   error  'PHI' is assigned a value but never used. Allowed unused vars must match /^_/u     @typescript-eslint/no-unused-vars
+  1073:11  error  'sin2t' is assigned a value but never used. Allowed unused vars must match /^_/u   @typescript-eslint/no-unused-vars
+  1142:11  error  'sinPhi' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+
+/Users/wangqingsong/Documents/generative-art/src/renderer/canvas2d.ts
+  85:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/wangqingsong/Documents/generative-art/src/scene/math-scene-builders.ts
+    8:15  error  'Point' is defined but never used. Allowed unused vars must match /^_/u          @typescript-eslint/no-unused-vars
+  101:10  error  'makeBandLayer' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+  151:54  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  163:59  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  175:67  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  187:57  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  199:58  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  211:57  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  227:56  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  240:56  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  253:55  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  266:57  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  283:58  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  296:54  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  309:58  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  326:54  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  339:56  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  351:57  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  369:55  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  381:68  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  394:61  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  406:55  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  424:61  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  435:55  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  446:61  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  457:61  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  468:64  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  486:62  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  498:60  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  509:56  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  520:63  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  531:62  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  542:66  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  557:60  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  569:61  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  581:58  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  596:58  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  607:57  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  618:60  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  629:57  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  642:59  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  654:59  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  674:65  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  686:59  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  699:56  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  712:64  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  726:60  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  738:62  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  753:60  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  767:55  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  779:59  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  791:61  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+  805:62  error  'basePhase' is defined but never used. Allowed unused args must match /^_/u      @typescript-eslint/no-unused-vars
+
+/Users/wangqingsong/Documents/generative-art/src/tools/preset-validator/index.ts
+  68:3  warning  Unexpected console statement  no-console
+  69:3  warning  Unexpected console statement  no-console
+  75:7  warning  Unexpected console statement  no-console
+  76:7  warning  Unexpected console statement  no-console
+  78:7  warning  Unexpected console statement  no-console
+
+✖ 81 problems (75 errors, 6 warnings)
+

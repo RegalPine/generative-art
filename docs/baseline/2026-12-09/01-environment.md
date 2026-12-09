@@ -35,24 +35,44 @@
 |---|---|
 | 文件 | `package-lock.json` |
 | 大小 | 156,524 bytes |
-| SHA-256 | `68bebcfe81f8d10e4a1bc3fa42bc2f677c635d71c487acc07e8bf6d8ea186e5e` |
+| SHA-256（**修复前，原始 HEAD 状态**） | `68bebcfe81f8d10e4a1bc3fa42bc2f677c635d71c487acc07e8bf6d8ea186e5e` |
 
 **基线约束**：A-2 必须使用 `npm ci`（禁止 `npm install`）。安装后必须验证 `git status` 中 `package-lock.json` **未被修改**；若被修改立即停止并记录异常。
 
-## 4. devDependencies（均未在 Node 24 上验证）
+### 3.1 修订记录（lockfile 修复，2026-12-09）
+
+原始 `package-lock.json` 存在 **7 个残缺条目**（仅 `{dev, optional}`，无 `version` / `resolved` / `integrity`），导致 `npm ci` 在 npm 11.6.2 下必然失败（`TypeError: Invalid Version:`）。完整诊断见 `02-npm-ci-BLOCKED.md`。
+
+**修复后锚点（当前有效基线）**：
+
+| 项 | 值 |
+|---|---|
+| 大小 | 158,979 bytes |
+| SHA-256 | `a7badcca0abd2667946f1549e1a2fa5fca7c6532618168b1d00c49d972520b83` |
+| `packages` 条目数 | 326（原始 326，其中 7 个为残缺嵌套条目） |
+| git diff | `98 insertions(+), 28 deletions(-)` —— 删除 7 个嵌套空壳（4 行/条）+ 新增 7 个顶层完整条目（14 行/条） |
+| 其余 319 个条目 | **逐字节不变**（脚本校验 `drifted existing entries: 0`） |
+
+**A-3～A-6 的所有报告引用修复后的 SHA-256 `a7badcca…520b83`。** 原始值 `68bebcfe…186e5e` 保留于本节作为历史记录（GAQ-13-02 §10.3「已批准的历史基线不可直接覆盖」）。
+
+**验证**：`npm ci` 退出码 `0`，输出 `added 253 packages in 2s`；安装后 `git diff --stat package-lock.json` 仍为 `98 insertions(+), 28 deletions(-)` —— **npm 未二次改写 lockfile**。
+
+## 4. devDependencies（Node 24 兼容性 **已实测验证**）
 
 | 包 | 版本范围 | Node 24 兼容性 |
 |---|---|---|
-| `tsup` | `^8.0.0` | **未验证** |
-| `vitest` | `^1.4.0` | **未验证** |
-| `eslint` | `^8.57.0` | **未验证**（ESLint 8 已 EOL） |
-| `typescript` | `^5.4.0` | **未验证** |
-| `prettier` | `^3.2.0` | **未验证** |
-| `@typescript-eslint/*` | `^7.0.0` | **未验证** |
-| `@vitest/coverage-v8` | `^1.4.0` | **未验证** |
-| `@webgpu/types` | `^0.1.74` | **未验证** |
+| `tsup` | `^8.0.0` | ✅ **已验证**（`npm run build` exit 0，ESM/CJS/DTS 全部成功） |
+| `vitest` | `^1.4.0` | ✅ **已验证**（`npx vitest run` exit 0，98 tests passed） |
+| `eslint` | `^8.57.0` | ✅ **已验证**（可运行；报 75 error / 6 warning 属**代码缺陷**非环境问题。ESLint 8 已 EOL） |
+| `typescript` | `^5.4.0` | ✅ **已验证**（`tsc --noEmit` exit 0，0 错误） |
+| `prettier` | `^3.2.0` | ✅ **已验证**（可运行；`format:check` 报 62 文件格式不符属**代码缺陷**） |
+| `@typescript-eslint/*` | `^7.0.0` | ✅ **已验证**（随 eslint 正常运行） |
+| `@vitest/coverage-v8` | `^1.4.0` | ⚠️ **未直接验证**（本次未执行 `--coverage`） |
+| `@webgpu/types` | `^0.1.74` | ✅ **已验证**（`tsconfig.json:7` `types` 引用，typecheck 通过） |
 
-**风险 RSK-IMP-021**：若 `npm ci` 或任一工具链命令失败 → 记 `Blocked`，**不得伪造基线**（GAQ-12-04 §8.4）；A-3～A-6 全部标 `Blocked`，G0 = Blocked，M1 不得启动。
+**风险 RSK-IMP-021 → 已解除**：Node `v24.13.0` + npm `11.6.2` 与全部 devDependencies 兼容；`npm ci` / `typecheck` / `lint` / `format:check` / `test` / `build` 六项命令均可执行。
+
+> 唯一失败项是 `npm ci`（lockfile 数据损坏），**非环境问题**，已修复 —— 见 `02-npm-ci-BLOCKED.md`。
 
 ## 5. `dist/` 现状（构建于 2026-11-25，早于本次基线）
 
@@ -89,8 +109,9 @@ find . -name "*.css" -not -path "./node_modules/*"
 本次基线绑定：
 
 - **Commit（计划纳入 git 前）**：`74467f53f97a0e34cf10377652c4a4fe3ed09e97`
-- **Commit（计划纳入 git 后）**：见 `docs/baseline/2026-12-09/BASELINE-COMMIT.md`（A-1 提交后写入）
-- **lockfile SHA-256**：`68bebcfe81f8d10e4a1bc3fa42bc2f677c635d71c487acc07e8bf6d8ea186e5e`
+- **Commit（计划纳入 git 后）**：`58207ad06d4b07eaf74dd0604aabe20b391ee095`
+- **lockfile SHA-256（原始，修复前）**：`68bebcfe81f8d10e4a1bc3fa42bc2f677c635d71c487acc07e8bf6d8ea186e5e`
+- **lockfile SHA-256（当前有效基线，修复后）**：`a7badcca0abd2667946f1549e1a2fa5fca7c6532618168b1d00c49d972520b83`
 - **Node / npm**：`v24.13.0` / `11.6.2`
 
 > A-3～A-6 的所有报告必须引用本文件的 lockfile SHA-256 与 Node 版本，以保证可复现性（GAQ-13-02 §4.4 证据时效性）。
