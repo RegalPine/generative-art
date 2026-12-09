@@ -12,10 +12,13 @@ import type { FieldContext } from './field/types'
 import type { MotionState, MotionContext } from './motion/types'
 
 /**
- * Visual Regression Tests — ensures deterministic output.
+ * 跨模块确定性单元测试（seed / noise / field / distribution / motion / color / preset）。
  *
  * Same seed + same config → same output, every time.
- * This verifies the core visual pipeline produces consistent results.
+ *
+ * 注意：本文件**不含任何图像比较**（无 Golden Image、无 pixelmatch）。
+ * 真正的视觉回归（GAQ-09-07）为 Missing，M7-07 交付。
+ * 原名 `visual-regression.test.ts` 属命名失实，M0 已重命名（T0-18）。
  */
 
 const SEMANTIC = { density: 0.5, complexity: 0.5, energy: 0.5, softness: 0.5, depth: 0.5, rhythm: 0.5, turbulence: 0.3, focus: 0.5 }
@@ -23,7 +26,7 @@ const FIELD_CTX: FieldContext = { time: 0, delta: 0.016, seed: 42, viewport: { w
 const MOTION_CTX: MotionContext = { time: 1, delta: 0.016, seed: 42, viewport: { width: 800, height: 600 }, semantic: { energy: 0.5, rhythm: 0.5, turbulence: 0.3 } }
 const BASE_STATE: MotionState = { position: { x: 0.5, y: 0.5 }, rotation: 0, scale: { x: 1, y: 1 }, velocity: { x: 0, y: 0 }, angularVelocity: 0, opacity: 1 }
 
-describe('Visual Regression: Deterministic Seed', () => {
+describe('Determinism: Seed & Reproducibility', () => {
   it('same seed produces identical noise field', () => {
     const noise1 = createSimplexNoise(42)
     const noise2 = createSimplexNoise(42)
@@ -114,7 +117,7 @@ describe('Visual Regression: Deterministic Seed', () => {
   })
 })
 
-describe('Visual Regression: Color Consistency', () => {
+describe('Determinism: Color Consistency', () => {
   it('parseHexColor produces consistent RGB', () => {
     const c1 = parseHexColor('#ff6600')
     const c2 = parseHexColor('#ff6600')
@@ -149,7 +152,7 @@ describe('Visual Regression: Color Consistency', () => {
   })
 })
 
-describe('Visual Regression: Preset Consistency', () => {
+describe('Determinism: Preset Consistency', () => {
   it('FLOW_PRESET is stable across calls', () => {
     const v1 = validatePreset(FLOW_PRESET)
     const v2 = validatePreset(FLOW_PRESET)
@@ -177,7 +180,7 @@ describe('Visual Regression: Preset Consistency', () => {
   })
 })
 
-describe('Visual Regression: Field Continuity', () => {
+describe('Determinism: Field Continuity', () => {
   it('CurlField produces continuous vectors (nearby points → similar vectors)', () => {
     const field = new CurlField({ seed: 42, scale: 1.0, octaves: 2 })
 
@@ -220,7 +223,7 @@ describe('Visual Regression: Field Continuity', () => {
   })
 })
 
-describe('Visual Regression: Distribution Bounds', () => {
+describe('Determinism: Distribution Bounds', () => {
   it('all distributions produce points in [0,1] × [0,1]', () => {
     const distributions = [
       new PoissonDistribution(0.05),
