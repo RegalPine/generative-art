@@ -161,7 +161,7 @@
 - affectedPackages: `src/core`, `src/preset`｜affectedSpecifications: GAQ-01-06｜owner: Runtime 负责人
 - evidenceIds: `api-audit.md` §1 #3；`07-b7-capability-jsdoc-report.md` §2；`src/core/types.ts:129-139` JSDoc（含迁移建议 `destroy()` 后重建）｜等级 **E2**
 - description: 静默无效比抛错更危险（用户以为切换成功）。｜rootCause: 与 GAP-001/007 同源——无 Pipeline 可驱动重建｜impact: 公共 API 破坏性信任损失｜resolutionStrategy: remediate｜workPackageIds: **M1-13**（依赖 M1-09、M1-10、M1-11）
-- 解除条件：切换后场景实际变化，或按 GAQ-00-01 §3.5 改为显式抛 `NotImplemented`（M0 禁止改行为 → F-1 清单第 22 项）。
+- 解除条件：切换后场景实际变化，或按 GAQ-00-01 §3.5 改为显式抛 `NotImplemented`（M0 禁止改行为 → F-1「`setPreset` 实现」条目）。
 
 #### GAP-007 — Preset Schema 未被运行时消费（Preset 与执行脱钩）
 
@@ -439,7 +439,7 @@
 - affectedPackages: `src/core/config.ts`, `src/geometry`, `src/field`, `src/motion`｜affectedSpecifications: GAQ-01-04、GAQ-02-01｜owner: Runtime 负责人
 - evidenceIds: `api-audit.md` §1 #14；`11-d-phase-perf-baseline-report.md`；`src/determinism.test.ts`｜等级 **E2**
 - description: 「支持确定性」的声明在默认配置下不成立。｜rootCause: 追求「每次不同」的视觉效果｜impact: 缺陷不可复现、快照测试不可用｜resolutionStrategy: remediate｜workPackageIds: **M1-01、M1-11**
-- 解除条件：默认 seed 固定（或显式 `random` 开关），**M0 禁止改默认值**（F-1 清单第 20 项）。
+- 解除条件：默认 seed 固定（或显式 `random` 开关），**M0 禁止改默认值**（F-1「`seed` 默认值变更」条目）。
 
 #### GAP-034 — `stop()` 后 `start()` 静默失败，无重启能力
 
