@@ -61,11 +61,11 @@
     "web",
     "art"
   ],
-  "author": "",
+  "author": "Qingsong Wang <wangqingsong0624@gmail.com>",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": ""
+    "url": "https://github.com/RegalPine/generative-art.git"
   },
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "^7.0.0",
