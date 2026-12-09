@@ -15,17 +15,17 @@
 
 ## 2. 计划 8 项 + 第 9 项的逐条处置（每项一手证据）
 
-| # | 计划要求的修正 | 改前 | 实测证据 | 改后 |
-| --- | --- | --- | --- | --- |
-| 1 | 8 Preset → 8 具名导出 + 60 已注册 | 「**8 个内置 Preset**: flow / …」 | `src/preset/built-in.ts:890` 的 `BUILT_IN_PRESETS` **元素数 60**（脚本按 `= [` 到 `;` 逐项计数）；`src/index.ts:161-166` 具名导出恰为 8 个 | 特性列表拆成两句；代码块改为 `BUILT_IN_PRESETS.length // → 60` + `slice(0,8).map` |
-| 2 | 三渲染器自动选择 → 仅 Canvas2D 接入 | 「三种渲染器…自动选择 + Fallback 链」 | `src/core/runtime.ts:133` = `renderer = new Canvas2DRenderer()`，全文件无 `createRenderer` / 选择器调用 | 明确「WebGL / WebGPU / Selector 已实现但尚未接入（M3）」并给出行锚 |
-| 3 | 性能自适应 → 固定 tier 0 | 「4 级档位…自动设备检测 + FPS 监控 + 动态降级」 | `src/core/runtime.ts:121` = `quality: { tier: 0 as const, … }` | 特性行改为「已实现但尚未接入」；`性能系统` 小节加 ⚠ 说明 API 可独立使用但 Runtime 不调用 |
-| 4 | Worker 未接入执行链 | 「Field / Motion 计算可卸载到 Web Worker」 | `src/worker/`（`protocol.ts` / `manager.ts` / `field.ts` / `motion.ts`）存在，但 `src/core`、`src/renderer` 内无 `WorkerManager` 引用；全仓唯一 `new Worker(` 在 `src/renderer/offscreen.ts:150` | 改为「协议与 Manager 已实现，未接入执行链（M4；`Scene` 含闭包不可 `structuredClone`，GAP-030）」 |
-| 5 | 插件 Registry 未接入 | 「自定义 Geometry / Field / Motion / Material / Preset」 | `src/plugin/registry.ts:17/:33` 写入 `geometryGenerators`，唯一读取者是 `:98` 的 `getGeometryGenerator`；`grep -rn 'getGeometryGenerator' src` **排除 registry 自身后为 0 命中** | 保留可用 API 示例（已核实签名存在），追加 ⚠：注册的生成器不参与场景构建（M6，GAP-019） |
-| 6 | Auto Init 双入口导出 | 「框架适配: React / Vue / Web Component / Auto Init」 | `src/index.ts:195` = `export { autoInit } from './adapter/auto'`；`./auto` 侧见 `08-b2-c2-auto-entry-report.md` | 写明「根入口与 `./auto` 均已导出（M0 修复，此前 `src/auto.ts` 为空模块）；DOM 初始化行为待 M6-16 验证」 |
-| 7 | 六层描述暂不改 + 加指引 | 原第 1 条特性行 | ADR-IMP-009 `:5` Status = **Accepted**（G-2 需复核）；`:124` 明示「不一致持续到 M8」 | 保留原文，追加引用块指向 `docs/adr/ADR-IMP-009.md` + GAP-008 + M8 统一改写 |
-| 8 | 规模表用实测值 | 106+ / 13,000+ / 250+ / 98 / ESM ~188 KB | `find src -name '*.ts' ! -name '*.test.ts'` = **106 文件 / 16,408 行**；测试 **9 文件 / 2,296 行**；`npm run test` = **127**；E-3 = **376 导出**；`npm run build` 后 `stat`/`gzip`：ESM 282,665/56,280｜CJS 288,784/57,035｜DTS 104,022/24,759 | 全部换成实测值 + 取证文件指引 + 标注原声明不符（GAP-017） |
-| 9 | `docs/API_REFERENCE.md` 坏链 | `[docs/API_REFERENCE.md](./docs/API_REFERENCE.md)` | README 相对链接存在性扫描：`MISS docs/API_REFERENCE.md`、`MISS LICENSE` | **本批不改**，由 F-4 按 GAP-035 决议 A（恢复文件 + 历史快照声明头）处置 |
+| #   | 计划要求的修正                      | 改前                                                     | 实测证据                                                                                                                                                                                                                                       | 改后                                                                                                    |
+| --- | ----------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| 1   | 8 Preset → 8 具名导出 + 60 已注册   | 「**8 个内置 Preset**: flow / …」                        | `src/preset/built-in.ts:890` 的 `BUILT_IN_PRESETS` **元素数 60**（脚本按 `= [` 到 `;` 逐项计数）；`src/index.ts:161-166` 具名导出恰为 8 个                                                                                                     | 特性列表拆成两句；代码块改为 `BUILT_IN_PRESETS.length // → 60` + `slice(0,8).map`                       |
+| 2   | 三渲染器自动选择 → 仅 Canvas2D 接入 | 「三种渲染器…自动选择 + Fallback 链」                    | `src/core/runtime.ts:133` = `renderer = new Canvas2DRenderer()`，全文件无 `createRenderer` / 选择器调用                                                                                                                                        | 明确「WebGL / WebGPU / Selector 已实现但尚未接入（M3）」并给出行锚                                      |
+| 3   | 性能自适应 → 固定 tier 0            | 「4 级档位…自动设备检测 + FPS 监控 + 动态降级」          | `src/core/runtime.ts:121` = `quality: { tier: 0 as const, … }`                                                                                                                                                                                 | 特性行改为「已实现但尚未接入」；`性能系统` 小节加 ⚠ 说明 API 可独立使用但 Runtime 不调用                |
+| 4   | Worker 未接入执行链                 | 「Field / Motion 计算可卸载到 Web Worker」               | `src/worker/`（`protocol.ts` / `manager.ts` / `field.ts` / `motion.ts`）存在，但 `src/core`、`src/renderer` 内无 `WorkerManager` 引用；全仓唯一 `new Worker(` 在 `src/renderer/offscreen.ts:150`                                               | 改为「协议与 Manager 已实现，未接入执行链（M4；`Scene` 含闭包不可 `structuredClone`，GAP-030）」        |
+| 5   | 插件 Registry 未接入                | 「自定义 Geometry / Field / Motion / Material / Preset」 | `src/plugin/registry.ts:17/:33` 写入 `geometryGenerators`，唯一读取者是 `:98` 的 `getGeometryGenerator`；`grep -rn 'getGeometryGenerator' src` **排除 registry 自身后为 0 命中**                                                               | 保留可用 API 示例（已核实签名存在），追加 ⚠：注册的生成器不参与场景构建（M6，GAP-019）                  |
+| 6   | Auto Init 双入口导出                | 「框架适配: React / Vue / Web Component / Auto Init」    | `src/index.ts:195` = `export { autoInit } from './adapter/auto'`；`./auto` 侧见 `08-b2-c2-auto-entry-report.md`                                                                                                                                | 写明「根入口与 `./auto` 均已导出（M0 修复，此前 `src/auto.ts` 为空模块）；DOM 初始化行为待 M6-16 验证」 |
+| 7   | 六层描述暂不改 + 加指引             | 原第 1 条特性行                                          | ADR-IMP-009 `:5` Status = **Accepted**（G-2 需复核）；`:124` 明示「不一致持续到 M8」                                                                                                                                                           | 保留原文，追加引用块指向 `docs/adr/ADR-IMP-009.md` + GAP-008 + M8 统一改写                              |
+| 8   | 规模表用实测值                      | 106+ / 13,000+ / 250+ / 98 / ESM ~188 KB                 | `find src -name '*.ts' ! -name '*.test.ts'` = **106 文件 / 16,408 行**；测试 **9 文件 / 2,296 行**；`npm run test` = **127**；E-3 = **376 导出**；`npm run build` 后 `stat`/`gzip`：ESM 282,665/56,280｜CJS 288,784/57,035｜DTS 104,022/24,759 | 全部换成实测值 + 取证文件指引 + 标注原声明不符（GAP-017）                                               |
+| 9   | `docs/API_REFERENCE.md` 坏链        | `[docs/API_REFERENCE.md](./docs/API_REFERENCE.md)`       | README 相对链接存在性扫描：`MISS docs/API_REFERENCE.md`、`MISS LICENSE`                                                                                                                                                                        | **本批不改**，由 F-4 按 GAP-035 决议 A（恢复文件 + 历史快照声明头）处置                                 |
 
 附带：badge `gzip-~100KB` → `~55KB`（实测 ESM gzip 56,280 B）；架构树的 `renderer/`、
 `preset/` 注释同步为「Canvas2D 已接入 / 60 Built-in（8 具名导出）」。
@@ -49,10 +49,10 @@
 `update()`，**漏掉 `renderer` 配置项、`setPreset()`、`PresetSchema` 三项**，本补充提交已加入。
 补测证据：
 
-| 项 | 一手证据（本批实测） | 缺口 |
-| --- | --- | --- |
-| `renderer` 配置被忽略 | `src/core/types.ts:82` 声明四个取值；`grep -n '\.renderer' src/core/runtime.ts` **0 命中**（Runtime 从不读取） | GAP-005 |
-| `setPreset()` 空实现 | `src/core/runtime.ts:152-153`：`setPreset(_id)` 仅做 lifecycle 判断后返回 | GAP-006 |
+| 项                      | 一手证据（本批实测）                                                                                                                                                             | 缺口    |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `renderer` 配置被忽略   | `src/core/types.ts:82` 声明四个取值；`grep -n '\.renderer' src/core/runtime.ts` **0 命中**（Runtime 从不读取）                                                                   | GAP-005 |
+| `setPreset()` 空实现    | `src/core/runtime.ts:152-153`：`setPreset(_id)` 仅做 lifecycle 判断后返回                                                                                                        | GAP-006 |
 | `PresetSchema` 未被消费 | `runtime.ts:178` `const preset = getPreset(presetId)` → 仅在 `:179` 判空；`awk NR>=185 && NR<=260 && /preset\./` **0 命中**，实际由 `:185` 的 `switch (presetId)` 调手写 builder | GAP-007 |
 
 ## 4. 执行中发现并纠正的一处既有错误
@@ -64,12 +64,12 @@
 
 ## 5. 基线对比四项（本批零 `src` 改动）
 
-| 项 | 基线 | 本批实测 | 变化 |
-| --- | --- | --- | --- |
-| `npm run typecheck` | exit 0 | exit 0 | 无 |
-| `npm run typecheck:test` | exit 0 | exit 0 | 无 |
-| `npm run lint` | 0 error / 14 warning | 0 error / 14 warning | 无 |
-| `npm run test` | 9 files / 127 passed | 9 files / 127 passed | 无 |
+| 项                       | 基线                 | 本批实测             | 变化 |
+| ------------------------ | -------------------- | -------------------- | ---- |
+| `npm run typecheck`      | exit 0               | exit 0               | 无   |
+| `npm run typecheck:test` | exit 0               | exit 0               | 无   |
+| `npm run lint`           | 0 error / 14 warning | 0 error / 14 warning | 无   |
+| `npm run test`           | 9 files / 127 passed | 9 files / 127 passed | 无   |
 
 登记册与校验器：`tally-gaps ✓`（状态分布同步为 `resolved 7｜planned 2`）、`tally-adrs PASS 16/16`、
 `check-forbidden PASS`、Backlog 重跑后分阶段计数不变（`M0:14 M1:22 M2:4 M3:3 M4:1 M5:4 M6:2 M7:2 M8:2`）。
@@ -86,9 +86,9 @@
 
 ## 7. 遗留（不属 F-3）
 
-| 项 | 归属 | 说明 |
-| --- | --- | --- |
-| `./docs/API_REFERENCE.md` 坏链 | F-4 | GAP-035 决议 A |
-| `./LICENSE` 坏链（文件不存在，`package.json` 却声明 MIT） | B-3 提交2 | GAP-018；需用户提供版权主体，禁止我代为拟定 |
-| CHANGELOG 补 M0 修复条目 | B-3 提交2 / ADR-IMP-022 §11 步骤 4 | 与 version 决策同批 |
-| README 六层段落的最终改写 | M8 | ADR-IMP-009 §124 明示 |
+| 项                                                        | 归属                               | 说明                                        |
+| --------------------------------------------------------- | ---------------------------------- | ------------------------------------------- |
+| `./docs/API_REFERENCE.md` 坏链                            | F-4                                | GAP-035 决议 A                              |
+| `./LICENSE` 坏链（文件不存在，`package.json` 却声明 MIT） | B-3 提交2                          | GAP-018；需用户提供版权主体，禁止我代为拟定 |
+| CHANGELOG 补 M0 修复条目                                  | B-3 提交2 / ADR-IMP-022 §11 步骤 4 | 与 version 决策同批                         |
+| README 六层段落的最终改写                                 | M8                                 | ADR-IMP-009 §124 明示                       |

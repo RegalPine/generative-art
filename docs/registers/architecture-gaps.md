@@ -51,7 +51,7 @@
 | GAP-014 | Worker / OffscreenCanvas 未接入执行链                                                     | Runtime Integration Gap        | High     | P1     | integrate          | M4                        | identified                          | E2       |
 | GAP-015 | 测试体系仅 node 环境，无浏览器/契约/集成层                                                | Verification Gap               | High     | P0     | remediate          | M0 起步 / M7 收口         | in-progress                         | E4       |
 | GAP-016 | `visual-regression.test.ts` 命名与能力不符                                                | Documentation Drift            | Medium   | P1     | remediate          | M0                        | **resolved**                        | E2       |
-| GAP-017 | README 指标与实际不符                                                                     | Documentation Drift            | Medium   | P1     | remediate          | M0-10（F-3）              | **resolved**（M0 / F-3）       | E2       | E2       |
+| GAP-017 | README 指标与实际不符                                                                     | Documentation Drift            | Medium   | P1     | remediate          | M0-10（F-3）              | **resolved**（M0 / F-3） | E2       |
 | GAP-018 | 版本不一致、缺 LICENSE、repository 为空                                                   | Contract Drift                 | High     | P1     | remediate          | M0-04                     | in-progress                         | E2       |
 | GAP-019 | React / Vue Adapter 非 hooks/组件实现                                                     | Incomplete Implementation      | Medium   | P1     | refactor           | M6-08/09                  | identified                          | E1       |
 | GAP-020 | 视觉质量评价体系完全缺失                                                                  | Missing Capability             | Medium   | P2     | new                | M5 起步 / M7 收口         | identified                          | E2       |
@@ -69,7 +69,7 @@
 | GAP-032 | `FPSMonitor` 只算平均 FPS（违反 GAQ-06-01 §7.3）                                          | Incomplete Implementation      | Medium   | P1     | remediate          | M5-02                     | identified                          | E2       |
 | GAP-033 | `seed` 默认 `Date.now()`，默认路径不可复现                                                | Contract Drift                 | High     | P0     | remediate          | M1-01                     | identified                          | E2       |
 | GAP-034 | `stop()` 后 `start()` 静默失败，无重启能力                                                | Lifecycle Gap                  | Medium   | P1     | remediate          | M1-10                     | identified                          | E4       |
-| GAP-035 | `docs/API_REFERENCE.md` 被删除致 README 坏链 + §11 断链                                   | Documentation Drift            | Medium   | P1     | remediate          | M0-10（F-2/F-4）          | planned                             | E2       |
+| GAP-035 | `docs/API_REFERENCE.md` 被删除致 README 坏链 + §11 断链                                   | Documentation Drift            | Medium   | P1     | remediate          | M0-10（F-2/F-4）          | **resolved**（M0 / F-4）  | E2       |
 | GAP-036 | 4 条依赖方向违规（scene/css→`core/types`；canvas2d→`material/resolver`）                  | Dependency Violation           | High     | P0     | remediate          | M1/M2/M3                  | identified                          | E2       |
 | GAP-037 | M0 WP 编号在 GAQ-12-01 §5.2 与 PLAN §6.3 间冲突                                           | Documentation Drift            | Medium   | P1     | accept-deviation   | M0-08（ADR-IMP-020）      | analyzing                           | E1       |
 | GAP-038 | `CHANGELOG` 声明 `[2.0.0]` 与 registry 实际状态不一致                                     | Contract Drift                 | High     | P1     | remediate          | M0-04 / M8-08             | identified                          | E2       |
@@ -455,13 +455,15 @@
 
 #### GAP-035 — `docs/API_REFERENCE.md` 被 HEAD 删除致 README 坏链 + §11 断链
 
-- category: Documentation Drift｜severity: Medium｜priority: P1｜status: planned（M0-10）
+- category: Documentation Drift｜severity: Medium｜priority: P1｜status: **resolved**（M0 / F-4）
 - targetElements: README 与 GAQ-00-01 §11 的引用全部可解析
 - actualElements: `docs/API_REFERENCE.md` 已在历史 commit 中删除；`docs/writing-block.md:615-627`（GAQ-00-01 §11）指向 **11 份已删除的旧规范文件**
 - affectedPackages: `README.md`, `docs/`, `docs/writing-block.md`｜affectedSpecifications: GAQ-10-07、GAQ-00-01 §11｜owner: 文档负责人
 - evidenceIds: `git log --diff-filter=D -- docs/API_REFERENCE.md`；计划 F-2/F-4 条目；`evidence/F-2/derived/spec-index.json`（110 文件中无 API_REFERENCE）｜等级 **E2**
 - description: 文档层存在两类断链（API 文档缺失 + 规范关联表过期）。｜rootCause: 曾批量清理 docs 未回写引用｜impact: 读者与后续 ADR 引用落空｜resolutionStrategy: remediate｜workPackageIds: **M0-10（F-4 选 A：恢复 + 历史快照声明头；F-2 修 §11 断链）**
 - 解除条件：两处链接均可解析，且恢复的 API_REFERENCE 带「历史快照，非权威」声明。
+- §8.3 达成度：①②③④ ✅ —— F-4 从 `5b35032`（末次修改 **2026-10-29**，删除于 `74467f5`／2026-12-09 21:24）恢复 `docs/API_REFERENCE.md` 正文 451 行 + 20 行「历史快照，非权威」声明头（现 **471 行**）；README 链接保留并加 ⚠ 注；GAQ-00-01 §11 引用的 **14 份规范全部可在 `docs/specs/INDEX.md` 解析**（脚本核对，缺失 0）。⑤⑥ 留 G-2。取证：`docs/baseline/2026-12-09/14-f4-api-reference-report.md`
+- 残余偏差（如实登记）：计划 F-4 建议措辞为「**2026-10-07 之前**」，与 `git log` 实测的 2026-10-29 不符，声明头按实测改写；恢复件行号因声明头下移 **+20**（原 41/62 → 现 61/82）。README 的 `./LICENSE` 坏链**不属本条**，归 GAP-018 / B-3。
 
 #### GAP-036 — 4 条依赖方向违规（scene/css → `core/types`；canvas2d → `material/resolver` 等）
 
@@ -682,11 +684,17 @@ ID 范围=1..54 缺号=无
 重复 ID=无
 严重性: {"Critical":5,"High":26,"Medium":23}
 优先级: {"P0":22,"P1":27,"P2":5}
-状态: {"deferred":4,"identified":35,"analyzing":2,"resolved":6,"planned":3,"in-progress":4}
+状态: {"deferred":4,"identified":35,"analyzing":2,"resolved":8,"planned":1,"in-progress":4}
 字段缺失小节数=0
 词表违规数=0
 ✓ 自检通过
 ```
+
+> ⚠ **本代码块曾在 F-3 漏更**：GAP-017 置 `resolved` 时只同步了 §1 索引行，此处仍停留在
+> F-6 定稿时的 `resolved:6 / planned:3`。F-4 修正 GAP-035 时一并重跑并刷新为
+> `resolved:8 / planned:1`（GAP-017 + GAP-035 两次转移）。**教训：登记册内的「实测输出」快照
+> 本身也是易漂移的第二份事实**，`tally-gaps.mjs` 不校验它 —— G-1 的 CI 若要覆盖，需把该块
+> 改为脚本生成或加入比对（本批不擅自改脚本口径）。
 
 > **GAP-054 的加入过程（如实保留）**：首次加入后脚本报
 > `字段缺失小节数=1 / GAP-054 : 缺 resolutionStrategy:,workPackageIds:`，

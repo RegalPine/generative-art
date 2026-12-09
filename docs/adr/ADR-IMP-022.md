@@ -116,6 +116,8 @@ export type { AutoInitResult } from './adapter/auto'
 - **MR3**：M6（Framework Adapter / GAQ-06）重建 auto 初始化时，若引入**顶层副作用变体**
   （如 `import '.../auto'` 即自动执行），必须先修订本 ADR —— 当前决议明确**不含**该语义。
 - **MR4**：`docs/API_REFERENCE.md`（F-4 恢复件）中的 `./auto` 说明须与 §6 第 4 条口径一致。
+  —— **M0 / F-4 已满足**：恢复件 `:393` 写 `[data-generative-art]`，与 `src/adapter/auto/index.ts:45`
+  的 `querySelectorAll('canvas[data-generative-art]')` 一致；全文件 `ga-auto` 命中 **0**。
 
 ## 11. Implementation Plan
 

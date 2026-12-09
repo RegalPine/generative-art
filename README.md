@@ -169,6 +169,11 @@ canvas {
 
 完整 API 文档见 [docs/API_REFERENCE.md](./docs/API_REFERENCE.md)
 
+> ⚠ 该文件是 **2026-10-29 之前的历史快照**（曾在 `74467f5` 被删除，M0 的 F-4 恢复并加了声明头），
+> 其中的 `renderer` 配置、`setPreset()`、语义参数等描述**与当前实现不一致**。
+> 权威 API 清单是 `docs/baseline/2026-12-09/public-api-inventory.md`（376 个导出符号），
+> 并由 `src/public-api.snapshot.test.ts` 锁定。
+
 ## 项目规模
 
 | 指标 | 数值 |
