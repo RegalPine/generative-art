@@ -4,18 +4,26 @@
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
-[![Bundle Size](https://img.shields.io/badge/gzip-~100KB-orange)](./dist)
+[![Bundle Size](https://img.shields.io/badge/gzip-~55KB-orange)](./dist)
 
 ## 特性
 
 - **六层语义模型**: Geometry(形) → Field(势) → Composition(构) → Motion(变) → Material(质) → Renderer(呈现)
-- **三种渲染器**: Canvas2D / WebGL / WebGPU，自动选择 + Fallback 链
+  > 上述为**当前代码的目录分层**。目标六层定义（Geometry / Pattern / Layout / Motion / Color / Material）见
+  > [ADR-IMP-009](./docs/adr/ADR-IMP-009.md)（M0 已 Accepted，待 G-2 复核）；本段描述与实际实现的差异
+  > 登记为 GAP-008，README 的统一改写在 M8 进行，以免在决议前后反复变更。
+- **渲染器**: Canvas2D **已接入**运行时；WebGL / WebGPU / Selector 已实现但**尚未接入**（M3 接入）
+  —— 不存在自动选择与 Fallback 链（`src/core/runtime.ts:133` 直接实例化 `Canvas2DRenderer`）
 - **确定性生成**: Seed 体系，相同输入 → 相同输出
-- **8 个内置 Preset**: flow / aurora / wave / ribbon / organic / orbital / mesh / atmosphere
-- **性能自适应**: 4 级性能档位 (Tier 0-3)，自动设备检测 + FPS 监控 + 动态降级
-- **插件系统**: 自定义 Geometry / Field / Motion / Material / Preset
-- **框架适配**: React / Vue / Web Component / Auto Init
-- **Worker 并行**: Field / Motion 计算可卸载到 Web Worker
+  —— 注意：60 个 preset 中 9 个真正读取 `seed`，其余的确定性来自固定参数（GAP-040）
+- **内置 Preset**: 共 **60 个已注册**（`BUILT_IN_PRESETS`，`src/preset/built-in.ts:890`），
+  其中 **8 个具名导出**：flow / aurora / wave / ribbon / organic / orbital / mesh / atmosphere
+- **性能系统**: 4 级档位 (Tier 0-3) + 设备检测 + FPS 监控 + 动态降级**已实现但尚未接入**，
+  Runtime 当前固定 `tier: 0`（`src/core/runtime.ts:121`，M5 接入）
+- **插件系统**: Contract + Registry 已实现并导出，**未接入运行时**（M6 接入）
+- **框架适配**: React / Vue / Web Component 已导出；`autoInit` 在根入口与 `./auto` 子路径**均已导出**
+  （M0 修复，此前 `src/auto.ts` 为空模块）；DOM 自动初始化的实际行为待 M6-16 验证
+- **Worker 并行**: 协议与 Manager 已实现，**未接入执行链**（M4 接入；当前 `Scene` 含闭包不可结构化克隆，见 GAP-030）
 - **SSR 安全**: 模块加载不访问浏览器 API
 - **TypeScript strict**: 完整类型定义，ESM + CJS 双格式
 
@@ -62,15 +70,23 @@ art.destroy()
 | `turbulence` | 0-1 | 扰动强度 |
 | `focus` | 0-1 | 视觉焦点 |
 
+> ⚠ **当前这些参数不会改变画面**：`update(config)` 只做归一化并存入内部变量，未参与 Scene 构建
+> （`src/core/runtime.ts:149-151`）。这是 M0 登记的最高优先级缺口 **GAP-001**（Critical / P0），
+> 由 M1 的 Semantic Pipeline 修复。在此之前，实际生效的可调项是 `preset` 与画布尺寸。
+
 ## 内置 Preset
 
 ```typescript
 import { FLOW_PRESET, AURORA_PRESET, BUILT_IN_PRESETS } from '@regalpine/generative-art'
 
-// 8 个内置 preset
-console.log(BUILT_IN_PRESETS.map(p => p.id))
+// BUILT_IN_PRESETS 共 60 个（前 8 个同时提供具名导出）
+console.log(BUILT_IN_PRESETS.length) // → 60
+console.log(BUILT_IN_PRESETS.slice(0, 8).map((p) => p.id))
 // → ['flow', 'aurora', 'wave', 'ribbon', 'organic', 'orbital', 'mesh', 'atmosphere']
 ```
+
+其余 52 个按类别注册在同一个数组中（参数曲线、调制函数、噪声、分形等），
+可用 `listPresets()` 枚举（`src/preset/registry.ts`）。
 
 ## 性能系统
 
@@ -90,6 +106,9 @@ const adaptive = new AdaptivePerformance({ minTier: 0, maxTier: 3 })
 // 每帧调用: adaptive.update(monitor.fps)
 ```
 
+> ⚠ 以上 API 可独立使用，但 `createGenerativeArt()` 目前**不会**调用它们：
+> Runtime 以固定 `quality.tier = 0` 渲染（`src/core/runtime.ts:121`）。接入计划见 M5（GAP-013）。
+
 ## 插件系统
 
 ```typescript
@@ -104,6 +123,11 @@ pluginRegistry.install({
 })
 ```
 
+> ⚠ `install()` / `uninstall()` / `getGeometryGenerator()` 本身可用，`registerPreset` 会写入 preset
+> registry；但 `registerGeometry` / `registerField` 的注册项在 `src/` 内**消费者为 0**
+> （实测：`grep -rn 'getGeometryGenerator' src` 仅命中 registry 自身），即插件注册的生成器
+> 不会参与 `createGenerativeArt()` 的场景构建。接入计划见 M6（GAP-019）。
+
 ## CSS 变量集成
 
 ```css
@@ -114,6 +138,30 @@ canvas {
 }
 ```
 
+> ⚠ 变量解析器（`parseCSSVariables` / `createCSSObserver`）已实现并导出，但**只有
+> `src/adapter/auto` 会调用它**（`src/adapter/auto/index.ts:17`）——通过
+> `createGenerativeArt()` 创建的实例不会读取 `--ga-*`。且由于语义参数本身尚未进入
+> Scene 构建（GAP-001），当前设置这些变量不会改变画面。另外 `src/css/`（3 文件 / 228 行）
+> 在 109 份规范中无对应条目，登记为 GAP-051。
+
+## 已知限制（M0 基线，2026-12-10 实测）
+
+本节的每一条都在 `docs/registers/architecture-gaps.md` 有对应条目与一手证据，
+在对应里程碑修复前，请勿按特性列表的字面含义使用：
+
+| 限制 | 现状 | 缺口 / 计划 |
+|------|------|-------------|
+| 语义参数（`density` 等 8 项）不改变画面 | 仅归一化存入内部变量，未参与 Scene 构建 | GAP-001（Critical/P0）→ M1 |
+| 只有 Canvas2D 真正参与渲染 | WebGL / WebGPU / Selector 已实现未接入，无自动选择与 Fallback | GAP-005 → M3 |
+| 性能档位固定 `tier: 0` | `performance/` 模块未被 Runtime 调用 | GAP-013 → M5 |
+| Worker 未接入执行链 | `Scene` 含闭包 → 不可 `structuredClone`，属架构级阻断 | GAP-014 / GAP-030 → M4（前置 M2-09） |
+| 插件注册的几何/势场生成器无人消费 | `src/` 内 `getGeometryGenerator` 调用者为 0 | GAP-019 → M6 |
+| `./auto` 的 DOM 初始化行为未验证 | 导出已修复，端到端行为缺浏览器证据 | GAP-041 → M6-16 |
+| 无图像比较型视觉回归 | 原 `visual-regression.test.ts` 已更名，真实回归待建 | GAP-016 → M7-07 |
+| 无 CI/CD 与发布流水线 | 本地脚本齐备，远端门禁未建 | GAP-022 → G-1 / M8-07 |
+| 仓库缺 `LICENSE` 文件 | `package.json` 声明 MIT 但文件不存在（需主体决策） | GAP-018 → B-3 待决 |
+| 60 个 preset 中仅 9 个读取 `seed` | 其余确定性来自固定参数，与「Seed 体系」表述有差距 | GAP-040 → M1-16 |
+
 ## API 文档
 
 完整 API 文档见 [docs/API_REFERENCE.md](./docs/API_REFERENCE.md)
@@ -122,13 +170,19 @@ canvas {
 
 | 指标 | 数值 |
 |------|------|
-| TypeScript 文件 | 106+ |
-| 代码行数 | 13,000+ |
-| 导出符号 | 250+ |
-| 测试 | 98 (单元 + 性能基准 + 视觉回归) |
-| Build ESM | ~188 KB |
-| Build CJS | ~194 KB |
-| Build DTS | ~105 KB |
+| TypeScript 文件 | 106（生产）+ 9（测试）= 115 |
+| 代码行数 | 16,408（生产）+ 2,296（测试）= 18,704 |
+| 导出符号（`.` 入口） | 376 |
+| 测试 | 127 个用例（单元 + 确定性 + 性能基线；**无图像比较型视觉回归**） |
+| Build ESM | 282,665 B（gzip 56,280 B） |
+| Build CJS | 288,784 B（gzip 57,035 B） |
+| Build DTS | 104,022 B（gzip 24,759 B） |
+
+> 上表为 2026-12-10 的实测值，取证过程见 `docs/baseline/2026-12-09/`：
+> 文件/行数来自 `module-inventory.md`（E-1），导出符号数来自 `public-api-inventory.md`（E-3）
+> 且由 `src/public-api.snapshot.test.ts` 锁定，测试数来自 `npm run test`，产物大小来自 `npm run build` 后的
+> `stat` / `gzip` 实测。原声明（106+ 文件 / 13,000+ 行 / 250+ 导出 / 98 测试 / ESM ~188 KB）
+> 与实测不符，登记为 GAP-017。
 
 ## 架构
 
@@ -140,8 +194,8 @@ src/
 ├── composition/   # 构图层 (12 Distribution + Symmetry/Hierarchy/Depth/Rhythm)
 ├── motion/        # 运动层 (9 Motion + Composer + ReducedMotion)
 ├── material/      # 材质层 (Color/OKLab, 5 Effects, Stack, 16 BlendMode)
-├── renderer/      # 呈现层 (Canvas2D, WebGL, WebGPU, Selector, Compositing, PostProcess)
-├── preset/        # Preset 系统 (8 Built-in, Version, Validation, Performance, Negotiation)
+├── renderer/      # 呈现层 (Canvas2D 已接入；WebGL / WebGPU / Selector / Offscreen 未接入)
+├── preset/        # Preset 系统 (60 Built-in，其中 8 个具名导出；Version/Validation/Performance/Negotiation)
 ├── css/           # CSS 变量 (Parser, Responsive)
 ├── plugin/        # 插件系统 (Contract, Registry)
 ├── adapter/       # 框架适配 (React, Vue, Web Component, Auto Init)

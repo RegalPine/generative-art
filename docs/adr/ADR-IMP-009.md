@@ -157,7 +157,7 @@ Field / Layout / Color 的具体归属分别由 **ADR-IMP-010 / 011 / 012** 决�
 | ---- | ------------------------------------------------------- | ------------- |
 | 1    | 本 ADR 定稿并登记 `docs/adr/`（F-6）                    | **M0 已完成** |
 | 2    | `architecture-gaps.md` GAP-008 → `planned`，补 ADR 引用 | M0（E-6 时）  |
-| 3    | README 加指引行「目标六层定义见 ADR-IMP-009」           | M0（F-3）     |
+| 3    | README 加指引行「目标六层定义见 ADR-IMP-009」           | **M0 已完成（F-3）**     |
 | 4    | `docs/specs/KNOWN-ISSUES.md` 登记 GAQ-00-01 §4.4 待修订 | M0（F-2）     |
 | 5    | `migration-backlog.md` 按 §10 映射表归类 M1 各 WP       | M0（E-6）     |
 | 6    | M1-01/03/04/06 依映射表建立契约（不动目录）             | M1            |

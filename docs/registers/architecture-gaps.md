@@ -51,7 +51,7 @@
 | GAP-014 | Worker / OffscreenCanvas 未接入执行链                                                     | Runtime Integration Gap        | High     | P1     | integrate          | M4                        | identified                          | E2       |
 | GAP-015 | 测试体系仅 node 环境，无浏览器/契约/集成层                                                | Verification Gap               | High     | P0     | remediate          | M0 起步 / M7 收口         | in-progress                         | E4       |
 | GAP-016 | `visual-regression.test.ts` 命名与能力不符                                                | Documentation Drift            | Medium   | P1     | remediate          | M0                        | **resolved**                        | E2       |
-| GAP-017 | README 指标与实际不符                                                                     | Documentation Drift            | Medium   | P1     | remediate          | M0-10（F-3）              | planned                             | E2       |
+| GAP-017 | README 指标与实际不符                                                                     | Documentation Drift            | Medium   | P1     | remediate          | M0-10（F-3）              | **resolved**（M0 / F-3）       | E2       | E2       |
 | GAP-018 | 版本不一致、缺 LICENSE、repository 为空                                                   | Contract Drift                 | High     | P1     | remediate          | M0-04                     | in-progress                         | E2       |
 | GAP-019 | React / Vue Adapter 非 hooks/组件实现                                                     | Incomplete Implementation      | Medium   | P1     | refactor           | M6-08/09                  | identified                          | E1       |
 | GAP-020 | 视觉质量评价体系完全缺失                                                                  | Missing Capability             | Medium   | P2     | new                | M5 起步 / M7 收口         | identified                          | E2       |
@@ -92,7 +92,7 @@
 
 **分布**（脚本 `docs/baseline/2026-12-09/evidence/tools/tally-gaps.mjs` 实测，非手写估算）：
 严重性 **Critical 5｜High 26｜Medium 23｜Low 0**；优先级 **P0 22｜P1 27｜P2 5**；
-状态 **identified 35｜resolved 6｜deferred 4｜in-progress 4｜planned 3｜analyzing 2**。
+状态 **identified 35｜resolved 7｜deferred 4｜in-progress 4｜planned 2｜analyzing 2**。
 合计 54 条，与 §2 小节数、`evidenceIds` 行数三者一致。
 
 ## 2. 逐条登记（GAQ-13-02 §8.1 全字段）
@@ -268,13 +268,14 @@
 
 #### GAP-017 — README 指标与实际不符
 
-- category: Documentation Drift｜severity: Medium｜priority: P1｜status: planned（M0-10 / F-3）
+- category: Documentation Drift｜severity: Medium｜priority: P1｜status: **resolved**（M0 / F-3，commit 本批）
 - targetElements: README 数字可在 `docs/baseline/` 找到出处
-- actualElements: README 声明「109 文件 / 16,699 行 / 8 preset / 98 测试」→ 实测 **106 生产文件 / 16,408 行 / 60 preset / 127 测试**
+- actualElements: README 原声明「106+ 文件 / 13,000+ 行 / 250+ 导出 / 98 测试 / 8 preset / ESM ~188 KB / gzip ~100 KB」→ 实测 **106 生产 + 9 测试文件 / 16,408 + 2,296 行 / 376 导出 / 127 测试 / 60 preset（8 具名导出）/ ESM 282,665 B（gzip 56,280 B）**。⚠ 本条 originalText 曾误记为「README 声明 109 文件 / 16,699 行」——那组数字来自**计划 F-3 第 8 项的前提**而非 README 正文，F-3 执行时已核对原文并纠正
 - affectedPackages: `README.md`, `docs/API_REFERENCE.md`｜affectedSpecifications: GAQ-10-07｜owner: 文档负责人
 - evidenceIds: `module-inventory.md` §与计划记录的偏差；`public-api-inventory.md` §1；`04-test-report.md`｜等级 **E2**
 - description: 规模与能力同时虚报（另含 `renderer` 选项未生效）。｜rootCause: README 与代码演进脱节｜impact: 首次接触者对库成熟度判断错误｜resolutionStrategy: remediate｜workPackageIds: **M0-10（F-3）**
 - 解除条件：F-3 完成后每个数字有 `docs/baseline/2026-12-09/` 出处，且新增「已知限制」章节。
+- §8.3 达成度：①②③④ ✅（README 规模表全部换成实测值并标注取证文件；新增「已知限制」10 行表，逐行给出 GAP 编号）；⑤（CHANGELOG）留 B-3 提交2、⑥（Gate 批准）留 G-2。
 
 #### GAP-018 — 版本不一致、缺 LICENSE、`repository` 为空
 
