@@ -1,0 +1,12 @@
+# C-4 修复后输出：0 error
+# 命令: npm run typecheck:test   日期: 2026-12-09
+
+> @regalpine/generative-art@0.0.0 typecheck:test
+> tsc --noEmit -p tsconfig.test.json
+
+（无输出，exit 0）
+
+# 对照：现有命令行为零变化
+> npm run typecheck
+> tsc --noEmit
+（无输出，exit 0）

@@ -1,0 +1,14 @@
+# C-4 首跑原始输出（修复自引入项之前）
+# 命令: npm run typecheck:test   日期: 2026-12-09
+# 说明: 本文件是首次执行的工具输出，由会话终端日志原样转录保留（GAQ-12-03 §6 失败记录不得覆盖）。
+#       6 条错误全部来自本轮新增的 src/public-api.snapshot.test.ts，既有 1,104 行测试文件 0 错误。
+
+> @regalpine/generative-art@0.0.0 typecheck:test
+> tsc --noEmit -p tsconfig.test.json
+
+src/public-api.snapshot.test.ts(3,18): error TS2307: Cannot find module 'node:path' or its corresponding type declarations.
+src/public-api.snapshot.test.ts(22,39): error TS2304: Cannot find name '__dirname'.
+src/public-api.snapshot.test.ts(37,47): error TS2339: Property 'symbol' does not exist on type 'SourceFile'.
+src/public-api.snapshot.test.ts(40,6): error TS2339: Property 'getExportsAndPropertiesOfModule' does not exist on type 'TypeChecker'.
+src/public-api.snapshot.test.ts(41,11): error TS7006: Parameter 's' implicitly has an 'any' type.
+src/public-api.snapshot.test.ts(42,14): error TS7006: Parameter 'n' implicitly has an 'any' type.
