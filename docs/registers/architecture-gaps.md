@@ -1,0 +1,697 @@
+# Architecture Gap Register（E-4 / M0-07 / T0-12）
+
+- 基线 commit：`8d4b92c`
+- 数据模型：GAQ-13-02 §8.1 `ArchitectureGap`（本文件逐条给出全部字段）
+- 分类词表：GAQ-13-02 §6.1（14 类）｜严重性 §6.2｜优先级 §7.2｜处理策略 §7.3｜状态 §8.2
+- 权威来源分工：**GAP-001～022** 定义于 `docs/IMPLEMENTATION_PLAN.md` §2.4（初稿，状态 `identified`，E1/E2）；
+  **GAP-023～037** 由 M0 计划 E-4 点名新增；**GAP-038～053** 由 M0 执行期间的一手实测新增
+- 能力现状见 → `capability-matrix.md`；风险见 → `risks.md`；工作包映射见 → `migration-backlog.md`
+
+## 0. 字段与词表约定
+
+`ArchitectureGap` 字段（§8.1，共 17 项）在本文件中的排版约定：每条 Gap 用一个
+`####` 小节，字段按「**分级行 / 结构行 / 证据行 / 处置行 / 影响行**」5 行压缩表达：
+
+| 行       | 承载字段                                                                                    |
+| -------- | ------------------------------------------------------------------------------------------- |
+| 分级行   | `category`、`severity`、`priority`、`status`                                                |
+| 结构行   | `targetElements`（目标态）、`actualElements`（实际态）                                      |
+| 影响面行 | `affectedPackages`、`affectedSpecifications`、`owner`                                       |
+| 证据行   | `evidenceIds`（指向 `docs/baseline/2026-12-09/` 内具体文件与小节）+ **证据等级** E1–E4      |
+| 处置行   | `description` / `rootCause` / `impact` / `resolutionStrategy` / `workPackageIds` / 解除条件 |
+
+状态取值（§8.2）：`identified`｜`analyzing`｜`approved`｜`planned`｜`in-progress`｜
+`resolved`｜`verified`｜`accepted`｜`deferred`｜`rejected`。
+
+> **本登记册不使用 `resolved` 之外的「伪关闭」**：M0 期间修复的 Gap 一律记 `resolved`，
+> 不记 `verified`——§8.3 第 6 条「验收责任人批准」在 **G-2（G0 Gate 决策记录）** 才发生，
+> 提前标 `verified` 等于自我批准。
+>
+> **§8.3 Gap 关闭条件**（6 条，逐条 Gap 的关闭都必须满足）：① 原始差异得到处理；
+> ② 相关契约符合要求；③ 相关测试通过；④ 证据已归档；⑤ 相关规范已同步；⑥ 验收责任人批准。
+> M0 对已修的 Gap 满足 ①②③④，**⑤⑥ 留待 G-2 / M8-06**。
+
+## 1. 索引表（53 条）
+
+| ID      | 标题                                                                                      | 类别                           | 严重性   | 优先级 | 策略               | 目标                      | 状态                                | 证据     |
+| ------- | ----------------------------------------------------------------------------------------- | ------------------------------ | -------- | ------ | ------------------ | ------------------------- | ----------------------------------- | -------- |
+| GAP-001 | 六层语义与 Runtime 未贯通，语义参数不生效                                                 | Runtime Integration Gap        | Critical | P0     | redesign+migrate   | M1                        | deferred                            | E2       |
+| GAP-002 | 不存在 Semantic Pipeline                                                                  | Missing Capability             | Critical | P0     | redesign           | M1                        | identified                          | E2       |
+| GAP-003 | `Scene` 直接持有 `drawCommands: unknown[]`                                                | Boundary Violation             | Critical | P0     | redesign           | M2                        | identified                          | E2       |
+| GAP-004 | 不存在 Render Graph                                                                       | Missing Capability             | Critical | P0     | redesign           | M2                        | identified                          | E2       |
+| GAP-005 | Renderer 后端硬编码，`renderer` 配置声明未实现                                            | Contract Drift                 | High     | P0     | remediate          | M3                        | deferred                            | E2       |
+| GAP-006 | `setPreset()` 空实现                                                                      | Contract Drift                 | High     | P0     | remediate          | M1-13                     | deferred                            | E2       |
+| GAP-007 | Preset Schema 未被运行时消费                                                              | Semantic Drift                 | High     | P0     | redesign           | M1/M6                     | identified                          | E2       |
+| GAP-008 | 目标六层缺 Pattern / Layout / Color                                                       | Semantic Drift                 | High     | P0     | redesign（需 ADR） | M0 决议 / M1 落地         | analyzing                           | E2       |
+| GAP-009 | `exports` 声明 `./styles.css` 但产物不存在                                                | Contract Drift                 | High     | P0     | remediate          | M0                        | **resolved**                        | E3       |
+| GAP-010 | `./auto` 入口为空实现                                                                     | Missing Capability             | High     | P0     | remediate          | M0                        | **resolved**                        | E3+E4    |
+| GAP-011 | `PresetRegistry.getAll()` 声明未实现                                                      | Contract Drift                 | Medium   | P1     | remediate          | M1-16                     | planned                             | E3       |
+| GAP-012 | 领域模型重复定义（两处 `PresetConfig`）                                                   | Boundary Violation             | Medium   | P1     | refactor           | M1-01                     | identified                          | E2       |
+| GAP-013 | 性能系统未接入 Runtime（硬编码 tier 0）                                                   | Runtime Integration Gap        | High     | P1     | integrate          | M5-06                     | identified                          | E2       |
+| GAP-014 | Worker / OffscreenCanvas 未接入执行链                                                     | Runtime Integration Gap        | High     | P1     | integrate          | M4                        | identified                          | E2       |
+| GAP-015 | 测试体系仅 node 环境，无浏览器/契约/集成层                                                | Verification Gap               | High     | P0     | remediate          | M0 起步 / M7 收口         | in-progress                         | E4       |
+| GAP-016 | `visual-regression.test.ts` 命名与能力不符                                                | Documentation Drift            | Medium   | P1     | remediate          | M0                        | **resolved**                        | E2       |
+| GAP-017 | README 指标与实际不符                                                                     | Documentation Drift            | Medium   | P1     | remediate          | M0-10（F-3）              | planned                             | E2       |
+| GAP-018 | 版本不一致、缺 LICENSE、repository 为空                                                   | Contract Drift                 | High     | P1     | remediate          | M0-04                     | in-progress                         | E2       |
+| GAP-019 | React / Vue Adapter 非 hooks/组件实现                                                     | Incomplete Implementation      | Medium   | P1     | refactor           | M6-08/09                  | identified                          | E1       |
+| GAP-020 | 视觉质量评价体系完全缺失                                                                  | Missing Capability             | Medium   | P2     | new                | M5 起步 / M7 收口         | identified                          | E2       |
+| GAP-021 | 规范文件命名混乱、重复、无索引 + `@/*` 死别名                                             | Documentation Drift            | Medium   | P1     | remediate          | M0-09（F-2）/ M1          | in-progress                         | E2       |
+| GAP-022 | 无 CI/CD、无发布流水线、无依赖安全审计                                                    | Verification Gap               | High     | P1     | new                | M0-13（G-1）/ M8 收口     | **deferred**（blocked-on 推送凭证） | E2       |
+| GAP-023 | `canvas2d.ts:85` 读未声明的 `Scene.background`（全仓唯一 `any`）                          | Boundary Violation             | High     | P1     | remediate          | M3                        | identified                          | E2       |
+| GAP-024 | `clamp01(NaN)` 返回 `NaN`，归一化不保证有限值                                             | Incomplete Implementation      | Medium   | P1     | remediate          | M1-01                     | identified                          | E2       |
+| GAP-025 | 4 份语义模型 + 5 份 renderer 联合 + 2 份 `PresetConfig` 重复定义                          | Boundary Violation             | High     | P0     | refactor           | M1-01                     | identified                          | E2       |
+| GAP-026 | 12 个真·零引用 barrel 且已漂移（计划原称 8 个）                                           | Documentation Drift            | Medium   | P1     | refactor           | M1-02                     | identified（范围校正）              | E2       |
+| GAP-027 | 测试文件被 `tsconfig exclude` + `eslint project:null` 双重排除                            | Verification Gap               | High     | P0     | remediate          | M0-06（C-4）              | **resolved**                        | E3       |
+| GAP-028 | `perf.bench.test.ts` 30+ 墙钟断言位于默认 `npm test`                                      | Verification Gap               | High     | P1     | remediate          | M0-13 / M7-08             | in-progress                         | E4       |
+| GAP-029 | 真实渲染路径无任何性能测量                                                                | Missing Capability             | High     | P0     | new                | M0（D-1～D-4）            | **resolved**                        | E4(node) |
+| GAP-030 | `Scene`/`ArtCurve` 含闭包，不可结构化克隆 → 阻断 Worker 化                                | Boundary Violation             | High     | P0     | redesign           | M2-09                     | identified                          | E2       |
+| GAP-031 | `DrawCommand` 全 `unknown`/`string`，无批处理信息                                         | Boundary Violation             | High     | P0     | redesign           | M2/M3                     | identified                          | E2       |
+| GAP-032 | `FPSMonitor` 只算平均 FPS（违反 GAQ-06-01 §7.3）                                          | Incomplete Implementation      | Medium   | P1     | remediate          | M5-02                     | identified                          | E2       |
+| GAP-033 | `seed` 默认 `Date.now()`，默认路径不可复现                                                | Contract Drift                 | High     | P0     | remediate          | M1-01                     | identified                          | E2       |
+| GAP-034 | `stop()` 后 `start()` 静默失败，无重启能力                                                | Lifecycle Gap                  | Medium   | P1     | remediate          | M1-10                     | identified                          | E4       |
+| GAP-035 | `docs/API_REFERENCE.md` 被删除致 README 坏链 + §11 断链                                   | Documentation Drift            | Medium   | P1     | remediate          | M0-10（F-2/F-4）          | planned                             | E2       |
+| GAP-036 | 4 条依赖方向违规（scene/css→`core/types`；canvas2d→`material/resolver`）                  | Dependency Violation           | High     | P0     | remediate          | M1/M2/M3                  | identified                          | E2       |
+| GAP-037 | M0 WP 编号在 GAQ-12-01 §5.2 与 PLAN §6.3 间冲突                                           | Documentation Drift            | Medium   | P1     | accept-deviation   | M0-08（ADR-IMP-020）      | analyzing                           | E1       |
+| GAP-038 | `CHANGELOG` 声明 `[2.0.0]` 与 registry 实际状态不一致                                     | Contract Drift                 | High     | P1     | remediate          | M0-04 / M8-08             | identified                          | E2       |
+| GAP-039 | `package-lock.json` 数据损坏，阻断 `npm ci`                                               | Verification Gap               | Critical | P0     | remediate          | M0-04（A-2）              | **resolved**（根因未查明）          | E3       |
+| GAP-040 | 51/60 个 preset 与 `seed` 完全无关（确定性声明名不副实）                                  | Semantic Drift                 | High     | P0     | redesign           | M1-16 / M2                | identified                          | E4       |
+| GAP-041 | `autoInit()` 无实参调用抛 `ReferenceError`（默认参数在模块求值期之外才安全）              | Incomplete Implementation      | High     | P1     | remediate          | M6-16                     | identified                          | E4       |
+| GAP-042 | tsup dts 拆分使发布产物数（14）多于 `files` 预期且名称不稳定                              | Compatibility Gap              | Medium   | P1     | remediate          | M1 / M8-02                | identified                          | E3       |
+| GAP-043 | 发布的 `d.ts` 依赖 `@webgpu/types` 全局，消费者侧不可独立编译                             | Compatibility Gap              | High     | P0     | remediate          | M8-03                     | identified                          | E3       |
+| GAP-044 | Preset 注册链从不调用校验 + 白名单 12 项 vs 60 preset（52 warning）                       | Verification Gap               | Medium   | P1     | remediate          | M1-16                     | identified                          | E4       |
+| GAP-045 | D-1 ctx 方法清单为能力超集，4 场景仅触达 10/14                                            | Verification Gap               | Medium   | P2     | defer              | M3                        | identified                          | E2       |
+| GAP-046 | `vitest.config.ts:12` 排除 `src/**/index.ts` 致覆盖率虚高                                 | Verification Gap               | Medium   | P2     | remediate          | M7-01                     | identified                          | E2       |
+| GAP-047 | 场景构建函数全为 `runtime.ts` 私有，无单元级可测入口                                      | Incomplete Implementation      | High     | P1     | refactor           | M1-15                     | identified                          | E2       |
+| GAP-048 | 性能基线未在 `--expose-gc` 下采集，内存指标不可归因                                       | Verification Gap               | Medium   | P2     | defer              | M5-05                     | identified                          | E2       |
+| GAP-049 | `core` 双角色 → `core ↔ geometry` **运行时**双向依赖 + `core ↔ scene` 模块图环路          | Dependency Violation           | High     | P0     | redesign           | M1（前置 ADR-IMP-009）    | identified                          | E2       |
+| GAP-050 | `marketplace/` 176 行仅由 `src/index.ts:247` re-export，零生产调用点                      | Missing Capability（对外承诺） | Medium   | P2     | accept-deviation   | M1-02 / M6-07             | identified                          | E2       |
+| GAP-051 | `css/`（3 文件 / 228 行）在 109 份规范中无对应条目                                        | Documentation Drift            | Medium   | P1     | remediate          | M1（随 ADR-IMP-009 归类） | identified                          | E2       |
+| GAP-052 | `composition→core/seed`、`field→core/math` 等 VALUE 级下层→主干依赖，部分目录不在守卫范围 | Dependency Violation           | Medium   | P1     | remediate          | M1（随六层定义补守卫）    | identified                          | E2       |
+| GAP-053 | 376 导出仅 4 处 `@experimental`、0 处 `@internal`/`@deprecated`（标注覆盖率 1.1%）        | Documentation Drift            | Medium   | P1     | remediate          | M1-01 / M1-02 前置        | identified                          | E3       |
+
+**分布**（脚本 `docs/baseline/2026-12-09/evidence/tools/tally-gaps.mjs` 实测，非手写估算）：
+严重性 **Critical 5｜High 26｜Medium 22｜Low 0**；优先级 **P0 22｜P1 26｜P2 5**；
+状态 **identified 34｜resolved 6｜deferred 4｜in-progress 4｜planned 3｜analyzing 2**。
+合计 53 条，与 §2 小节数、`evidenceIds` 行数三者一致。
+
+## 2. 逐条登记（GAQ-13-02 §8.1 全字段）
+
+### 2.1 P0 核心链路（GAP-001 ～ GAP-010）
+
+> **编号引用修正记录**：B-7（commit `8682c49`）写入 `src/core/types.ts` 的 JSDoc 曾把
+> `renderer` / `update` / `setPreset` 三处标为 `GAP-004` / `GAP-006` / `GAP-005`，
+> 与本登记册的权威定义不符。E-4 期间已改为 **GAP-005 / GAP-001 / GAP-006**
+> （纯注释改动，`grep -rn "GAP-00[456]" src` 可复核；详见 `07-b7-capability-jsdoc-report.md` §2 校正说明）。
+
+#### GAP-001 — 六层语义与 Runtime 未贯通，语义参数不生效
+
+- category: Runtime Integration Gap｜severity: Critical｜priority: P0｜status: **deferred**（→ M1）
+- targetElements: `Public API → Runtime → Semantic Pipeline → 六层语义 → Scene`
+- actualElements: `createGenerativeArt → runtime.buildScene() → switch (presetId) → 60 分支手写构建`
+- affectedPackages: `src/core`, `src/geometry`, `src/field`, `src/composition`, `src/motion`, `src/material`｜affectedSpecifications: GAQ-01-07、GAQ-02-01～06｜owner: 架构负责人
+- evidenceIds: `api-audit.md` §1 #4（`src/core/runtime.ts:149-151`）、#7（`:175-186`）；`capability-matrix.md` §2 GAQ-01 行；`src/core/types.ts:120-128` JSDoc（B-7）｜等级 **E2**
+- description: 语义配置只被归一化存入内部变量，从未参与 Scene 构建。｜rootCause: 无 Semantic Pipeline（GAP-002）+ 构建逻辑与 preset 数据脱钩（GAP-007）｜impact: 对外承诺的语义可调能力实际无效，属能力虚报｜resolutionStrategy: redesign + migrate｜workPackageIds: **M1-08、M1-09、M1-11、M1-14**
+- 解除条件：`update(config)` 后画面按 config 变化，且由浏览器/离屏像素证据（M3+）与单元断言双重证明。
+
+#### GAP-002 — 不存在 Semantic Pipeline（Stage / DAG / 增量 / 取消 / 缓存）
+
+- category: Missing Capability｜severity: Critical｜priority: P0｜status: identified
+- targetElements: Stage 契约、DAG 调度、Stage Result Cache Key、增量失效、取消传播
+- actualElements: 无任何 `pipeline`/`stage` 模块（E-1 17 个目录中不存在对应目录）
+- affectedPackages: `src/core`（新增）、`src/geometry`、`src/field`、`src/composition`｜affectedSpecifications: GAQ-01-02｜owner: 架构负责人
+- evidenceIds: `module-inventory.md` §目录清单（17 目录全表）；`dependency-graph.md` §边表（无 pipeline 节点）｜等级 **E2**
+- description: 语义层之间无数据流抽象，故无缓存、无增量、无取消。｜rootCause: 架构从未落地该层｜impact: M1 之后所有性能优化缺少正确性前提（计划 F-1 禁止清单的理由）｜resolutionStrategy: redesign｜workPackageIds: **M1-08、M1-09**、M1-14
+- 解除条件：存在可单测的 Stage 接口 + 至少一条真实链路走通并有 benchmark 对比。
+
+#### GAP-003 — `Scene` 直接持有 `drawCommands`，类型为 `unknown[]`
+
+- category: Boundary Violation｜severity: Critical｜priority: P0｜status: identified
+- targetElements: `Scene`（图/组件模型）与 Render Plan 分离
+- actualElements: `SceneLayer.drawCommands: unknown[]`（`src/core/types.ts`，B-7 已标 `@experimental — unstable`）
+- affectedPackages: `src/core`, `src/scene`, `src/renderer`｜affectedSpecifications: GAQ-03-01、GAQ-03-06｜owner: 架构负责人
+- evidenceIds: `07-b7-capability-jsdoc-report.md` §2；`api-audit.md` §2 稳定性分级表；`public-api-inventory.md` §3（`core` 32 符号）｜等级 **E2**
+- description: 场景层携带渲染层指令，且以 `unknown[]` 逃避类型。｜rootCause: Renderer 被当作语义层（GAQ-00-01 §4.4 冲突的产物，见 GAP-008）｜impact: M2 的 Render Graph 必须替换公共类型 → 破坏性变更｜resolutionStrategy: redesign｜workPackageIds: **M2-01、M2-06**
+- 解除条件：`drawCommands` 从公共 `Scene` 中移除，E-3 已标 `unstable / to-be-replaced-in-M2` 作为前置豁免。
+
+#### GAP-004 — 不存在 Render Graph，渲染执行无统一抽象
+
+- category: Missing Capability｜severity: Critical｜priority: P0｜status: identified
+- targetElements: Render Graph 模型 / 编译器 / 执行器
+- actualElements: `runtime.ts:133` 直接 `new Canvas2DRenderer()`，后端 `draw(scene)` 自行遍历
+- affectedPackages: `src/renderer`（22 文件 / 3,151 行）、`src/core`｜affectedSpecifications: GAQ-03-06｜owner: 渲染负责人
+- evidenceIds: `module-inventory.md` §renderer 行；`api-audit.md` §1 #2；`capability-matrix.md` §3 渲染执行链断点｜等级 **E2**
+- description: 8 个 renderer 模块各自为政，无统一 pass 概念。｜rootCause: 架构未落地｜impact: 合批/后处理/跨后端一致性无从谈起｜resolutionStrategy: redesign｜workPackageIds: **M2-06、M2-07、M2-08、M3-01**
+- 解除条件：至少 Canvas2D 与 WebGL 两条后端由同一 Graph 驱动，且 M3-11 一致性套件通过。
+
+#### GAP-005 — Renderer 后端硬编码，`renderer` 配置声明未实现
+
+- category: Contract Drift｜severity: High｜priority: P0｜status: **deferred**（→ M3，B-7 已加 JSDoc 声明）
+- targetElements: `config.renderer` 选择后端（`'auto' | 'canvas2d' | 'webgl' | 'webgpu'`）
+- actualElements: 字段被**完全忽略**，读取点 0 处；后端固定 Canvas2D
+- affectedPackages: `src/core`, `src/renderer/{webgl,webgpu,selector,capabilities,offscreen}`｜affectedSpecifications: GAQ-04-01、GAQ-04-05｜owner: 渲染负责人
+- evidenceIds: `api-audit.md` §1 #2（`src/core/types.ts:82` vs `runtime.ts:133`，`grep "\.renderer\b" src/core/runtime.ts` 无输出）；`src/core/types.ts:72-82` JSDoc｜等级 **E2**
+- description: 公开类型承诺 4 值，实际 1 值。｜rootCause: Selector/Capability 未接入（`renderer/selector.ts` 132 行零调用）｜impact: 用户按文档配置 `webgl` 会静默得到 Canvas2D｜resolutionStrategy: remediate｜workPackageIds: **M3-01、M3-05、M3-06**
+- 解除条件：4 个取值全部有运行证据，或（若 M3 前不做）`types.ts` JSDoc + README + `docs/specs/KNOWN-ISSUES.md` 三处一致声明「当前忽略」。**M0 已完成 JSDoc 侧**。
+
+#### GAP-006 — `setPreset()` 空实现（对外 API 声明可用）
+
+- category: Contract Drift｜severity: High｜priority: P0｜status: **deferred**（→ M1-13）
+- targetElements: `setPreset(id)` 切换预设并重建场景
+- actualElements: 参数名 `_id`，函数体仅状态守卫，**无任何效果、无抛错**（`runtime.ts:152-154`）
+- affectedPackages: `src/core`, `src/preset`｜affectedSpecifications: GAQ-01-06｜owner: Runtime 负责人
+- evidenceIds: `api-audit.md` §1 #3；`07-b7-capability-jsdoc-report.md` §2；`src/core/types.ts:129-139` JSDoc（含迁移建议 `destroy()` 后重建）｜等级 **E2**
+- description: 静默无效比抛错更危险（用户以为切换成功）。｜rootCause: 与 GAP-001/007 同源——无 Pipeline 可驱动重建｜impact: 公共 API 破坏性信任损失｜resolutionStrategy: remediate｜workPackageIds: **M1-13**（依赖 M1-09、M1-10、M1-11）
+- 解除条件：切换后场景实际变化，或按 GAQ-00-01 §3.5 改为显式抛 `NotImplemented`（M0 禁止改行为 → F-1 清单第 22 项）。
+
+#### GAP-007 — Preset Schema 未被运行时消费（Preset 与执行脱钩）
+
+- category: Semantic Drift｜severity: High｜priority: P0｜status: identified
+- targetElements: `PresetSchema.{geometry,field,composition,motion,material,semantic,responsive}` 驱动 Pipeline
+- actualElements: `runtime.ts:175-186` 取 `preset` 仅用于判空，随后按 `presetId` 走 **60 分支 `switch`**，构建函数只接 `layers` / `basePhase`
+- affectedPackages: `src/preset`（8 文件 / 1,449 行）、`src/core`、`src/scene`｜affectedSpecifications: GAQ-07-02｜owner: 架构负责人
+- evidenceIds: `api-audit.md` §1 #7；`module-inventory.md` §preset 行（跨目录出边 5 个）｜等级 **E2**
+- description: 60 个 preset 的声明字段与 60 个硬编码构建器是两套并行真相。｜rootCause: 历史实现先写构建器后补 Schema｜impact: 新增 preset 需三处同步（RSK-IMP-019，Critical）｜resolutionStrategy: redesign｜workPackageIds: **M1-16、M2-01**
+- 解除条件：删除 `switch (presetId)`，preset 成为唯一输入；C-3 基线测试保持 60/60 通过。
+
+#### GAP-008 — 目标六层缺 Pattern / Layout / Color（Field / Composition 归属未定）
+
+- category: Semantic Drift｜severity: High｜priority: P0｜status: **analyzing**（待 ADR-IMP-009 决议）
+- targetElements: GAQ-01-07 / GAQ-02 的 `Geometry / Pattern / Layout / Motion / Color / Material`
+- actualElements: GAQ-00-01 §4.4 旧六层含 `Renderer`；仓库有 `field/`、`composition/`、`material/`，**无** `pattern/`、`layout/`、`color/`
+- affectedPackages: `src/field`, `src/composition`, `src/material`, `src/renderer`｜affectedSpecifications: GAQ-00-01 §4.4/§4.6、GAQ-02-01～06、GAQ-01-07｜owner: 架构负责人
+- evidenceIds: `module-inventory.md` §目录清单；`capability-matrix.md` §2 GAQ-00 行、§2 GAQ-02 表；计划 ADR-IMP-009 条目｜等级 **E2**
+- description: 层名冲突导致 M1 的 6 个 WP（M1-03/04/06）无归属定义。｜rootCause: 规范演进未回写 GAQ-00-01｜impact: 若不先决议，M1 无法开工｜resolutionStrategy: redesign（**需 ADR**）｜workPackageIds: **ADR-IMP-009（F-6）** → M1-03、M1-04、M1-06、M1-07
+- 解除条件：ADR-IMP-009 定稿，且 `src/` 目录名在 M0/M1 保持不变（计划硬约束）+ 提供映射表。
+
+#### GAP-009 — `exports` 声明 `./styles.css` 但产物不存在
+
+- category: Contract Drift｜severity: High｜priority: P0｜status: **resolved**（M0 / B-1，commit `7538d37`）
+- targetElements: `exports` 每条 subpath 均有对应产物
+- actualElements: 原声明指向从未存在的 `dist/styles.css`；修复后 2 subpath / 8 条解析路径全存在
+- affectedPackages: `package.json`｜affectedSpecifications: GAQ-10-03、GAQ-10-10｜owner: 包维护者
+- evidenceIds: `05-build-report.md` §3 第 9 行（原始缺陷）；`api-audit.md` §1 #9（`package.json:20`）｜等级 **E3**
+- description: 消费者 `import '@regalpine/generative-art/styles.css'` 必然解析失败。｜rootCause: 从未实现的样式产物保留在 `exports`｜impact: 已消除｜resolutionStrategy: remediate｜workPackageIds: **M0-04（B-1）**
+- §8.3 达成度：①②③④ ✅；⑤（规范同步 / CHANGELOG）与 ⑥（Gate 批准）留待 G-2、F-6 ADR-IMP-023。
+
+#### GAP-010 — `./auto` 入口为空实现（`src/auto.ts` = `export {}`）
+
+- category: Missing Capability｜severity: High｜priority: P0｜status: **resolved**（M0 / B-2，commit `980a711`）
+- targetElements: `import { autoInit } from '@regalpine/generative-art/auto'`（`adapter/auto/index.ts:10` 的公开承诺）
+- actualElements: 现为 re-export（`src/auto.ts:14-15`），导出 `autoInit` + `AutoInitResult`
+- affectedPackages: `src/auto.ts`, `src/adapter/auto`｜affectedSpecifications: GAQ-08-01、GAQ-00-01 §3.5、GAQ-13-09 §4.2.14｜owner: 包维护者
+- evidenceIds: `08-b2-c2-auto-entry-report.md`；`src/auto.test.ts`（C-2，5 tests）；`public-api-inventory.md` §1（`./auto` total=2）｜等级 **E3 + E4**
+- description: 空模块使子路径可解析但无任何导出。｜rootCause: 适配器已写好，入口忘记接线｜impact: 已消除；**残留 GAP-041**（无实参调用抛错）｜resolutionStrategy: remediate｜workPackageIds: **M0-04（B-2）** + M6-16
+- §8.3 达成度：①②③④ ✅；⑤⑥ 留待 G-2。
+
+### 2.2 契约、验证与文档漂移（GAP-011 ～ GAP-022）
+
+#### GAP-011 — `PresetRegistry.getAll()` 声明未实现
+
+- category: Contract Drift｜severity: Medium｜priority: P1｜status: planned（M1-16）
+- targetElements: `interface PresetRegistry { getAll(): PresetSchema[] }`
+- actualElements: 类 `PresetRegistryImpl` 提供 `list()`；且**无 `implements PresetRegistry`** → `tsc` 永不报错
+- affectedPackages: `src/preset`｜affectedSpecifications: GAQ-07-02、GAQ-10-04｜owner: Extension 负责人
+- evidenceIds: `api-audit.md` §1 #1（`preset/types.ts:52,56` vs `registry.ts:13/37`，`grep implements` = 0）｜等级 **E3**
+- description: 契约与实现通过不同名方法对接，缺 `implements` 使漂移不可见。｜rootCause: 接口后补、实现未回接｜impact: 消费者按文档调用 `getAll()` 得 `TypeError`｜resolutionStrategy: remediate｜workPackageIds: **M1-16**（加 `implements` + `getAll()`）
+- 解除条件：`implements` 存在且 `getAll()` 返回 60 项；C-1 快照同步更新。
+
+#### GAP-012 — 领域模型重复定义（两处 `PresetConfig`）
+
+- category: Boundary Violation｜severity: Medium｜priority: P1｜status: identified
+- targetElements: 单一领域类型来源（GAQ-13-02 §3.2）
+- actualElements: `core/types.ts` 版（索引签名）与 `preset/types.ts` 版（`overrides` 具名字段）**结构不兼容、不可互赋值**
+- affectedPackages: `src/core`, `src/preset`｜affectedSpecifications: GAQ-13-02 §3.2、GAQ-01-04｜owner: 架构负责人
+- evidenceIds: `api-audit.md` §2（`PresetConfig` 标 `unstable / to-be-replaced-in-M1`）；`src/core/types.ts:89-104` JSDoc（B-7）｜等级 **E2**
+- description: 与 GAP-025 同源，本条只覆盖 `PresetConfig`，GAP-025 覆盖 4 份语义模型 + 5 份 renderer 联合。｜rootCause: 分层未定型｜impact: 用户传 core 版给 preset API 会在运行期结构不符｜resolutionStrategy: refactor｜workPackageIds: **M1-01**
+- 解除条件：仅存一处定义，另一处为 re-export 或别名，且 public-api 快照无未声明删除。
+
+#### GAP-013 — 性能系统未接入 Runtime（硬编码 tier 0）
+
+- category: Runtime Integration Gap｜severity: High｜priority: P1｜status: identified
+- targetElements: `performance/{detect,tier,adaptive,quality,monitor}` 驱动运行时质量
+- actualElements: `runtime.ts:121` 固定 `{ tier: 0, dpr, maxGeometryCount: 1000 }`；而 `tier.ts:37` tier0=**50**、`:67` tier2=1000 → **传入值与档位定义互相矛盾**
+- affectedPackages: `src/performance`（6 文件 / 516 行）、`src/core`｜affectedSpecifications: GAQ-06-06｜owner: 性能负责人
+- evidenceIds: `api-audit.md` §1 #5；`capability-matrix.md` §2 GAQ-06 表｜等级 **E2**
+- description: 18 个公开导出零调用点。｜rootCause: 性能层独立开发未接线｜impact: 低端设备无降级；且档位常量误导（1000 出现在 tier 0）｜resolutionStrategy: integrate｜workPackageIds: **M5-06**（依赖 M5-01、M5-02）
+- 解除条件：`tier` 由检测得出且 `maxGeometryCount` 取自 `getTierConfig(tier)`，并有 M5-07 固定场景基准对比。
+
+#### GAP-014 — Worker / OffscreenCanvas 未接入执行链
+
+- category: Runtime Integration Gap｜severity: High｜priority: P1｜status: identified
+- targetElements: `Runtime → Task Scheduler → Worker Pool → Worker → Result`
+- actualElements: `worker/` 5 文件 / 619 行仅有协议与 manager，无调度器、无调用点；`renderer/offscreen.ts` 169 行未接入
+- affectedPackages: `src/worker`, `src/renderer/offscreen.ts`, `src/core`｜affectedSpecifications: GAQ-05-05、GAQ-05-06｜owner: 并行负责人
+- evidenceIds: `capability-matrix.md` §2 GAQ-05 表、§3 并行执行链断点；`dependency-graph.md`（`worker` 无跨目录出边）｜等级 **E2**
+- description: 并行能力为「库存在但无消费者」。｜rootCause: 先建模块后定架构；且 `Scene` 含闭包（GAP-030）实际阻断卸载｜impact: 主线程阻塞无法缓解｜resolutionStrategy: integrate｜workPackageIds: **M4-01、M4-03、M4-05、M4-06**（前置 M2-09 序列化）
+- 解除条件：至少一个 stage 在 Worker 中执行且结果回主线程渲染，浏览器侧有证据（M4-10）。
+
+#### GAP-015 — 测试体系仅 node 环境，无浏览器 / 契约 / 集成层
+
+- category: Verification Gap｜severity: High｜priority: P0｜status: **in-progress**（M0 起步，M7 收口）
+- targetElements: GAQ-09-01～10 的测试金字塔（单元/契约/集成/浏览器/视觉/性能）
+- actualElements: `vitest.config.ts:6` `environment: 'node'`；**9 文件 / 127 tests**（M0 前为 5 文件 / 98 tests）；无浏览器层
+- affectedPackages: `src/**`｜affectedSpecifications: GAQ-09-01～09-10｜owner: 测试负责人
+- evidenceIds: `04-test-report.md`（基线 5 files / 7 failed）→ `10-c-phase-guardrail-report.md`（9 files / 0 failed）；`capability-matrix.md` §2 GAQ-09 表｜等级 **E4**
+- description: M0 补齐了契约层（C-1/C-2/C-3）与真实渲染路径 harness（D），浏览器与视觉层仍缺。｜rootCause: 历史仅做纯函数测试｜impact: 视觉/交互回归无护栏｜resolutionStrategy: remediate｜workPackageIds: **M7-01～M7-12**
+- 解除条件：GAQ-09 的 10 份规范逐条有对应测试类型与证据。
+
+#### GAP-016 — `visual-regression.test.ts` 无图像比较，命名与能力不符
+
+- category: Documentation Drift｜severity: Medium｜priority: P1｜status: **resolved**（M0 / B-4，commit `2b6aaad`）
+- targetElements: 文件名与 `describe` 应表达实际断言
+- actualElements: 已 `git mv` → `src/determinism.test.ts`，5 处 `describe('Visual Regression: X')` → `describe('Determinism: X')`，文件头声明「不含图像比较」
+- affectedPackages: `src/`｜affectedSpecifications: GAQ-09-07｜owner: 测试负责人
+- evidenceIds: `git show 2b6aaad --stat`；`grep -rn "Visual Regression" src` = **0 命中**（M0 验证项）｜等级 **E2**
+- description: 原名给出虚假的视觉质量保障感（GAQ-09-07 能力实际 Missing）。｜rootCause: 命名先于能力｜impact: 已消除｜resolutionStrategy: remediate｜workPackageIds: **M0-05（B-4）**；真实视觉回归 → M7-07
+- §8.3 达成度：①②③④ ✅（`npx vitest run` 全绿、总数不变）；⑤⑥ 留待 G-2。
+
+#### GAP-017 — README 指标与实际不符
+
+- category: Documentation Drift｜severity: Medium｜priority: P1｜status: planned（M0-10 / F-3）
+- targetElements: README 数字可在 `docs/baseline/` 找到出处
+- actualElements: README 声明「109 文件 / 16,699 行 / 8 preset / 98 测试」→ 实测 **106 生产文件 / 16,408 行 / 60 preset / 127 测试**
+- affectedPackages: `README.md`, `docs/API_REFERENCE.md`｜affectedSpecifications: GAQ-10-07｜owner: 文档负责人
+- evidenceIds: `module-inventory.md` §与计划记录的偏差；`public-api-inventory.md` §1；`04-test-report.md`｜等级 **E2**
+- description: 规模与能力同时虚报（另含 `renderer` 选项未生效）。｜rootCause: README 与代码演进脱节｜impact: 首次接触者对库成熟度判断错误｜resolutionStrategy: remediate｜workPackageIds: **M0-10（F-3）**
+- 解除条件：F-3 完成后每个数字有 `docs/baseline/2026-12-09/` 出处，且新增「已知限制」章节。
+
+#### GAP-018 — 版本不一致、缺 LICENSE、`repository` 为空
+
+- category: Contract Drift｜severity: High｜priority: P1｜status: **in-progress**（B-3 提交1 已修 `repository` / `author`）
+- targetElements: `version` / `LICENSE` / `repository` / `CHANGELOG` 四者自洽且与 registry 一致
+- actualElements: `package.json:3` = `0.0.0`；`CHANGELOG.md:10` = `[2.0.0] — 2026-10-07`；**无 `LICENSE` 文件**；`repository.url` 原为空
+- affectedPackages: `package.json`, `CHANGELOG.md`, `LICENSE`｜affectedSpecifications: GAQ-10-09、GAQ-10-10｜owner: 包维护者
+- evidenceIds: `00-npm-publish-status.md`；`api-audit.md` §1 #9；B-3 记录（commit `f86a4cb`）｜等级 **E2**
+- description: 版本语义与法务声明均不完整。｜rootCause: 从未发布过但 CHANGELOG 已写 2.0.0｜impact: 发布即产生错误的 semver 与许可历史｜resolutionStrategy: remediate｜workPackageIds: **M0-04（B-3）**、M8-08
+- **待用户决策（阻塞项）**：`LICENSE` 版权主体、`version` 取 `0.1.0` 还是 `2.0.0`。M0 不得擅自选定。
+- 解除条件：`npm pack --dry-run` 确认 `LICENSE` 进入 tarball，且 A-0 的 registry 差异被消解。
+
+#### GAP-019 — React / Vue Adapter 非 hooks / 组件实现
+
+- category: Incomplete Implementation｜severity: Medium｜priority: P1｜status: identified
+- targetElements: GAQ-08-02（React hooks/组件 + SSR 安全）、GAQ-08-03（Vue 组件）
+- actualElements: `adapter/` 5 文件 / 434 行，提供的是 canvas 适配函数而非组件；仅 `auto` 经 B-2 可达
+- affectedPackages: `src/adapter`｜affectedSpecifications: GAQ-08-02、GAQ-08-03｜owner: Adapter 负责人
+- evidenceIds: `public-api-inventory.md` §3（`adapter` 11 值 + 4 类型，标 ⚠️ 仅 auto）；`capability-matrix.md` §2 GAQ-08 表｜等级 **E1**
+- description: 无框架侧运行证据，静态存在。｜rootCause: 早期占位实现｜impact: 框架用户实际无法按文档使用｜resolutionStrategy: refactor｜workPackageIds: **M6-08、M6-09、M6-10、M6-11**
+- 解除条件：M6-16 验证通过（含 SSR/Hydration）。
+
+#### GAP-020 — 视觉质量评价体系完全缺失
+
+- category: Missing Capability｜severity: Medium｜priority: P2｜status: identified
+- targetElements: `Snapshot → Evaluation Profile → Evaluators → Findings → Recommendations`
+- actualElements: 无任何实现目录（GAQ-11 系列 **10 份规范**全部无对应模块）
+- affectedPackages: 待新建｜affectedSpecifications: GAQ-11-01～11-10｜owner: 质量负责人
+- evidenceIds: `capability-matrix.md` §2 GAQ-11 表、§3 质量评价链断点；`evidence/F-2/derived/spec-index.json`（series 11 = 10 份）｜等级 **E2**
+- description: 属整链缺失而非部分实现。｜rootCause: 未开工｜impact: 无法客观比较 preset 与架构改动效果｜resolutionStrategy: new｜workPackageIds: **M5-08、M5-09**、M7-10
+- 解除条件：M5-08 最小可用引擎 + M7-10 基准与专家评审。
+
+#### GAP-021 — 规范文件命名混乱、重复、无索引；`@/*` 别名死配置
+
+- category: Documentation Drift｜severity: Medium｜priority: P1｜status: **in-progress**（F-2 建索引中）
+- targetElements: 规范文件可按 GAQ 编号检索、无重复；`tsconfig` 别名有实际用途
+- actualElements: `docs/` 下 **110 个 `.md`，109 个带 GAQ 编号**，命名为 `writing-block*.md`；`writing-block (76).md` 与 `(77).md` **同为 GAQ-10-05 且字节级相同**（sha256 前缀 `03043b8b761b00ba`）；**12 个文件 H1 标题与「规范名称」属性不一致**；`tsconfig.json:24-26` 的 `@/*` 使用次数 **0**，`tsup.config.ts` 无 alias
+- affectedPackages: `docs/`, `tsconfig.json`｜affectedSpecifications: GAQ-10-07、GAQ-13-02｜owner: 文档负责人
+- evidenceIds: `evidence/F-2/derived/spec-index.json`（`duplicateIds`、`byteIdentical`、`titleMismatch` 三组实测）；`api-audit.md` §1 #12｜等级 **E2**
+- description: 索引缺失使规范不可引用；死别名误导新读者。｜rootCause: 规范由对话生成、未治理｜impact: M1 起所有引用需人工查找｜resolutionStrategy: remediate｜workPackageIds: **M0-09（F-2）**、M8-06；别名清理 → M1
+- 解除条件（M0 口径）：`docs/specs/INDEX.md` 覆盖 109 条映射 + `KNOWN-ISSUES.md` 记录 (76)/(77) 与 12 处标题不一致；**不重命名任何文件**（GAQ-13-02 §10.3 历史基线不可覆盖）。
+
+#### GAP-022 — 无 CI/CD、无发布流水线、无依赖安全审计
+
+- category: Verification Gap｜severity: High｜priority: P1｜status: **deferred**（blocked-on：远端推送凭证；解除条件见下）
+- targetElements: 每次提交自动执行 typecheck / lint / test / build / pack 校验
+- actualElements: 无 `.github/workflows/`；`origin/main` 停在 `5b35032`，本地已推进至 `8d4b92c`（12 个 commit 未推送，HTTPS 推送需 PAT 或改 SSH）
+- affectedPackages: 仓库根｜affectedSpecifications: GAQ-10-06、GAQ-10-08｜owner: 维护者
+- evidenceIds: `git status -sb`（ahead 12）；A-0 报告；计划 §风险表 R-15 处置｜等级 **E2**
+- description: 基线目前只在本地可复现，**不具备第三方一致性保证**。｜rootCause: 无 CI + 推送凭证缺失｜impact: G0 的「构建与测试基线已建立」可按本地证据达成，但 CI 缺失必须如实登记（不得标 Passed）｜resolutionStrategy: new｜workPackageIds: **M0-13（G-1）**、M8-07
+- **状态词表说明**：计划 R-15 / §G-1 要求把本条记为 `blocked`，但 GAQ-13-02 §8.2 的合法值中**不存在** `blocked` →
+  这里改用合法的 `deferred` 并以 `blocked-on` 字段承载阻塞原因，同时把该词表缺口登记进
+  `docs/specs/KNOWN-ISSUES.md`（F-2），避免后续工具按 §8.2 校验时失败。
+- 解除条件：G-1 workflow 在远端首次绿跑（且 `format:check` 必须在 B-6 之后加入）。
+
+### 2.3 M0 计划点名新增（GAP-023 ～ GAP-037）
+
+#### GAP-023 — `canvas2d.ts:85` 读取未声明的 `Scene.background`（全仓唯一 `any`）
+
+- category: Boundary Violation｜severity: High｜priority: P1｜status: identified
+- targetElements: 背景色是 `Scene` 的一等字段
+- actualElements: `const bg = (scene as any).background`；`Scene` 与 `RenderScene` **均未声明** `background`
+- affectedPackages: `src/renderer/canvas2d.ts`, `src/core/types.ts`, `src/renderer/types.ts`｜affectedSpecifications: GAQ-03-01、GAQ-04-01｜owner: 渲染负责人
+- evidenceIds: `api-audit.md` §1 #6（含 `grep background src/core/types.ts src/renderer/types.ts` = 0 命中；全仓生产代码 `any` 出现次数 = **1**）｜等级 **E2**
+- description: 类型逃逸使该字段无法被类型检查、无法被消费者发现。｜rootCause: 后处理需求直接读属性而未回写类型｜impact: 公共 API 上「背景色」不可声明｜resolutionStrategy: remediate｜workPackageIds: **M3-09**（输出与色彩空间）+ M2-01
+- 解除条件：`Scene.background` 正式声明且 `grep "as any" src` = 0。
+
+#### GAP-024 — `clamp01(NaN)` 返回 `NaN`，语义归一化不保证有限值
+
+- category: Incomplete Implementation｜severity: Medium｜priority: P1｜status: identified
+- targetElements: 归一化函数输出恒为 `[0,1]` 有限值
+- actualElements: `NaN` 透传（`Math.min/Math.max` 对 `NaN` 返回 `NaN`）
+- affectedPackages: `src/core/math.ts`｜affectedSpecifications: GAQ-01-02、GAQ-02-01｜owner: Runtime 负责人
+- evidenceIds: 计划 E-4 点名；`module-inventory.md` §core 行｜等级 **E2**
+- description: 一旦上游出现 `NaN`（如 `0/0` 的角度计算），会被静默放大到几何坐标。｜rootCause: 未做 `Number.isFinite` 守卫｜impact: 画面局部消失且无错误信号｜resolutionStrategy: remediate｜workPackageIds: **M1-01**
+- 解除条件：显式契约（抛错或回落默认值）+ 单元测试覆盖 `NaN`/`Infinity`。
+
+#### GAP-025 — 4 份语义模型 + 5 份 renderer 联合 + 2 份 `PresetConfig` 重复定义
+
+- category: Boundary Violation｜severity: High｜priority: P0｜status: identified
+- targetElements: 领域类型单一来源
+- actualElements: 同名/同义类型分散在 `core/types.ts`、`preset/types.ts`、`renderer/types.ts`、`scene`、`material` 多处
+- affectedPackages: `src/core`, `src/preset`, `src/renderer`, `src/scene`, `src/material`｜affectedSpecifications: GAQ-13-02 §3.2、GAQ-02 系列｜owner: 架构负责人
+- evidenceIds: `public-api-inventory.md` §3（各目录类型数：renderer 21 / material 19 / composition 17 / field 11 / geometry 11 / core 10 / preset 9）；`src/core/types.ts:89-104` JSDoc｜等级 **E2**
+- description: 是 GAP-012/026 的上位问题。｜rootCause: 分层未定型｜impact: M1 契约化需同时收敛 5 处，工作量与回归风险集中｜resolutionStrategy: refactor｜workPackageIds: **M1-01**
+- 解除条件：`docs/adr/ADR-IMP-011`（领域类型归属）落地 + 重复定义清单归零。
+
+#### GAP-026 — 12 个真·零引用 barrel 且已漂移（**计划原称 8 个，范围已校正**）
+
+- category: Documentation Drift｜severity: Medium｜priority: P1｜status: identified（范围校正）
+- targetElements: 目录级 `index.ts` 与实际引用一致
+- actualElements: `src/` 下 22 个目录级 `index.ts` 中 **12 个零引用**；`geometry/index.ts` **并非零引用**（被 `src/index.ts:32` 引用，直接进入公共 API）；`preset/index.ts` 仅被 M0 新增测试引用；根入口含 **100 条具体路径 re-export + 16 条 barrel re-export**
+- affectedPackages: 12 个 barrel + `src/index.ts`｜affectedSpecifications: GAQ-10-05、GAQ-13-02 §10.3｜owner: 包维护者
+- evidenceIds: `module-inventory.md` §barrel 实况（含可复现取证命令）；`evidence/E-3/derived/public-api.json`（每个符号的 `declaredIn`）｜等级 **E2**
+- description: 计划基于「8 个」的估计不成立；删除 barrel 不是零风险动作。｜rootCause: barrel 与根入口并存，无引用治理｜impact: 若按 8 个的估计清理会漏做或误删｜resolutionStrategy: refactor｜workPackageIds: **M1-02**
+- 解除条件：逐个 barrel 有「删除/保留」决议，且 C-1 快照测试保持零漂移。
+
+#### GAP-027 — 测试文件被 `tsconfig exclude` + `eslint project:null` 双重排除
+
+- category: Verification Gap｜severity: High｜priority: P0｜status: **resolved**（M0 / C-4）
+- targetElements: 测试代码与生产代码同等类型检查强度
+- actualElements: 新增 `tsconfig.test.json` + `npm run typecheck:test`（当前 **0 error**）；`.eslintrc.json` 的 `no-restricted-imports` 规则同时覆盖 `src/**/*.test.ts`
+- affectedPackages: 9 个 `*.test.ts` / 2,296 行（原口径 1,104 行）｜affectedSpecifications: GAQ-09-01、GAQ-12-03 §6｜owner: 测试负责人
+- evidenceIds: `10-c-phase-guardrail-report.md`；`09-typecheck-test-{first-run,clean}.log`｜等级 **E3**
+- description: 纳入 typecheck 后暴露 0 error → 说明历史测试本身类型正确，缺陷在**配置层**而非测试层。｜rootCause: 建测试时未纳入 `tsconfig` include｜impact: 已消除｜resolutionStrategy: remediate｜workPackageIds: **M0-06（C-4）**
+- §8.3 达成度：①②③④ ✅；CI 侧（G-1）暂把 `typecheck:test` 记为 non-blocking，故 ⑤ 待 G-1/G-2。
+
+#### GAP-028 — `perf.bench.test.ts` 30+ 墙钟断言位于默认 `npm test`
+
+- category: Verification Gap｜severity: High｜priority: P1｜status: **in-progress**（D-5 已给处置，CI 分离待 G-1）
+- targetElements: 功能性测试与性能断言分离，墙钟断言不得在共享 CI runner 上决定成败
+- actualElements: `src/benchmarks/perf.bench.test.ts`（30 tests）仍在 `npm test` 中执行；D-5 以 observe-only 记录阈值现状
+- affectedPackages: `src/benchmarks`, `vitest.config.ts`｜affectedSpecifications: GAQ-06-02、GAQ-09-08｜owner: 性能负责人
+- evidenceIds: `11-d-phase-perf-baseline-report.md` §D-5；`perf-baseline.json`｜等级 **E4**
+- description: 硬约束禁止改 perf 阈值 → M0 只做处置建议与 CI 分离设计。｜rootCause: 基准与回归测试同文件｜impact: CI 上随机红（噪声）→ 团队会开始忽略红灯｜resolutionStrategy: remediate｜workPackageIds: **M0-13（G-1）**、M7-08
+- 解除条件：`perf` 标签独立（`continue-on-error` / observe-only），功能测试仍为 blocking。
+
+#### GAP-029 — 真实渲染路径无任何性能测量
+
+- category: Missing Capability｜severity: High｜priority: P0｜status: **resolved**（M0 / D-1～D-6，commit `cd9bef0`）
+- targetElements: 覆盖 `createGenerativeArt → buildScene → draw` 的端到端耗时与内存基线
+- actualElements: 新增 node stub-ctx harness + 4 场景固定基准 + `perf-baseline.json` + `perf-environment.md`（Apple M1 / node v24.13.0 / seed 20261209 / 1280×720 / dpr1 / 30 帧）
+- affectedPackages: `src/benchmarks`, `src/core/runtime.ts`, `src/renderer/canvas2d.ts`｜affectedSpecifications: GAQ-06-02、GAQ-09-08｜owner: 性能负责人
+- evidenceIds: `11-d-phase-perf-baseline-report.md`；`perf-baseline.json`（flow 12L cpu .577ms p95 .967ms draw25 alloc7200；mesh 20L .741/1.103/41/12000；orbital 5L .059/.072/145/72/**Unavailable**；synthetic-60L 2.02/2.404/121/180000）｜等级 **E4（node-only，见 RSK-IMP-022）**
+- description: 历史 bench 只覆盖**未接入运行时**的模块（GAP-013/014），等于测了不存在的路径。｜rootCause: harness 与真实调用链脱节｜impact: 已消除；同时暴露 **GAP-040**（51/60 preset 与 seed 无关）｜resolutionStrategy: new｜workPackageIds: **M0-06（D-1～D-4）**
+- §8.3 达成度：①③④ ✅，② 部分（真实浏览器侧仍未测）→ 严格说这是**「建立了基线」的 resolved，不是「性能达标」的 resolved**；G-2 判定须按此措辞。
+
+#### GAP-030 — `Scene` / `ArtCurve` 含闭包，不可结构化克隆 → Worker 化被架构阻断
+
+- category: Boundary Violation｜severity: High｜priority: P0｜status: identified
+- targetElements: `Scene` 可序列化（`structuredClone` / Transferable）
+- actualElements: 曲线与图层持有函数引用（`runtime.ts:175-186` 构建出的 `Scene` 直接交给 renderer）
+- affectedPackages: `src/core`, `src/scene`, `src/worker`｜affectedSpecifications: GAQ-03-01、GAQ-05-02｜owner: 架构负责人
+- evidenceIds: `api-audit.md` §2（`Scene`/`ArtCurve` → `unstable / to-be-replaced-in-M2`）；`capability-matrix.md` §3 并行链断点｜等级 **E2**
+- description: 函数不可克隆 ⇒ 任何 `postMessage(scene)` 抛 `DataCloneError`。｜rootCause: 用闭包表达可变参数｜impact: M4 整阶段的前置阻断｜resolutionStrategy: redesign｜workPackageIds: **M2-09**（Scene 序列化）
+- 解除条件：M2-09 提供纯数据 Scene 表示 + 序列化测试通过。
+
+#### GAP-031 — `DrawCommand` 全 `unknown` / `string`，无批处理信息
+
+- category: Boundary Violation｜severity: High｜priority: P0｜status: identified
+- targetElements: 绘制指令携带材质/变换/几何引用与批处理键
+- actualElements: `SceneLayer.drawCommands: unknown[]`，字段多为 `unknown`/`string`
+- affectedPackages: `src/core/types.ts`, `src/renderer/*`｜affectedSpecifications: GAQ-03-06、GAQ-04-01｜owner: 渲染负责人
+- evidenceIds: `api-audit.md` §2 稳定性分级表；`07-b7-capability-jsdoc-report.md` §2（`SceneLayer` 的 `geometries`/`drawCommands`/`material` 全为 `unknown[]`）｜等级 **E2**
+- description: 无类型即无优化依据——合批/实例化不可安全实施（F-1 禁止清单理由之一）。｜rootCause: 与 GAP-003 同源｜impact: M3 的 Renderer Contract 缺输入契约｜resolutionStrategy: redesign｜workPackageIds: **M2-06、M3-01**
+- 解除条件：Render Graph 取代 `drawCommands`，且 `Scene` 公共类型无 `unknown[]`。
+
+#### GAP-032 — `FPSMonitor` 只算平均 FPS
+
+- category: Incomplete Implementation｜severity: Medium｜priority: P1｜status: identified
+- targetElements: P50 / P95 / P99 帧时、丢帧率（GAQ-06-01 §7.3）
+- actualElements: 仅有平均 FPS 计算；D 阶段已能在 harness 中算 p95（说明可实现但未回流生产代码）
+- affectedPackages: `src/performance/monitor.ts`｜affectedSpecifications: GAQ-06-01 §7.3｜owner: 性能负责人
+- evidenceIds: `perf-baseline.json`（含 `p95` 字段）；`11-d-phase-perf-baseline-report.md`；`capability-matrix.md` §2 GAQ-06 表｜等级 **E2**
+- description: 平均 FPS 掩盖卡顿。｜rootCause: 监控层未与规范要求对齐｜impact: 自适应降级决策依据不足｜resolutionStrategy: remediate｜workPackageIds: **M5-02**
+- 解除条件：指标集与 GAQ-06-01 §7.3 一致且 M5-01 预算体系可消费。
+
+#### GAP-033 — `seed` 默认 `Date.now()`，默认路径不可复现
+
+- category: Contract Drift｜severity: High｜priority: P0｜status: identified
+- targetElements: 同一输入产生同一输出（PGOV-022 可复现性）
+- actualElements: `src/core/config.ts:55` `seed: config.seed ?? Date.now()`；基准 harness 靠显式传 `FIXED_SEED = 20261209` 规避
+- affectedPackages: `src/core/config.ts`, `src/geometry`, `src/field`, `src/motion`｜affectedSpecifications: GAQ-01-04、GAQ-02-01｜owner: Runtime 负责人
+- evidenceIds: `api-audit.md` §1 #14；`11-d-phase-perf-baseline-report.md`；`src/determinism.test.ts`｜等级 **E2**
+- description: 「支持确定性」的声明在默认配置下不成立。｜rootCause: 追求「每次不同」的视觉效果｜impact: 缺陷不可复现、快照测试不可用｜resolutionStrategy: remediate｜workPackageIds: **M1-01、M1-11**
+- 解除条件：默认 seed 固定（或显式 `random` 开关），**M0 禁止改默认值**（F-1 清单第 20 项）。
+
+#### GAP-034 — `stop()` 后 `start()` 静默失败，无重启能力
+
+- category: Lifecycle Gap｜severity: Medium｜priority: P1｜status: identified
+- targetElements: 可暂停/可停止/可重启的实例生命周期
+- actualElements: `lifecycle.ts:25` `[STOPPED]: [DESTROYED]` 是唯一出边；`runtime.ts:128-130` 两层守卫均失败即 `return`（不抛错、不告警）
+- affectedPackages: `src/core/{lifecycle,runtime}.ts`｜affectedSpecifications: GAQ-01-01、GAQ-01-03｜owner: Runtime 负责人
+- evidenceIds: `api-audit.md` §1 #13；`src/core/core.test.ts`（14 tests 锁定当前迁移表）｜等级 **E4**
+- description: 静默失败使调用方无法察觉状态机拒绝。｜rootCause: 迁移表未定义 `STOPPED → RUNNING`｜impact: 播放器/轮播类场景无法复用实例｜resolutionStrategy: remediate｜workPackageIds: **M1-10**
+- 解除条件：重启路径有明确契约（新增合法迁移或抛错），且 `core.test.ts` 同步更新。
+
+#### GAP-035 — `docs/API_REFERENCE.md` 被 HEAD 删除致 README 坏链 + §11 断链
+
+- category: Documentation Drift｜severity: Medium｜priority: P1｜status: planned（M0-10）
+- targetElements: README 与 GAQ-00-01 §11 的引用全部可解析
+- actualElements: `docs/API_REFERENCE.md` 已在历史 commit 中删除；`docs/writing-block.md:615-627`（GAQ-00-01 §11）指向 **11 份已删除的旧规范文件**
+- affectedPackages: `README.md`, `docs/`, `docs/writing-block.md`｜affectedSpecifications: GAQ-10-07、GAQ-00-01 §11｜owner: 文档负责人
+- evidenceIds: `git log --diff-filter=D -- docs/API_REFERENCE.md`；计划 F-2/F-4 条目；`evidence/F-2/derived/spec-index.json`（110 文件中无 API_REFERENCE）｜等级 **E2**
+- description: 文档层存在两类断链（API 文档缺失 + 规范关联表过期）。｜rootCause: 曾批量清理 docs 未回写引用｜impact: 读者与后续 ADR 引用落空｜resolutionStrategy: remediate｜workPackageIds: **M0-10（F-4 选 A：恢复 + 历史快照声明头；F-2 修 §11 断链）**
+- 解除条件：两处链接均可解析，且恢复的 API_REFERENCE 带「历史快照，非权威」声明。
+
+#### GAP-036 — 4 条依赖方向违规（scene/css → `core/types`；canvas2d → `material/resolver` 等）
+
+- category: Dependency Violation｜severity: High｜priority: P0｜status: identified
+- targetElements: GAQ-00-01 §5.1 单向依赖（上层 → 下层，禁反向）
+- actualElements: **11 条违规**（VALUE 4 条 / TYPE 7 条）；计划点名的 4 条全部证实且已被扩展
+- affectedPackages: `src/scene`, `src/css`, `src/renderer`, `src/material`, `src/geometry`, `src/field`, `src/composition`, `src/preset`, `src/plugin`｜affectedSpecifications: GAQ-00-01 §5.1、GAQ-13-02 §6.1｜owner: 架构负责人
+- evidenceIds: `dependency-violations.md`（11 条全表 + VALUE/TYPE 判定依据）；`dependency-graph.md`（48 条唯一边 / 202 处引用 / 2 个双向环 / 6 个本质 3-节点环）｜等级 **E2**
+- description: 计划「类型层本身无环」的表述**仅对纯 `types.ts` 子图成立**，推广到目录级即被证伪。｜rootCause: `core` 同时承担「类型层」与「运行时主干」双角色（见 GAP-049）｜impact: M1/M2 的迁移顺序受环路约束｜resolutionStrategy: remediate｜workPackageIds: **M1-01、M2-01、M3-01**
+- 解除条件：C-5 守卫覆盖全部 11 条（当前仅 3 条命中）且违规数归零。
+
+#### GAP-037 — M0 WP 编号在 GAQ-12-01 §5.2 与 PLAN §6.3 间冲突
+
+- category: Documentation Drift｜severity: Medium｜priority: P1｜status: **analyzing**（ADR-IMP-020 决议）
+- targetElements: 同一 WP 在规范与计划中编号一致
+- actualElements: 两套编号并存，M0 引用时需双写
+- affectedPackages: `docs/`｜affectedSpecifications: GAQ-12-01 §5.2、PLAN §6.3｜owner: 治理负责人
+- evidenceIds: 计划 E-4 点名；`docs/IMPLEMENTATION_PLAN.md:345`（M0-14 行）｜等级 **E1**
+- description: 属规范侧不一致，代码零影响。｜rootCause: 计划制定早于 GAQ-12 系列定稿｜impact: Backlog / ADR / CI 引用可能错位｜resolutionStrategy: accept-deviation（在 ADR-IMP-020 中正式选定权威编号源）｜workPackageIds: **M0-08（F-6 / ADR-IMP-020）**
+- 解除条件：ADR 定稿并在 `docs/specs/INDEX.md` 标注权威源。
+
+### 2.4 M0 执行期间一手实测新增（GAP-038 ～ GAP-053）
+
+#### GAP-038 — `CHANGELOG` 版本声明与 registry 实际状态不一致
+
+- category: Contract Drift｜severity: High｜priority: P1｜status: identified
+- targetElements: 版本历史 = 已发布事实
+- actualElements: `CHANGELOG.md:10` 声明 `[2.0.0] — 2026-10-07`，而 `package.json:3` = `0.0.0`；A-0 核实 registry 状态与二者均不符
+- affectedPackages: `CHANGELOG.md`, `package.json`｜affectedSpecifications: GAQ-10-09、GAQ-10-10｜owner: 包维护者
+- evidenceIds: `00-npm-publish-status.md` §3（并写明「登记 GAP-038」的处置）｜等级 **E2**
+- description: 与 GAP-018 的区别：GAP-018 是包字段缺失，本条是**对外历史记录不实**。｜rootCause: CHANGELOG 记的是设计里程碑而非发布｜impact: 一旦发布即产生错误的 semver 历史，不可逆｜resolutionStrategy: remediate｜workPackageIds: **M0-04（B-3 提交2）**、M8-08
+- 解除条件：用户就 version 取值决策后，CHANGELOG 与 `package.json`、registry 三者一致。
+
+#### GAP-039 — `package-lock.json` 数据损坏，阻断 `npm ci`
+
+- category: Verification Gap｜severity: Critical｜priority: P0｜status: **resolved**（M0 / A-2，commit `6f67056`）**根因未查明，保留观察**
+- targetElements: `npm ci` 可从 lockfile 完整安装
+- actualElements: 7 个平台可选依赖条目为残缺空壳 → 已精确移除；修复后 `npm ci` 成功
+- affectedPackages: `package-lock.json`｜affectedSpecifications: GAQ-12-03 §6、GAQ-10-06｜owner: 维护者
+- evidenceIds: `02-npm-ci-BLOCKED.md`（§阻断现场 + §105 新增登记 + §196 保留说明）｜等级 **E3**
+- description: 可复现构建的前提曾被破坏。｜rootCause: **推测**为历史 `npm install` 时这 7 个平台包 tarball 拉取失败留下空壳——未经证实，故不写为结论｜impact: 任何 CI 首步即失败｜resolutionStrategy: remediate｜workPackageIds: **M0-04（A-2）**
+- 解除条件：跨平台（linux/darwin/win32）各跑一次 `npm ci` 通过 → 需 CI（GAP-022）提供证据，故本条严格说处于「已修复但未跨平台验证」。
+
+#### GAP-040 — 51/60 个 preset 与 `seed` 完全无关
+
+- category: Semantic Drift｜severity: High｜priority: P0｜status: identified
+- targetElements: 同一 preset 在不同 seed 下产生不同（但可复现）的输出
+- actualElements: `runtime.ts:183` `basePhase = seed.range(0, TAU)` 传入全部 builder，但 `scene/math-scene-builders.ts` **无任何随机源**（`grep 'Math.random|createRng|rng|seed'` = 0），52 个导出 builder 中仅 `buildLissajousScene` 读取该参数 → **51 个忽略**；`seed` 实际只对 `runtime.ts` 内 7 个局部 builder 生效
+- affectedPackages: `src/scene/math-scene-builders.ts`, `src/core/runtime.ts`｜affectedSpecifications: GAQ-02-01、GAQ-07-02｜owner: 架构负责人
+- evidenceIds: `06-b5-lint-fix-report.md` §5（5 步证据链 + `buildRoseScene` L119-128 硬编码常量样例）｜等级 **E4**
+- description: 「生成式」在这 51 个 preset 上退化为「固定图形」；且既有确定性断言对它们**恒真**，无区分力。｜rootCause: builder 直接硬编码常量，未接入 seed 上下文｜impact: 核心卖点失真；测试绿灯具误导性｜resolutionStrategy: redesign｜workPackageIds: **M1-16、M2-01**（与 Semantic Pipeline 同批）
+- 解除条件：每个 preset 的输出对 seed 敏感且有区分力断言；**M0 禁止修**（会改变 51 个 preset 的公共可观察输出，违反 ADR-IMP-024）。
+
+#### GAP-041 — `autoInit()` 无实参调用抛 `ReferenceError`
+
+- category: Incomplete Implementation｜severity: High｜priority: P1｜status: identified
+- targetElements: `autoInit()` 默认在文档中承诺「自动扫描 DOM」
+- actualElements: 无实参调用在 node 环境抛 `ReferenceError`（`document` 为默认参数，调用时才求值）
+- affectedPackages: `src/adapter/auto/index.ts`, `src/auto.ts`｜affectedSpecifications: GAQ-08-01、GAQ-10-05 §14.3｜owner: Adapter 负责人
+- evidenceIds: `08-b2-c2-auto-entry-report.md` §5（含「M0 不修——修复会把『抛错』变为静默无操作」的取舍）；`src/auto.test.ts` 中标注 `KNOWN DEFECT GAP-041` + `TODO(M6-16)`｜等级 **E4**
+- description: 缺陷在 B-2 修复入口后才**可达**（此前模块为空）。｜rootCause: 默认参数直接引用 `document`｜impact: SSR/Node 消费者 `import` 后调用即崩｜resolutionStrategy: remediate｜workPackageIds: **M6-16**
+- 解除条件：显式传 `root` 可正常工作 + 无实参在非浏览器环境安全降级，两者均有测试。
+
+#### GAP-042 — tsup dts 拆分使发布产物数（14）多于预期且名称不稳定
+
+- category: Compatibility Gap｜severity: Medium｜priority: P1｜status: identified
+- targetElements: 产物清单稳定可预期（`files` 与 `exports` 对齐）
+- actualElements: 12 → **14**，新增 `auto-<hash>.d.ts` / `auto-<hash>.d.cts`（**哈希名 chunk**）。
+  **E-4 期间实时复现**：仅修改 `src/core/types.ts` 的注释后重新构建，chunk 名即由
+  `auto-UnPBPQgH.d.ts` 变为 `auto-T10vRhP0.d.ts`（无任何 API 变化）→ 证明文件名对内容变更敏感
+- affectedPackages: `tsup.config.ts`, `package.json:files`｜affectedSpecifications: GAQ-10-03、GAQ-10-10｜owner: 包维护者
+- evidenceIds: `08-b2-c2-auto-entry-report.md` §6；`public-api-inventory.md` §5；`dist` 实测 `ls`｜等级 **E3**
+- description: chunk 名随内容变化 → 依赖具体文件名的下游（锁文件、CDN 预热）不稳定。｜rootCause: B-2 让 `auto.d.ts` 有了真实导出后 tsup 才开始分割｜impact: 发布物与 `files` 声明不一致｜resolutionStrategy: remediate｜workPackageIds: **M1-02、M8-02**
+- 解除条件：`npm pack --dry-run` 清单与 `exports` 一致且无未声明文件。
+
+#### GAP-043 — 发布的 `d.ts` 依赖 `@webgpu/types` 全局，消费者侧不可独立编译
+
+- category: Compatibility Gap｜severity: High｜priority: P0｜status: identified
+- targetElements: 消费者只需安装本包即可通过 `tsc`
+- actualElements: `tsconfig.json` 的 `types: ["@webgpu/types"]` 是**本包**编译前提；发布的 d.ts 引用 `GPUDevice` 等全局类型，而该包未在 `dependencies`/`peerDependencies` 中提供类型来源
+- affectedPackages: `dist/*.d.ts`, `package.json`, `tsconfig.json`｜affectedSpecifications: GAQ-10-04、GAQ-10-10｜owner: 包维护者
+- evidenceIds: `08-b2-c2-auto-entry-report.md` §5 邻域（High 定级说明）；`src/public-api.snapshot.test.ts:45` 注释（「本测试只关心有哪些导出名，不关心跨包全局是否可解析（见 GAP-043）」）｜等级 **E3**
+- description: 这是**发布阻断级**问题，但需 M8-03 的 consumer test 才能给出 E4 证据。｜rootCause: 无独立消费者验证环节｜impact: 用户 `tsc` 报「找不到 GPUDevice」｜resolutionStrategy: remediate｜workPackageIds: **M8-03**（+ M0 只登记）
+- 解除条件：`examples/` 消费者工程在纯净 `npm i @regalpine/generative-art` 下 `tsc` 通过。
+
+#### GAP-044 — Preset 注册链从不调用校验 + 白名单滞后
+
+- category: Verification Gap｜severity: Medium｜priority: P1｜status: identified
+- targetElements: 注册即校验（fail-fast）
+- actualElements: `registry.ts:66-68` 的自动注册循环**无 `validatePreset` 调用**；`validation.ts:81-85` 只认 **12 项** geometry type，与 60 个内置 preset 的专业曲线类型不符 → 实测 **52 条 warning / 0 error**
+- affectedPackages: `src/preset/{registry,validation}.ts`｜affectedSpecifications: GAQ-07-02｜owner: Extension 负责人
+- evidenceIds: `api-audit.md` §1 #11（C-3 输出 `{total:60, errors:0, warnings:52, byField:[['geometry.type',52]]}`）；`10-c-phase-guardrail-report.md`｜等级 **E4**
+- description: 校验函数存在但不在关键路径上，等价于无校验。｜rootCause: 白名单随早期 8 个 preset 写成，后续 52 个 preset 未回写｜impact: 用户自定义 preset 的错误不会被发现｜resolutionStrategy: remediate｜workPackageIds: **M1-16**
+- 解除条件：注册链调用校验且 60/60 无 warning；**计划原预期「会报 error」已被实测证伪**（0 error / 52 warning）。
+
+#### GAP-045 — D-1 ctx 方法清单是能力超集，基准集覆盖率不足
+
+- category: Verification Gap｜severity: Medium｜priority: P2｜status: identified（defer → M3）
+- targetElements: 基准场景覆盖 Canvas2D 实际使用的全部 ctx 能力
+- actualElements: 计划 D-1 列出 14 个方法（超集），4 个固定场景实际触达 **10/14（71%）**，渐变与闭合路径分支未被测量
+- affectedPackages: `src/benchmarks/`｜affectedSpecifications: GAQ-06-02、GAQ-09-08｜owner: 性能负责人
+- evidenceIds: `11-d-phase-perf-baseline-report.md` §D-1（ctx 触达矩阵）；`perf-baseline.json` 中 orbital 的 `Unavailable` 字段｜等级 **E4（node-only）**
+- description: 未触达分支的性能特征未知。｜rootCause: 场景集按计划硬约束固定为 4 个｜impact: M3 的后端对比可能低估渐变/闭合路径成本｜resolutionStrategy: defer｜workPackageIds: **M3-02、M3-11**
+- 解除条件：场景集扩含渐变与闭合路径且各分支均有指标。
+
+#### GAP-046 — `vitest.config.ts:12` 排除 `src/**/index.ts` 导致覆盖率虚高
+
+- category: Verification Gap｜severity: Medium｜priority: P2｜status: identified
+- targetElements: 覆盖率统计包含全部生产文件
+- actualElements: coverage `exclude` 含 `'src/**/index.ts'` → 22 个 barrel 文件（含已进入公共 API 的 `geometry/index.ts`）不计入分母
+- affectedPackages: `vitest.config.ts`｜affectedSpecifications: GAQ-09-01、GAQ-06-01 §4.3（Unknown 不得解释为零）｜owner: 测试负责人
+- evidenceIds: `11-d-phase-perf-baseline-report.md`；`vitest.config.ts:12` 原文；`module-inventory.md` §barrel 实况｜等级 **E2**
+- description: 排除 barrel 有一定惯例合理性，但**未在配置中声明理由**，且 M0 不修（硬约束禁止改 `vitest.config.ts` include）。｜rootCause: 沿用初始配置｜impact: 覆盖率数字不可与后续阶段直接比较｜resolutionStrategy: remediate｜workPackageIds: **M7-01**
+- 解除条件：覆盖率报告区分「可测代码」与「纯 re-export」，或给出显式排除理由。
+
+#### GAP-047 — 场景构建函数全为 `runtime.ts` 私有，无单元级可测入口
+
+- category: Incomplete Implementation｜severity: High｜priority: P1｜status: identified
+- targetElements: `buildScene` / `buildFlow` / `buildMesh` / `buildOrbital` / `buildAtmosphere` 可独立测试
+- actualElements: 全部为文件内私有函数；只能通过 `createGenerativeArt()` 完整启动路径间接进入
+- affectedPackages: `src/core/runtime.ts`（628 行）, `src/scene/math-scene-builders.ts`（814 行）｜affectedSpecifications: GAQ-09-02、GAQ-12-03 §6｜owner: Runtime 负责人
+- evidenceIds: `11-d-phase-perf-baseline-report.md`（正因如此，`gaq.scene.build.duration` 记为 **derived** 而非 measured，含 renderer 初始化）｜等级 **E2**
+- description: 无法把「构建耗时」与「渲染耗时」干净分离。｜rootCause: 构建逻辑内联在 628 行 runtime 中｜impact: 性能指标归因受限；技术债条目见 `technical-debt.md`｜resolutionStrategy: refactor｜workPackageIds: **M1-15**
+- 解除条件：builder 提为可导出（或内部可注入）单元，并有独立基准指标。
+
+#### GAP-048 — 性能基线未在 `--expose-gc` 下采集
+
+- category: Verification Gap｜severity: Medium｜priority: P2｜status: identified（defer → M5-05）
+- targetElements: 内存指标可归因（分配量 vs 存活堆）
+- actualElements: `perf-baseline.json` 的 `alloc` 字段来自 `performance.measureUserAgentSpecificMemory`/`heapSize` 差值，**GC 时机不可控**
+- affectedPackages: `src/benchmarks/`｜affectedSpecifications: GAQ-06-02、GAQ-09-08｜owner: 性能负责人
+- evidenceIds: `11-d-phase-perf-baseline-report.md` §D-3（「记入 GAP-048」）；`perf-environment.md`（node v24.13.0，未加 `--expose-gc`）｜等级 **E4（node-only）**
+- description: 分配量趋势可信，绝对值不可作门禁阈值。｜rootCause: 可控 GC 属 benchmark 框架职责｜impact: 若被误当阈值会产生随机红｜resolutionStrategy: defer｜workPackageIds: **M5-05、M7-08**
+- 解除条件：`--expose-gc` 下的分配/存活双指标 + 至少 5 次重复的离散度。
+
+#### GAP-049 — `core` 双角色导致唯一真实运行时环路
+
+- category: Dependency Violation｜severity: High｜priority: P0｜status: identified
+- targetElements: GAQ-00-01 §5.1 严格单向（下层不得引用主干，主干不得反向引用下层实现）
+- actualElements: `core` 既是**类型层**（`core/types.ts`，被 scene/css 反向引用）又是**运行时主干**（`core/runtime.ts`）；`geometry → core/{math,seed}` 为 **VALUE** 级（4 处值导入）⇒ `core ↔ geometry` 是**唯一真实运行时双向依赖**；`core ↔ scene` 仅构成**模块图/类型层环路**（全为 `import type`）；C-5 守卫 pattern 未覆盖 `core/math`、`core/seed`
+- affectedPackages: `src/core/{types,runtime,math,seed}.ts`, `src/geometry`, `src/scene`｜affectedSpecifications: GAQ-00-01 §5.1、GAQ-13-02 §6.1｜owner: 架构负责人
+- evidenceIds: `dependency-violations.md` §VALUE/TYPE 表 + §C-5 覆盖评估（11 条中仅 3 条命中）；`dependency-graph.md` §双向环｜等级 **E2**
+- description: M0 最重要的架构结论之一，直接决定 M1/M2 迁移顺序。｜rootCause: `core` 未拆分为 `core/types` 与 `core/runtime` 两个包内边界｜impact: 任何 `geometry` 侧改动都可能牵动 runtime 初始化顺序（真实 bundle 环）｜resolutionStrategy: redesign｜workPackageIds: **ADR-IMP-009 → M1-01、M1-02**
+- 解除条件：`core` 角色拆分或显式允许清单 + C-5 pattern 覆盖 `core/math`/`core/seed`。
+- **不做的事**：M0 不扩大守卫 pattern —— 扩到 `**/core/*` 会把合规的 `adapter → core/runtime` 也判为违规；需要的是六层归属定义而非更多 pattern。
+
+#### GAP-050 — `marketplace/` 仅由公共入口 re-export，零生产调用点
+
+- category: Missing Capability（对外承诺）｜severity: Medium｜priority: P2｜status: identified
+- targetElements: 对外导出的能力应有可使用方法
+- actualElements: `marketplace/index.ts` 176 行（含 `createMockMarketplaceAPI`）**仅**被 `src/index.ts:247` re-export，生产代码 0 调用
+- affectedPackages: `src/marketplace`, `src/index.ts`｜affectedSpecifications: GAQ-07-07、GAQ-00-01 §3.5｜owner: Extension 负责人
+- evidenceIds: `module-inventory.md` §目录清单（`marketplace` 被引用文件数 = **1**）；`public-api-inventory.md` §3（8 符号）；`api-audit.md` §2（`internal-candidate`）｜等级 **E2**
+- description: mock API 出现在公共面等于承诺了未实现的分发能力。｜rootCause: 预研代码随导出面一并暴露｜impact: M1 收窄导出面的明确候选｜resolutionStrategy: accept-deviation（M0 只登记；M1 决定 `@internal` 或移除）｜workPackageIds: **M1-02、M6-07**
+- 解除条件：给出 `@internal` 标注 / 移除 / 真实实现三选一的 ADR 或 WP 结论。
+
+#### GAP-051 — `css/` 在 109 份规范中无对应条目
+
+- category: Documentation Drift｜severity: Medium｜priority: P1｜status: identified
+- targetElements: 每个生产目录可映射到至少一份规范（GAQ-13-02 §11.1）
+- actualElements: `css/` 3 文件 / 228 行（parser + responsive）在 `evidence/F-2/derived/spec-index.json` 的 109 个 GAQ 编号中**找不到对应条目**
+- affectedPackages: `src/css`｜affectedSpecifications: 无（缺口本身）；邻近 GAQ-01-04、GAQ-08-14｜owner: 文档负责人
+- evidenceIds: `module-inventory.md` §GAP-051（含逐目录 GAQ 映射表）；`evidence/F-2/derived/spec-index.json`｜等级 **E2**
+- description: 属「未被规范覆盖的实现自由区」——改它不会违反任何规范，也不会被任何规范约束。｜rootCause: 实现先于规范补齐｜impact: M1 的 CSS 变量接入点（M1-11 要求预留）缺少契约依据｜resolutionStrategy: remediate｜workPackageIds: **ADR-IMP-009 → M1-11**
+- 解除条件：为 CSS 变量能力补规范条目，或在 ADR 中确认其归属并写入 `docs/specs/KNOWN-ISSUES.md`。
+
+#### GAP-052 — VALUE 级下层→主干依赖未被守卫覆盖
+
+- category: Dependency Violation｜severity: Medium｜priority: P1｜status: identified
+- targetElements: C-5 的 `no-restricted-imports` 覆盖全部目录
+- actualElements: `composition → core/seed`、`field → core/math`、`geometry → core/{math,seed}`、`renderer → material/resolver` 均为 **VALUE** 导入；而 `composition` / `preset` / `renderer` / `plugin` **不在守卫 `files` 范围内**
+- affectedPackages: `.eslintrc.json`, `src/composition`, `src/field`, `src/renderer`, `src/preset`, `src/plugin`｜affectedSpecifications: GAQ-00-01 §5.1｜owner: 架构负责人
+- evidenceIds: `dependency-violations.md` §C-5 覆盖评估（11 条违规中 8 条未覆盖，含 4 条 VALUE 级 High）｜等级 **E2**
+- description: 守卫存在但覆盖不全 → 新违规会静默通过。｜rootCause: 守卫按已知违规点写，未按六层归属写｜impact: M1 期间的架构回退不可见｜resolutionStrategy: remediate｜workPackageIds: **M1-01（随六层定义补守卫）**
+- 解除条件：守卫覆盖全部目录且首次运行为 0 error（当前为基线豁免态）。
+
+#### GAP-053 — 能力分级标注覆盖率仅 1.1%
+
+- category: Documentation Drift｜severity: Medium｜priority: P1｜status: identified
+- targetElements: 公共导出应有 `@experimental` / `@internal` / `@deprecated` 之一（GAQ-00-01 §3.5、GAQ-13-04 §20.13）
+- actualElements: **376** 个导出中 `@experimental` **4** 处、`@internal` **0** 处、`@deprecated` **0** 处（`src/` 生产文件 JSDoc 行首正则实测）
+- affectedPackages: `src/**`（尤其 177 个未接入符号）｜affectedSpecifications: GAQ-00-01 §3.5、GAQ-13-04 §20.13｜owner: 包维护者
+- evidenceIds: `evidence/E-3/derived/public-api.json`（`capabilityMarkers` 字段）；`evidence/tools/scan-public-api.mjs`（可复现）；`public-api-inventory.md` §4｜等级 **E3**
+- description: B-7 只完成 Runtime 能力声明的 4 处校正，其余 372 个符号无任何稳定性标注。｜rootCause: 历史上无标注约定｜impact: **M1 收窄导出面缺少可审计的声明依据**（无标注即无法区分「可删」与「承诺中」）｜resolutionStrategy: remediate｜workPackageIds: **M1-01、M1-02 前置**
+- 解除条件：`api-audit.md` §2 分级表的每一级在代码注释中可枚举（脚本可校验数量）。
+
+## 3. 登记册自检（可复现）
+
+**唯一权威命令**：`node docs/baseline/2026-12-09/evidence/tools/tally-gaps.mjs`
+实测输出（本文件定稿时）：
+
+```
+小节数=53 索引行数=53 evidenceIds行数=53
+ID 范围=1..53 缺号=无
+重复 ID=无
+严重性: {"Critical":5,"High":26,"Medium":22}
+优先级: {"P0":22,"P1":26,"P2":5}
+状态: {"identified":34,"resolved":6,"deferred":4,"in-progress":4,"planned":3,"analyzing":2}
+字段缺失小节数=0
+词表违规数=0
+✓ 自检通过
+```
+
+| 检查项                                                | 判据                                                                                                                                                                        | 结果                                                                       |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| ID 连续无缺号、无重复                                 | GAP-001～053                                                                                                                                                                | ✓（`缺号=无`、`重复 ID=无`）                                               |
+| §1 行数 = §2 小节数 = `evidenceIds` 行数              | 三者相等                                                                                                                                                                    | **53 = 53 = 53** ✓                                                         |
+| 每条含 §8.1 必填字段（11 键）                         | `category`/`severity`/`priority`/`status`/`targetElements`/`actualElements`/`affectedPackages`/`affectedSpecifications`/`evidenceIds`/`resolutionStrategy`/`workPackageIds` | **缺失 0** ✓                                                               |
+| `category` ∈ §6.1 十四类                              | 逐条比对                                                                                                                                                                    | ✓                                                                          |
+| `severity` ∈ §6.2、`priority` ∈ §7.2、`status` ∈ §8.2 | 逐条比对                                                                                                                                                                    | ✓（**GAP-022 原写 `blocked` 被自检拒绝，已改 `deferred` + `blocked-on`**） |
+| 每条含 `evidenceIds` + **证据等级**                   | 等级用 E1–E4                                                                                                                                                                | ✓（按主等级：**E1×2｜E2×34｜E3×7｜E3+E4×1｜E4×9**，合计 53）               |
+| 无「伪关闭」                                          | `resolved` 条目均注明 §8.3 达成度与遗留项                                                                                                                                   | ✓（GAP-029/039 额外写明「基线已建 / 未跨平台验证」）                       |
+
+**证据等级分布**：`E1` = 无任何运行/构建证据（仅声明）；`E2` = 静态核实；
+`E3` = 构建/产物核实；`E4` = node 运行核实。**本登记册不含 E5/E6**——
+仓库尚无集成环境与验收证据，这是事实而非遗漏（GAQ-06-06 §5.2「Unknown 不得解释为零」）。
+
+**计划前提被本登记册证伪 / 校正之处（共 6 处，全部保留原始表述以便追溯）**：
+
+| 计划表述                                       | 实测结论                                                  | 关联 Gap         |
+| ---------------------------------------------- | --------------------------------------------------------- | ---------------- |
+| 「类型层本身无环」                             | 目录级存在 **2 个双向环 + 6 个本质 3-节点环**             | GAP-036、GAP-049 |
+| 「8 个零引用 barrel」                          | **12 个**，且 `geometry/index.ts` 已进入公共 API          | GAP-026          |
+| 「`validatePreset` 可能对 60 preset 报 error」 | **0 error / 52 warning**（无 Known Defect，但根因更严重） | GAP-044          |
+| 「20 个 `src/` 目录」                          | **17 个 + 根文件节点**                                    | GAP-026 邻域     |
+| 「orbital 7 layer」                            | 实测 **5 layer**                                          | GAP-045          |
+| 「README 109 文件 / 16,699 行」                | **106 文件 / 16,408 行**（生产口径）                      | GAP-017          |
+
+## 4. 与其他登记册的引用关系
+
+- `capability-matrix.md`：能力状态是本表 `actualElements` 的来源，二者按目录/链路互相引用。
+- `risks.md`（E-5）：GAP-005/006/025/033/040 的**发生概率与影响**在风险侧量化；本表只记差异事实。
+- `technical-debt.md`（E-5）：GAP-047（628 行 runtime）、GAP-031（无批处理信息）对应明确债务条目与偿还阶段。
+- `migration-backlog.md`（E-6）：本表 `workPackageIds` 是 Backlog 的输入；E-6 出口条件要求 **GAP-001～010 每条至少映射 1 个 WP 且有验收条件**（本表已满足映射，验收条件在 E-6 展开）。
+- F-1 禁止清单：GAP-006/033/040/043 均在「M0 禁止顺手修复」列表内，理由已写入各条解除条件。

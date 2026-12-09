@@ -74,7 +74,7 @@ export interface GenerativeArtConfig {
    *
    * @remarks
    * **当前实现忽略此字段。** `core/runtime.ts` 固定 `new Canvas2DRenderer()`，
-   * WebGL / WebGPU / RendererSelector 虽已实现但尚未接入运行时（GAP-004）。
+   * WebGL / WebGPU / RendererSelector 虽已实现但尚未接入运行时（GAP-005）。
    * 该字段将在 **M3**（Renderer Contract）生效。
    *
    * @experimental
@@ -123,7 +123,7 @@ export interface GenerativeArt {
    * @remarks
    * **当前实现不触发场景重建**：仅替换内部 `currentSemantic` 引用，已构建的
    * `Scene` 与已注册的绘制命令不受影响，因此多数语义字段在运行时不可见
-   * （GAP-006）。将在 **M1** 接入 Semantic Pipeline 后生效。
+   * （GAP-001）。将在 **M1** 接入 Semantic Pipeline 后生效。
    */
   update(config: Partial<SemanticArtConfig>): void
   /**
@@ -131,7 +131,7 @@ export interface GenerativeArt {
    *
    * @remarks
    * **当前实现为 no-op（空实现）**：`core/runtime.ts` 的 `setPreset()` 不读取
-   * `id`、不重建场景、不抛错（GAP-005）。将在 **M1** 实现。
+   * `id`、不重建场景、不抛错（GAP-006）。将在 **M1**（M1-13）实现。
    *
    * 迁移建议：当前请通过 `destroy()` 后以新 `preset` 重新 `createGenerativeArt()`
    * 达到等效结果。
