@@ -101,7 +101,7 @@ PLAN §16 的「等级」列并非全部可由 概率×影响 推出。按 §0.2
 - responseStrategy: mitigate｜mitigationActions: M0 先完成审计与 Gap 登记（已完成）；M1 采用过渡适配层分批迁移｜contingencyActions: 缩小首批迁移 preset 范围，保留 legacy 路径
 - triggerConditions: M1 中任一 WP 的实际改动文件数超预估 2 倍；或适配层需要修改公共类型｜monitoringIndicators: Gap 总数（53）、能力项不合格率（41/78 = 52.6%）、每 PR 的基线回退次数
 - evidenceIds: `architecture-gaps.md` §1（53 条）；`capability-matrix.md` §4；`module-inventory.md`；`dependency-graph.md`｜owner: 架构负责人
-- description: PLAN 初稿假设差距「较大」但无量化。M0 已把它变成可核对的数字：**53 条 Gap**
+- description: PLAN 初稿假设差距「较大」但无量化。M0 已把它变成可核对的数字：**54 条 Gap**
   （Critical 5 / High 26 / Medium 22）、**78 项能力中 41 项不合格**、**8 个整目录共 4,985 行（30.4%）
   从未接入运行时**。风险因此从"未知规模"转为"已知且可分批"，故状态由 `identified` 升为 `assessed`。
 - 残余：数字已确定但 M1 的 16 个 WP 仍未逐项估工，故不标 `treating`。
@@ -396,7 +396,7 @@ ID 范围=1..23 缺号=无 / 重复 ID=无
 
 ## 5. 与其他登记册的关系
 
-- **RSK → GAP**：001↔全部 53 条；002↔GAP-008；003↔GAP-001/047；004↔GAP-003/004；
+- **RSK → GAP**：001↔全部 54 条；002↔GAP-008；003↔GAP-001/047；004↔GAP-003/004；
   005↔GAP-004/005；006↔GAP-005；007↔GAP-014/030；008↔GAP-013/048；010↔GAP-019/041；
   011↔GAP-020；012↔GAP-021/035/051；013↔GAP-015/028；015↔GAP-009/010/018/038/042/043；
   016↔GAP-012/025；018↔GAP-011；019↔GAP-007/040；020↔GAP-015；022↔GAP-045/048；023↔GAP-002。

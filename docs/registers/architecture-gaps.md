@@ -31,7 +31,7 @@
 > ② 相关契约符合要求；③ 相关测试通过；④ 证据已归档；⑤ 相关规范已同步；⑥ 验收责任人批准。
 > M0 对已修的 Gap 满足 ①②③④，**⑤⑥ 留待 G-2 / M8-06**。
 
-## 1. 索引表（53 条）
+## 1. 索引表（54 条）
 
 | ID      | 标题                                                                                      | 类别                           | 严重性   | 优先级 | 策略               | 目标                      | 状态                                | 证据     |
 | ------- | ----------------------------------------------------------------------------------------- | ------------------------------ | -------- | ------ | ------------------ | ------------------------- | ----------------------------------- | -------- |
@@ -88,11 +88,12 @@
 | GAP-051 | `css/`（3 文件 / 228 行）在 109 份规范中无对应条目                                        | Documentation Drift            | Medium   | P1     | remediate          | M1（随 ADR-IMP-009 归类） | identified                          | E2       |
 | GAP-052 | `composition→core/seed`、`field→core/math` 等 VALUE 级下层→主干依赖，部分目录不在守卫范围 | Dependency Violation           | Medium   | P1     | remediate          | M1（随六层定义补守卫）    | identified                          | E2       |
 | GAP-053 | 376 导出仅 4 处 `@experimental`、0 处 `@internal`/`@deprecated`（标注覆盖率 1.1%）        | Documentation Drift            | Medium   | P1     | remediate          | M1-01 / M1-02 前置        | identified                          | E3       |
+| GAP-054 | ADR-IMP-001～008 只有「标题 + 一句决定」，未按 GAQ-13-01 §4.3 十五段建档                  | Documentation Drift            | Medium   | P1     | remediate          | M8（与 018/019 同批）     | identified                          | E2       |
 
 **分布**（脚本 `docs/baseline/2026-12-09/evidence/tools/tally-gaps.mjs` 实测，非手写估算）：
-严重性 **Critical 5｜High 26｜Medium 22｜Low 0**；优先级 **P0 22｜P1 26｜P2 5**；
-状态 **identified 34｜resolved 6｜deferred 4｜in-progress 4｜planned 3｜analyzing 2**。
-合计 53 条，与 §2 小节数、`evidenceIds` 行数三者一致。
+严重性 **Critical 5｜High 26｜Medium 23｜Low 0**；优先级 **P0 22｜P1 27｜P2 5**；
+状态 **identified 35｜resolved 6｜deferred 4｜in-progress 4｜planned 3｜analyzing 2**。
+合计 54 条，与 §2 小节数、`evidenceIds` 行数三者一致。
 
 ## 2. 逐条登记（GAQ-13-02 §8.1 全字段）
 
@@ -646,31 +647,60 @@
 - description: B-7 只完成 Runtime 能力声明的 4 处校正，其余 372 个符号无任何稳定性标注。｜rootCause: 历史上无标注约定｜impact: **M1 收窄导出面缺少可审计的声明依据**（无标注即无法区分「可删」与「承诺中」）｜resolutionStrategy: remediate｜workPackageIds: **M1-01、M1-02 前置**
 - 解除条件：`api-audit.md` §2 分级表的每一级在代码注释中可枚举（脚本可校验数量）。
 
+### 2.5 F-6 ADR 建档期间新增（GAP-054）
+
+#### GAP-054 — ADR-IMP-001～008 未按 GAQ-13-01 §4.3 建档
+
+- category: Documentation Drift｜severity: Medium｜priority: P1｜status: identified
+- targetElements: 每一份 ADR 都是独立文件且含 §4.3 十五段（含 `Considered Options`、`Status`、`Date`、
+  `Decision Owner`、`Reversibility`、`References`）与 §5.4 状态变更历史载体
+- actualElements: **0 / 8**。8 份决策仅以「标题 + 一句 `决定：`」存在于
+  `docs/writing-block (93).md:1149-1181`（GAQ-12-01 §20），无 Status / Date / Owner / Reviewers /
+  Importance / Reversibility / Considered Options / Consequences / Compatibility Impact /
+  Verification Criteria / Review Conditions / References，也**不存在**状态变更历史文件
+- affectedPackages: 不适用（纯治理文档）｜affectedSpecifications: GAQ-13-01 §4.3、§5.2、§5.4、§6.2｜
+  owner: 架构负责人
+- evidenceIds: `docs/adr/INDEX.md` §3（含 8 份标题逐条清点与缺失项枚举）；
+  `docs/writing-block (93).md:1149-1181`（唯一原文载体）；
+  `docs/baseline/2026-12-09/evidence/tools/tally-adrs.mjs`（只校验 009～024，因其无文件故不可校验）｜等级 **E2**
+- description: M0 交付了 ADR-IMP-009～024 共 16 份合规文件，但更早的 8 份顶层路线决策（九阶段路线、基线优先、语义贯通优先、Scene/RenderGraph 分离、Renderer Contract、Worker 受控、测试前移、阶段验收）从未建档。｜rootCause: 这 8 条产生于规范体系自身成形之前，GAQ-13-01 §4.3 的十五段要求晚于它们。｜impact: M0 的四份登记册与 ADR-IMP-009～024 全部建立在这 8 条前提之上，而前提不可审计、不可追溯、无候选方案记录、可逆性与审批人均无记录 → 治理体系无法自证合规。｜resolutionStrategy: remediate｜workPackageIds: **M8**（与 ADR-IMP-018 重命名、ADR-IMP-019 第二批冻结同批）
+- **M0 内不代为补写**（依「无证据不虚构」原则）：补写需倒填 `Date` / `Decision Owner` /
+  `Considered Options` 等**当时并未记录**的字段，等于伪造历史。
+- 解除条件：`docs/adr/` 下存在 ADR-IMP-001～008 八个文件，且
+  `node docs/baseline/2026-12-09/evidence/tools/tally-adrs.mjs` 的期望区间改为 `001..024` 后仍 `RESULT: PASS`；
+  每份的 `Date` 若为倒填，必须显式标注「追记（retroactive）」与追记日期。
+
 ## 3. 登记册自检（可复现）
 
 **唯一权威命令**：`node docs/baseline/2026-12-09/evidence/tools/tally-gaps.mjs`
 实测输出（本文件定稿时）：
 
 ```
-小节数=53 索引行数=53 evidenceIds行数=53
-ID 范围=1..53 缺号=无
+小节数=54 索引行数=54 evidenceIds行数=54
+ID 范围=1..54 缺号=无
 重复 ID=无
-严重性: {"Critical":5,"High":26,"Medium":22}
-优先级: {"P0":22,"P1":26,"P2":5}
-状态: {"identified":34,"resolved":6,"deferred":4,"in-progress":4,"planned":3,"analyzing":2}
+严重性: {"Critical":5,"High":26,"Medium":23}
+优先级: {"P0":22,"P1":27,"P2":5}
+状态: {"deferred":4,"identified":35,"analyzing":2,"resolved":6,"planned":3,"in-progress":4}
 字段缺失小节数=0
 词表违规数=0
 ✓ 自检通过
 ```
 
+> **GAP-054 的加入过程（如实保留）**：首次加入后脚本报
+> `字段缺失小节数=1 / GAP-054 : 缺 resolutionStrategy:,workPackageIds:`，
+> `✗ 自检未通过`。根因是**字段被写在续行上** —— 该脚本的字段完整性检查只取以 `- ` 开头的行拼接
+> （`tally-gaps.mjs:125`），Markdown 的软换行续行不被识别。改为单行后通过。
+> 这是脚本口径的既成事实，任何新增 GAP 都必须把 11 个必填字段放在 `- ` 行内。
+
 | 检查项                                                | 判据                                                                                                                                                                        | 结果                                                                       |
 | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| ID 连续无缺号、无重复                                 | GAP-001～053                                                                                                                                                                | ✓（`缺号=无`、`重复 ID=无`）                                               |
-| §1 行数 = §2 小节数 = `evidenceIds` 行数              | 三者相等                                                                                                                                                                    | **53 = 53 = 53** ✓                                                         |
+| ID 连续无缺号、无重复                                 | GAP-001～054                                                                                                                                                                | ✓（`缺号=无`、`重复 ID=无`）                                               |
+| §1 行数 = §2 小节数 = `evidenceIds` 行数              | 三者相等                                                                                                                                                                    | **54 = 54 = 54** ✓                                                         |
 | 每条含 §8.1 必填字段（11 键）                         | `category`/`severity`/`priority`/`status`/`targetElements`/`actualElements`/`affectedPackages`/`affectedSpecifications`/`evidenceIds`/`resolutionStrategy`/`workPackageIds` | **缺失 0** ✓                                                               |
 | `category` ∈ §6.1 十四类                              | 逐条比对                                                                                                                                                                    | ✓                                                                          |
 | `severity` ∈ §6.2、`priority` ∈ §7.2、`status` ∈ §8.2 | 逐条比对                                                                                                                                                                    | ✓（**GAP-022 原写 `blocked` 被自检拒绝，已改 `deferred` + `blocked-on`**） |
-| 每条含 `evidenceIds` + **证据等级**                   | 等级用 E1–E4                                                                                                                                                                | ✓（按主等级：**E1×2｜E2×34｜E3×7｜E3+E4×1｜E4×9**，合计 53）               |
+| 每条含 `evidenceIds` + **证据等级**                   | 等级用 E1–E4                                                                                                                                                                | ✓（按主等级：**E1×2｜E2×35｜E3×7｜E3+E4×1｜E4×9**，合计 54）               |
 | 无「伪关闭」                                          | `resolved` 条目均注明 §8.3 达成度与遗留项                                                                                                                                   | ✓（GAP-029/039 额外写明「基线已建 / 未跨平台验证」）                       |
 
 **证据等级分布**：`E1` = 无任何运行/构建证据（仅声明）；`E2` = 静态核实；
