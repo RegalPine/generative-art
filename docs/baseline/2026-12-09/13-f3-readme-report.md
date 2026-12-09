@@ -1,7 +1,7 @@
 # F-3 取证报告：README 事实校正（M0-10 / T0-14）
 
 - 起点 commit：`f3cfee2`（E-6 / F-1）
-- 交付文件：`README.md`（156 → **210 行**）
+- 交付文件：`README.md`（156 → **213 行**）
 - 关联缺口：GAP-017（本次置 `resolved`）、GAP-018（LICENSE，待 B-3）、GAP-035（API_REFERENCE，待 F-4）
 - 关联约束：ADR-IMP-015 **C3**（「只能记录实测值 + 标注未决，不得凭空选择 8 或 60 作为承诺」）、
   ADR-IMP-009 **C5 / §11 步骤 3**、ADR-IMP-023 **MR2 / §11 步骤 4**
@@ -39,8 +39,21 @@
 2. **CSS 变量集成小节**：`parseCSSVariables` 的唯一调用者是 `src/adapter/auto/index.ts:17`，
    即 `createGenerativeArt()` 路径根本不读 `--ga-*` → 追加 ⚠（含 GAP-051 的 `src/css/` 无规范条目）。
 3. **确定性生成条目**：追加「60 个 preset 中 9 个真正读取 `seed`」，与 **GAP-040** 一致。
-4. **新增 `## 已知限制（M0 基线）` 章节**（10 行表，逐行给 GAP 编号）——这是
+4. **新增 `## 已知限制（M0 基线）` 章节**（13 行表，逐行给 GAP 编号）——这是
    **GAP-017 解除条件的明文要求**（「且新增「已知限制」章节」），不是自由发挥。
+
+### 3.1 首版遗漏、随后补齐的三项（计划 :381 明列）
+
+计划 F-3 对「已知限制」章节点名要求三项：`setPreset()`/`update()` 当前不生效、
+`renderer` 配置当前被忽略、`PresetSchema` 未被运行时消费。首版提交 `f850c6b` 只覆盖了
+`update()`，**漏掉 `renderer` 配置项、`setPreset()`、`PresetSchema` 三项**，本补充提交已加入。
+补测证据：
+
+| 项 | 一手证据（本批实测） | 缺口 |
+| --- | --- | --- |
+| `renderer` 配置被忽略 | `src/core/types.ts:82` 声明四个取值；`grep -n '\.renderer' src/core/runtime.ts` **0 命中**（Runtime 从不读取） | GAP-005 |
+| `setPreset()` 空实现 | `src/core/runtime.ts:152-153`：`setPreset(_id)` 仅做 lifecycle 判断后返回 | GAP-006 |
+| `PresetSchema` 未被消费 | `runtime.ts:178` `const preset = getPreset(presetId)` → 仅在 `:179` 判空；`awk NR>=185 && NR<=260 && /preset\./` **0 命中**，实际由 `:185` 的 `switch (presetId)` 调手写 builder | GAP-007 |
 
 ## 4. 执行中发现并纠正的一处既有错误
 

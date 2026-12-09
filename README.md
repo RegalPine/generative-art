@@ -152,6 +152,9 @@ canvas {
 | 限制 | 现状 | 缺口 / 计划 |
 |------|------|-------------|
 | 语义参数（`density` 等 8 项）不改变画面 | 仅归一化存入内部变量，未参与 Scene 构建 | GAP-001（Critical/P0）→ M1 |
+| `renderer` 配置项被忽略 | `src/core/types.ts:82` 声明 `'auto' \| 'canvas2d' \| 'webgl' \| 'webgpu'`，但 Runtime 从不读取该值 | GAP-005 → M3 |
+| `setPreset()` 是空实现 | `src/core/runtime.ts:152-153` 只做 lifecycle 判断后返回，不重建场景 | GAP-006 → M1-13 |
+| `PresetSchema` 未被运行时消费 | `runtime.ts:178` 取到 schema 后仅在 `:179` 判空，实际由 `switch (presetId)`（`:185`）调用手写构建器 | GAP-007 → M1-16 / M2-01 |
 | 只有 Canvas2D 真正参与渲染 | WebGL / WebGPU / Selector 已实现未接入，无自动选择与 Fallback | GAP-005 → M3 |
 | 性能档位固定 `tier: 0` | `performance/` 模块未被 Runtime 调用 | GAP-013 → M5 |
 | Worker 未接入执行链 | `Scene` 含闭包 → 不可 `structuredClone`，属架构级阻断 | GAP-014 / GAP-030 → M4（前置 M2-09） |

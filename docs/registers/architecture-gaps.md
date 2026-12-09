@@ -275,7 +275,7 @@
 - evidenceIds: `module-inventory.md` §与计划记录的偏差；`public-api-inventory.md` §1；`04-test-report.md`｜等级 **E2**
 - description: 规模与能力同时虚报（另含 `renderer` 选项未生效）。｜rootCause: README 与代码演进脱节｜impact: 首次接触者对库成熟度判断错误｜resolutionStrategy: remediate｜workPackageIds: **M0-10（F-3）**
 - 解除条件：F-3 完成后每个数字有 `docs/baseline/2026-12-09/` 出处，且新增「已知限制」章节。
-- §8.3 达成度：①②③④ ✅（README 规模表全部换成实测值并标注取证文件；新增「已知限制」10 行表，逐行给出 GAP 编号）；⑤（CHANGELOG）留 B-3 提交2、⑥（Gate 批准）留 G-2。
+- §8.3 达成度：①②③④ ✅（README 规模表全部换成实测值并标注取证文件；新增「已知限制」13 行表，逐行给出 GAP 编号）；⑤（CHANGELOG）留 B-3 提交2、⑥（Gate 批准）留 G-2。
 
 #### GAP-018 — 版本不一致、缺 LICENSE、`repository` 为空
 
