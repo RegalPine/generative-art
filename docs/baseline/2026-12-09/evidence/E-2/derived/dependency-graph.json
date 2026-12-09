@@ -1,0 +1,628 @@
+{
+  "generatedBy": "docs/baseline/2026-12-09/evidence/tools/scan-dependencies.mjs",
+  "method": "静态解析 src/ 下全部非测试 .ts 的相对 from/import 说明符，解析到文件后归并为 src/<top-dir> 节点级有向图",
+  "productionFileCount": 106,
+  "productionLineCount": 16408,
+  "nodeCount": 16,
+  "edgeCount": 48,
+  "edges": [
+    {
+      "from": ".",
+      "to": "adapter",
+      "occurrences": 10,
+      "evidence": [
+        "src/auto.ts:14",
+        "src/auto.ts:15",
+        "src/index.ts:191",
+        "src/index.ts:192",
+        "src/index.ts:193",
+        "src/index.ts:194",
+        "src/index.ts:195",
+        "src/index.ts:196",
+        "src/index.ts:197",
+        "src/index.ts:198"
+      ]
+    },
+    {
+      "from": ".",
+      "to": "composition",
+      "occurrences": 7,
+      "evidence": [
+        "src/index.ts:74",
+        "src/index.ts:78",
+        "src/index.ts:79",
+        "src/index.ts:80",
+        "src/index.ts:86",
+        "src/index.ts:91",
+        "src/index.ts:96"
+      ]
+    },
+    {
+      "from": ".",
+      "to": "core",
+      "occurrences": 10,
+      "evidence": [
+        "src/index.ts:2",
+        "src/index.ts:3",
+        "src/index.ts:4",
+        "src/index.ts:5",
+        "src/index.ts:6",
+        "src/index.ts:7",
+        "src/index.ts:8",
+        "src/index.ts:9",
+        "src/index.ts:14",
+        "src/index.ts:23"
+      ]
+    },
+    {
+      "from": ".",
+      "to": "css",
+      "occurrences": 3,
+      "evidence": [
+        "src/index.ts:180",
+        "src/index.ts:181",
+        "src/index.ts:182"
+      ]
+    },
+    {
+      "from": ".",
+      "to": "field",
+      "occurrences": 8,
+      "evidence": [
+        "src/index.ts:48",
+        "src/index.ts:49",
+        "src/index.ts:50",
+        "src/index.ts:51",
+        "src/index.ts:56",
+        "src/index.ts:57",
+        "src/index.ts:64",
+        "src/index.ts:68"
+      ]
+    },
+    {
+      "from": ".",
+      "to": "geometry",
+      "occurrences": 12,
+      "evidence": [
+        "src/index.ts:28",
+        "src/index.ts:32",
+        "src/index.ts:33",
+        "src/index.ts:34",
+        "src/index.ts:35",
+        "src/index.ts:36",
+        "src/index.ts:37",
+        "src/index.ts:38",
+        "src/index.ts:39",
+        "src/index.ts:40",
+        "src/index.ts:41",
+        "src/index.ts:42"
+      ]
+    },
+    {
+      "from": ".",
+      "to": "marketplace",
+      "occurrences": 2,
+      "evidence": [
+        "src/index.ts:247",
+        "src/index.ts:251"
+      ]
+    },
+    {
+      "from": ".",
+      "to": "material",
+      "occurrences": 10,
+      "evidence": [
+        "src/index.ts:117",
+        "src/index.ts:120",
+        "src/index.ts:121",
+        "src/index.ts:124",
+        "src/index.ts:129",
+        "src/index.ts:132",
+        "src/index.ts:134",
+        "src/index.ts:135",
+        "src/index.ts:137",
+        "src/index.ts:138"
+      ]
+    },
+    {
+      "from": ".",
+      "to": "motion",
+      "occurrences": 4,
+      "evidence": [
+        "src/index.ts:101",
+        "src/index.ts:105",
+        "src/index.ts:110",
+        "src/index.ts:111"
+      ]
+    },
+    {
+      "from": ".",
+      "to": "performance",
+      "occurrences": 10,
+      "evidence": [
+        "src/index.ts:201",
+        "src/index.ts:202",
+        "src/index.ts:203",
+        "src/index.ts:204",
+        "src/index.ts:205",
+        "src/index.ts:206",
+        "src/index.ts:207",
+        "src/index.ts:208",
+        "src/index.ts:209",
+        "src/index.ts:210"
+      ]
+    },
+    {
+      "from": ".",
+      "to": "plugin",
+      "occurrences": 4,
+      "evidence": [
+        "src/index.ts:185",
+        "src/index.ts:186",
+        "src/index.ts:187",
+        "src/index.ts:188"
+      ]
+    },
+    {
+      "from": ".",
+      "to": "preset",
+      "occurrences": 12,
+      "evidence": [
+        "src/index.ts:158",
+        "src/index.ts:159",
+        "src/index.ts:160",
+        "src/index.ts:166",
+        "src/index.ts:167",
+        "src/index.ts:168",
+        "src/index.ts:169",
+        "src/index.ts:170",
+        "src/index.ts:174",
+        "src/index.ts:175",
+        "src/index.ts:176",
+        "src/index.ts:177"
+      ]
+    },
+    {
+      "from": ".",
+      "to": "renderer",
+      "occurrences": 16,
+      "evidence": [
+        "src/index.ts:144",
+        "src/index.ts:145",
+        "src/index.ts:146",
+        "src/index.ts:147",
+        "src/index.ts:148",
+        "src/index.ts:149",
+        "src/index.ts:150",
+        "src/index.ts:151",
+        "src/index.ts:153",
+        "src/index.ts:154",
+        "src/index.ts:155",
+        "src/index.ts:225"
+      ]
+    },
+    {
+      "from": ".",
+      "to": "tools",
+      "occurrences": 4,
+      "evidence": [
+        "src/index.ts:241",
+        "src/index.ts:242",
+        "src/index.ts:243",
+        "src/index.ts:244"
+      ]
+    },
+    {
+      "from": ".",
+      "to": "worker",
+      "occurrences": 6,
+      "evidence": [
+        "src/index.ts:213",
+        "src/index.ts:214",
+        "src/index.ts:215",
+        "src/index.ts:220",
+        "src/index.ts:221",
+        "src/index.ts:222"
+      ]
+    },
+    {
+      "from": "adapter",
+      "to": "core",
+      "occurrences": 8,
+      "evidence": [
+        "src/adapter/auto/index.ts:15",
+        "src/adapter/auto/index.ts:16",
+        "src/adapter/react/index.ts:16",
+        "src/adapter/react/index.ts:17",
+        "src/adapter/vue/index.ts:19",
+        "src/adapter/vue/index.ts:20",
+        "src/adapter/web-component/index.ts:15",
+        "src/adapter/web-component/index.ts:16"
+      ]
+    },
+    {
+      "from": "adapter",
+      "to": "css",
+      "occurrences": 1,
+      "evidence": [
+        "src/adapter/auto/index.ts:17"
+      ]
+    },
+    {
+      "from": "benchmarks",
+      "to": "core",
+      "occurrences": 1,
+      "evidence": [
+        "src/benchmarks/render-path.bench.ts:32"
+      ]
+    },
+    {
+      "from": "benchmarks",
+      "to": "renderer",
+      "occurrences": 2,
+      "evidence": [
+        "src/benchmarks/render-path.bench.ts:33",
+        "src/benchmarks/render-path.bench.ts:34"
+      ]
+    },
+    {
+      "from": "composition",
+      "to": "core",
+      "occurrences": 5,
+      "evidence": [
+        "src/composition/advanced.ts:8",
+        "src/composition/composition.ts:11",
+        "src/composition/composition.ts:12",
+        "src/composition/distribution.ts:16",
+        "src/composition/distributions.ts:16"
+      ]
+    },
+    {
+      "from": "composition",
+      "to": "field",
+      "occurrences": 2,
+      "evidence": [
+        "src/composition/distribution.ts:15",
+        "src/composition/types.ts:9"
+      ]
+    },
+    {
+      "from": "composition",
+      "to": "geometry",
+      "occurrences": 5,
+      "evidence": [
+        "src/composition/advanced.ts:7",
+        "src/composition/composition.ts:10",
+        "src/composition/distribution.ts:14",
+        "src/composition/distributions.ts:15",
+        "src/composition/types.ts:8"
+      ]
+    },
+    {
+      "from": "core",
+      "to": "geometry",
+      "occurrences": 3,
+      "evidence": [
+        "src/core/math.ts:5",
+        "src/core/runtime.ts:16",
+        "src/core/runtime.ts:20"
+      ]
+    },
+    {
+      "from": "core",
+      "to": "preset",
+      "occurrences": 1,
+      "evidence": [
+        "src/core/runtime.ts:15"
+      ]
+    },
+    {
+      "from": "core",
+      "to": "renderer",
+      "occurrences": 2,
+      "evidence": [
+        "src/core/runtime.ts:13",
+        "src/core/runtime.ts:14"
+      ]
+    },
+    {
+      "from": "core",
+      "to": "scene",
+      "occurrences": 1,
+      "evidence": [
+        "src/core/runtime.ts:74"
+      ]
+    },
+    {
+      "from": "css",
+      "to": "core",
+      "occurrences": 2,
+      "evidence": [
+        "src/css/parser.ts:12",
+        "src/css/responsive.ts:7"
+      ]
+    },
+    {
+      "from": "field",
+      "to": "core",
+      "occurrences": 3,
+      "evidence": [
+        "src/field/advanced.ts:17",
+        "src/field/fields.ts:23",
+        "src/field/operations.ts:18"
+      ]
+    },
+    {
+      "from": "field",
+      "to": "geometry",
+      "occurrences": 4,
+      "evidence": [
+        "src/field/advanced.ts:7",
+        "src/field/fields.ts:13",
+        "src/field/operations.ts:16",
+        "src/field/types.ts:8"
+      ]
+    },
+    {
+      "from": "geometry",
+      "to": "core",
+      "occurrences": 4,
+      "evidence": [
+        "src/geometry/curve.ts:10",
+        "src/geometry/generator.ts:8",
+        "src/geometry/ribbon.ts:9",
+        "src/geometry/sampling.ts:9"
+      ]
+    },
+    {
+      "from": "marketplace",
+      "to": "preset",
+      "occurrences": 2,
+      "evidence": [
+        "src/marketplace/index.ts:11",
+        "src/marketplace/index.ts:12"
+      ]
+    },
+    {
+      "from": "material",
+      "to": "core",
+      "occurrences": 1,
+      "evidence": [
+        "src/material/effects.ts:8"
+      ]
+    },
+    {
+      "from": "material",
+      "to": "geometry",
+      "occurrences": 1,
+      "evidence": [
+        "src/material/effects.ts:7"
+      ]
+    },
+    {
+      "from": "motion",
+      "to": "field",
+      "occurrences": 1,
+      "evidence": [
+        "src/motion/motions.ts:15"
+      ]
+    },
+    {
+      "from": "motion",
+      "to": "geometry",
+      "occurrences": 3,
+      "evidence": [
+        "src/motion/additional.ts:14",
+        "src/motion/motions.ts:14",
+        "src/motion/types.ts:8"
+      ]
+    },
+    {
+      "from": "plugin",
+      "to": "geometry",
+      "occurrences": 2,
+      "evidence": [
+        "src/plugin/registry.ts:6",
+        "src/plugin/types.ts:8"
+      ]
+    },
+    {
+      "from": "plugin",
+      "to": "preset",
+      "occurrences": 5,
+      "evidence": [
+        "src/plugin/register.ts:8",
+        "src/plugin/register.ts:9",
+        "src/plugin/registry.ts:7",
+        "src/plugin/registry.ts:9",
+        "src/plugin/types.ts:9"
+      ]
+    },
+    {
+      "from": "preset",
+      "to": "composition",
+      "occurrences": 1,
+      "evidence": [
+        "src/preset/types.ts:9"
+      ]
+    },
+    {
+      "from": "preset",
+      "to": "geometry",
+      "occurrences": 1,
+      "evidence": [
+        "src/preset/types.ts:8"
+      ]
+    },
+    {
+      "from": "preset",
+      "to": "material",
+      "occurrences": 1,
+      "evidence": [
+        "src/preset/types.ts:11"
+      ]
+    },
+    {
+      "from": "preset",
+      "to": "motion",
+      "occurrences": 1,
+      "evidence": [
+        "src/preset/types.ts:10"
+      ]
+    },
+    {
+      "from": "preset",
+      "to": "renderer",
+      "occurrences": 1,
+      "evidence": [
+        "src/preset/negotiation.ts:6"
+      ]
+    },
+    {
+      "from": "renderer",
+      "to": "geometry",
+      "occurrences": 6,
+      "evidence": [
+        "src/renderer/canvas2d.ts:11",
+        "src/renderer/webgl.ts:27",
+        "src/renderer/webgl.ts:28",
+        "src/renderer/webgl/geometry.ts:5",
+        "src/renderer/webgpu.ts:28",
+        "src/renderer/webgpu/geometry.ts:5"
+      ]
+    },
+    {
+      "from": "renderer",
+      "to": "material",
+      "occurrences": 6,
+      "evidence": [
+        "src/renderer/canvas2d.ts:21",
+        "src/renderer/canvas2d.ts:22",
+        "src/renderer/webgl.ts:29",
+        "src/renderer/webgl/blend.ts:5",
+        "src/renderer/webgpu.ts:29",
+        "src/renderer/webgpu/material.ts:5"
+      ]
+    },
+    {
+      "from": "scene",
+      "to": "core",
+      "occurrences": 1,
+      "evidence": [
+        "src/scene/math-scene-builders.ts:7"
+      ]
+    },
+    {
+      "from": "scene",
+      "to": "geometry",
+      "occurrences": 2,
+      "evidence": [
+        "src/scene/math-scene-builders.ts:8",
+        "src/scene/math-scene-builders.ts:62"
+      ]
+    },
+    {
+      "from": "tools",
+      "to": "performance",
+      "occurrences": 2,
+      "evidence": [
+        "src/tools/perf-panel/index.ts:8",
+        "src/tools/perf-panel/index.ts:9"
+      ]
+    },
+    {
+      "from": "tools",
+      "to": "preset",
+      "occurrences": 3,
+      "evidence": [
+        "src/tools/preset-validator/index.ts:7",
+        "src/tools/preset-validator/index.ts:8",
+        "src/tools/preset-validator/index.ts:9"
+      ]
+    }
+  ],
+  "twoNodeCycles": [
+    {
+      "a": "core",
+      "b": "geometry"
+    },
+    {
+      "a": "core",
+      "b": "scene"
+    }
+  ],
+  "threeNodeCycles": [
+    {
+      "cycle": [
+        "composition",
+        "core",
+        "preset"
+      ],
+      "canonical": [
+        "composition",
+        "core",
+        "preset"
+      ]
+    },
+    {
+      "cycle": [
+        "core",
+        "renderer",
+        "geometry"
+      ],
+      "canonical": [
+        "core",
+        "geometry",
+        "renderer"
+      ]
+    },
+    {
+      "cycle": [
+        "core",
+        "renderer",
+        "material"
+      ],
+      "canonical": [
+        "core",
+        "material",
+        "renderer"
+      ]
+    },
+    {
+      "cycle": [
+        "core",
+        "preset",
+        "geometry"
+      ],
+      "canonical": [
+        "core",
+        "geometry",
+        "preset"
+      ]
+    },
+    {
+      "cycle": [
+        "core",
+        "preset",
+        "material"
+      ],
+      "canonical": [
+        "core",
+        "material",
+        "preset"
+      ]
+    },
+    {
+      "cycle": [
+        "core",
+        "scene",
+        "geometry"
+      ],
+      "canonical": [
+        "core",
+        "geometry",
+        "scene"
+      ]
+    }
+  ]
+}

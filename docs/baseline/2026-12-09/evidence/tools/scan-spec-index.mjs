@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+/**
+ * F-2 规范索引采集器：从 docs/*.md 抽取 {id, title, status, version, file, sha, bytes}。
+ * 重跑：node docs/baseline/2026-12-09/evidence/tools/scan-spec-index.mjs
+ * 输出：docs/baseline/2026-12-09/evidence/F-2/derived/spec-index.json（派生区，GAQ-12-03 §6）
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import crypto from 'node:crypto'
+
+const DOCS = 'docs'
+const rows = []
+for (const name of fs.readdirSync(DOCS).sort()) {
+  if (!name.endsWith('.md')) continue
+  const file = path.join(DOCS, name)
+  const text = fs.readFileSync(file, 'utf8')
+  const h1 = text.match(/^#\s+(GAQ-[0-9]{2}-[0-9]{2})[：:]\s*(.+)$/m)
+  const idAttr = text.match(/(?:规范编号|Document ID)[:*\s|｜]*?(GAQ-[0-9]{2}-[0-9]{2})/)
+  const titleAttr = text.match(/(?:规范名称)[:*\s|｜]*?([^\n|]+?)\s*(?:\||$)/m)
+  const status =
+    text.match(/\*\*Status:\*\*\s*([A-Za-z]+)/)?.[1] ??
+    text.match(/^\|\s*(?:规范)?状态\s*\|\s*([A-Za-z]+)/m)?.[1] ??
+    null
+  const version =
+    text.match(/\*\*Version:\*\*\s*(\S+)/)?.[1] ??
+    text.match(/^\|\s*(?:规范)?版本\s*\|\s*(\S+)/m)?.[1] ??
+    null
+  const buf = fs.readFileSync(file)
+  const attrTitle = titleAttr?.[1]?.replace(/^[*:：｜|\s]+/, '').trim() ?? null
+  const h1Title = h1?.[2]?.trim() ?? null
+  rows.push({
+    file: name,
+    id: h1?.[1] ?? idAttr?.[1] ?? null,
+    title: h1Title ?? attrTitle,
+    titleFromH1: h1Title,
+    titleFromAttr: attrTitle,
+    titleMismatch: !!(h1Title && attrTitle && h1Title !== attrTitle),
+    status,
+    version,
+    bytes: buf.length,
+    sha256: crypto.createHash('sha256').update(buf).digest('hex').slice(0, 16),
+    lines: buf.toString('utf8').split('\n').length - 1,
+  })
+}
+const noId = rows.filter((r) => !r.id)
+const byId = new Map()
+for (const r of rows) if (r.id) byId.set(r.id, [...(byId.get(r.id) ?? []), r.file])
+const dupIds = [...byId.entries()].filter(([, v]) => v.length > 1)
+const bySha = new Map()
+for (const r of rows) bySha.set(r.sha256, [...(bySha.get(r.sha256) ?? []), r.file])
+const byteIdentical = [...bySha.entries()].filter(([, v]) => v.length > 1)
+const titleMismatch = rows.filter((r) => r.titleMismatch).map((r) => r.file)
+fs.writeFileSync(
+  new URL('../F-2/derived/spec-index.json', import.meta.url).pathname,
+  JSON.stringify(
+    { total: rows.length, rows, duplicateIds: dupIds, byteIdentical, titleMismatch },
+    null,
+    2,
+  ) + '\n',
+)
+console.log('files:', rows.length, 'withId:', rows.length - noId.length)
+console.log('no id:', JSON.stringify(noId.map((r) => r.file)))
+console.log('duplicate ids:', JSON.stringify(dupIds))
+console.log('byte identical:', JSON.stringify(byteIdentical))
+console.log('title mismatches:', JSON.stringify(titleMismatch))
+const series = {}
+for (const r of rows) {
+  const k = r.id ? (r.id.match(/^GAQ-(\d\d)-/)?.[1] ?? '??') : '?'
+  series[k] = (series[k] ?? 0) + 1
+}
+console.log('series counts:', JSON.stringify(series))
