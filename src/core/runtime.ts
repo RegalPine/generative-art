@@ -15,25 +15,6 @@ import { Canvas2DRenderer } from '../renderer/canvas2d'
 import { getPreset } from '../preset/registry'
 import type { Point } from '../geometry/types'
 import {
-  createLissajous,
-  createRose,
-  createLogSpiral,
-  createArchimedeanSpiral,
-  createCycloid,
-  createCardioid,
-  createAstroid,
-  createAMWave,
-  createFMWave,
-  createMoire,
-  createFourier,
-  createGaussian,
-  createSinc,
-  createCatenary,
-  createKoch,
-  createDragon,
-  createHilbert,
-  createCubicBezier,
-  createQuadraticBezier,
   createSmoothCurve,
   type ArtCurve,
 } from '../geometry/math-curves'

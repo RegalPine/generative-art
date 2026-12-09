@@ -8,7 +8,6 @@
 import type { Point } from '../geometry/types'
 
 const TAU = Math.PI * 2
-const PHI = 1.618033988749895
 
 /* ── Utility: Catmull-Rom smooth curve ─── */
 
@@ -1070,7 +1069,6 @@ export function createCassiniOval(
   for (let i = 0; i <= steps; i++) {
     const theta = (i / steps) * Math.PI * 2
     const cos2t = Math.cos(2 * theta)
-    const sin2t = Math.sin(2 * theta)
     
     // Solve for r: r^4 - 2b^2*r^2*cos(2*theta) + b^4 - a^4 = 0
     const discriminant = b * b * b * b * cos2t * cos2t + a * a * a * a - b * b * b * b
@@ -1139,7 +1137,6 @@ export function createTorusKnot(
     // Torus knot parametric equations
     const phi = (q / p) * t
     const cosPhi = Math.cos(phi)
-    const sinPhi = Math.sin(phi)
     const cosT = Math.cos(t)
     const sinT = Math.sin(t)
     
