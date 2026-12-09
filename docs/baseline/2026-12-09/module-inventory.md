@@ -10,7 +10,8 @@
     `export {…} from` 名称集合，**按文件求和**（同一目录内跨文件同名不去重）
 - 实测总量：**106 个生产 `.ts` / 16,408 行**（17 个目录 104 个文件 16,142 行 + 根文件 2 个 266 行）
 - 交叉验证（GAQ-12-03 §6 证据互证）：根节点导出名 **378** vs C-1 快照测得的
-  `src/index.ts` 声明导出 **376** —— 差 2 即 `src/auto.ts` 的 `autoInit` / `installAuto`，**吻合**
+  `src/index.ts` 声明导出 **376** —— 差 2 即 `src/auto.ts` 的 `autoInit` + `AutoInitResult`
+  （已由 `evidence/E-3/derived/public-api.json` 的 `./auto` 条目逐项确认），**吻合**
 - 测试侧：9 个 `*.test.ts` / 2,296 行；`src/` 全部 `.ts` = 115 文件 / 18,704 行
 
 ## 目录清单

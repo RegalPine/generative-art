@@ -1,0 +1,2299 @@
+{
+  "generatedBy": "evidence/tools/scan-public-api.mjs",
+  "entries": {
+    ".": {
+      "file": "src/index.ts",
+      "total": 376,
+      "byCategory": {
+        "type": 144,
+        "value": 231,
+        "both": 1
+      },
+      "names": [
+        {
+          "name": "AdaptiveConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/performance/adaptive.ts"
+        },
+        {
+          "name": "AdaptivePerformance",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/performance/adaptive.ts"
+        },
+        {
+          "name": "ALL_BLEND_MODES",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/material/blend.ts"
+        },
+        {
+          "name": "applyCompositePipeline",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/compositing.ts"
+        },
+        {
+          "name": "applyFalloff",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/field/fields.ts"
+        },
+        {
+          "name": "applyNegativeSpace",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/composition/advanced.ts"
+        },
+        {
+          "name": "applyRhythm",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/composition/advanced.ts"
+        },
+        {
+          "name": "applySymmetry",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/composition/advanced.ts"
+        },
+        {
+          "name": "ArcLengthEntry",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/geometry/sampling.ts"
+        },
+        {
+          "name": "assignDepth",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/composition/advanced.ts"
+        },
+        {
+          "name": "assignHierarchy",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/composition/advanced.ts"
+        },
+        {
+          "name": "ATMOSPHERE_PRESET",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/preset/built-in.ts"
+        },
+        {
+          "name": "AURORA_PRESET",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/preset/built-in.ts"
+        },
+        {
+          "name": "autoInit",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/auto/index.ts"
+        },
+        {
+          "name": "AutoInitResult",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/adapter/auto/index.ts"
+        },
+        {
+          "name": "BlendField",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/operations.ts"
+        },
+        {
+          "name": "BlendMode",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/material/types.ts"
+        },
+        {
+          "name": "blendModeToCompositeOp",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/material/blend.ts"
+        },
+        {
+          "name": "blendModeToCompositeOperation",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/material/resolver.ts"
+        },
+        {
+          "name": "blendModeToWebGPU",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/webgpu/material.ts"
+        },
+        {
+          "name": "BloomConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/renderer/postprocess.ts"
+        },
+        {
+          "name": "BlurEffect",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/material/effects.ts"
+        },
+        {
+          "name": "Bounds",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/geometry/types.ts"
+        },
+        {
+          "name": "BreathingMotion",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/motion/motions.ts"
+        },
+        {
+          "name": "buildArcLengthTable",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/geometry/sampling.ts"
+        },
+        {
+          "name": "BUILT_IN_PRESETS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/preset/built-in.ts"
+        },
+        {
+          "name": "bumpVersion",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/version.ts"
+        },
+        {
+          "name": "Canvas2DRenderer",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/renderer/canvas2d.ts"
+        },
+        {
+          "name": "CapabilityResult",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/renderer/capabilities.ts"
+        },
+        {
+          "name": "CenterDistribution",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/composition/distributions.ts"
+        },
+        {
+          "name": "Circle",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/geometry/circle.ts"
+        },
+        {
+          "name": "clamp",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/core/math.ts"
+        },
+        {
+          "name": "clamp01",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/core/math.ts"
+        },
+        {
+          "name": "ClampField",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/operations.ts"
+        },
+        {
+          "name": "clampTier",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/performance/tier.ts"
+        },
+        {
+          "name": "ClusterDistribution",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/composition/distributions.ts"
+        },
+        {
+          "name": "ColorConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/material/types.ts"
+        },
+        {
+          "name": "compareVersions",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/version.ts"
+        },
+        {
+          "name": "composeMatrix",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/geometry/curve.ts"
+        },
+        {
+          "name": "CompositeField",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/fields.ts"
+        },
+        {
+          "name": "CompositeLayer",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/renderer/compositing.ts"
+        },
+        {
+          "name": "CompositeOperation",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/renderer/compositing.ts"
+        },
+        {
+          "name": "compositeOpToCanvas2D",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/compositing.ts"
+        },
+        {
+          "name": "CompositePipeline",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/renderer/compositing.ts"
+        },
+        {
+          "name": "Composition",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/composition/types.ts"
+        },
+        {
+          "name": "CompositionConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/composition/types.ts"
+        },
+        {
+          "name": "CompositionContext",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/composition/types.ts"
+        },
+        {
+          "name": "CompositionLayer",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/composition/types.ts"
+        },
+        {
+          "name": "computeFieldInWorker",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/worker/field.ts"
+        },
+        {
+          "name": "computeMotionInWorker",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/worker/motion.ts"
+        },
+        {
+          "name": "createAdaptivePerformance",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/performance/adaptive.ts"
+        },
+        {
+          "name": "createBloomEffect",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/postprocess.ts"
+        },
+        {
+          "name": "createBlur",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/material/effects.ts"
+        },
+        {
+          "name": "createCanvas2DRenderer",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/canvas2d.ts"
+        },
+        {
+          "name": "createCanvasAdapter",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/react/index.ts"
+        },
+        {
+          "name": "createChromaticAberrationEffect",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/postprocess.ts"
+        },
+        {
+          "name": "createCSSObserver",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/css/parser.ts"
+        },
+        {
+          "name": "createDefaultCompositePipeline",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/compositing.ts"
+        },
+        {
+          "name": "createDefaultPostProcessPipeline",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/postprocess.ts"
+        },
+        {
+          "name": "createDistribution",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/composition/distribution.ts"
+        },
+        {
+          "name": "createDOFEffect",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/postprocess.ts"
+        },
+        {
+          "name": "createFieldWorker",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/worker/field.ts"
+        },
+        {
+          "name": "createFilmGrainEffect",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/postprocess.ts"
+        },
+        {
+          "name": "createForceField",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/field/fields.ts"
+        },
+        {
+          "name": "createFPSMonitor",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/performance/monitor.ts"
+        },
+        {
+          "name": "createFractalNoise",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/field/fractal.ts"
+        },
+        {
+          "name": "createGenerativeArt",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/core/runtime.ts"
+        },
+        {
+          "name": "createGlow",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/material/effects.ts"
+        },
+        {
+          "name": "createGrain",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/material/effects.ts"
+        },
+        {
+          "name": "createLifecycleStateMachine",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/core/lifecycle.ts"
+        },
+        {
+          "name": "createMaterialStack",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/material/stack.ts"
+        },
+        {
+          "name": "createMockMarketplaceAPI",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/marketplace/index.ts"
+        },
+        {
+          "name": "createMotion",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/motion/motions.ts"
+        },
+        {
+          "name": "createMotionWorker",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/worker/motion.ts"
+        },
+        {
+          "name": "createNoiseTexture",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/material/effects.ts"
+        },
+        {
+          "name": "createOffscreenRenderer",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/offscreen.ts"
+        },
+        {
+          "name": "createPerfPanel",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/tools/perf-panel/index.ts"
+        },
+        {
+          "name": "createPresetLoader",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/marketplace/index.ts"
+        },
+        {
+          "name": "createRenderer",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/selector.ts"
+        },
+        {
+          "name": "createResponsiveManager",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/css/responsive.ts"
+        },
+        {
+          "name": "createScheduler",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/core/scheduler.ts"
+        },
+        {
+          "name": "createSeed",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/core/seed.ts"
+        },
+        {
+          "name": "createShadow",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/material/effects.ts"
+        },
+        {
+          "name": "createSimplexNoise",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/field/noise.ts"
+        },
+        {
+          "name": "createVignetteEffect",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/postprocess.ts"
+        },
+        {
+          "name": "createVueAdapter",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/vue/index.ts"
+        },
+        {
+          "name": "createWebGLRenderer",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/webgl.ts"
+        },
+        {
+          "name": "createWebGPURenderer",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/webgpu.ts"
+        },
+        {
+          "name": "createWorkerManager",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/worker/manager.ts"
+        },
+        {
+          "name": "createWorkerRequest",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/worker/protocol.ts"
+        },
+        {
+          "name": "createWorkerResponse",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/worker/protocol.ts"
+        },
+        {
+          "name": "CSS_VARIABLES",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/css/parser.ts"
+        },
+        {
+          "name": "CubicBezier",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/geometry/bezier.ts"
+        },
+        {
+          "name": "CurlField",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/fields.ts"
+        },
+        {
+          "name": "Curve",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/geometry/types.ts"
+        },
+        {
+          "name": "CurveGeometry",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/geometry/curve.ts"
+        },
+        {
+          "name": "DEFAULT_ADAPTIVE_CONFIG",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/performance/adaptive.ts"
+        },
+        {
+          "name": "DEFAULT_BREAKPOINTS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/css/responsive.ts"
+        },
+        {
+          "name": "DEFAULT_COMPOSITION",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/composition/composition.ts"
+        },
+        {
+          "name": "DEFAULT_DEPTH",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/composition/advanced.ts"
+        },
+        {
+          "name": "DEFAULT_HIERARCHY",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/composition/advanced.ts"
+        },
+        {
+          "name": "DEFAULT_MATERIAL",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/material/resolver.ts"
+        },
+        {
+          "name": "DEFAULT_PERF_PANEL_CONFIG",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/tools/perf-panel/index.ts"
+        },
+        {
+          "name": "DEFAULT_RHYTHM",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/composition/advanced.ts"
+        },
+        {
+          "name": "DEFAULT_SEMANTIC",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/core/config.ts"
+        },
+        {
+          "name": "DEFAULT_WORKER_CONFIG",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/worker/manager.ts"
+        },
+        {
+          "name": "DefaultComposition",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/composition/composition.ts"
+        },
+        {
+          "name": "DefaultGeometryGenerator",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/geometry/generator.ts"
+        },
+        {
+          "name": "DepthAssignment",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/composition/advanced.ts"
+        },
+        {
+          "name": "DepthConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/composition/types.ts"
+        },
+        {
+          "name": "destroyCanvasAdapter",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/react/index.ts"
+        },
+        {
+          "name": "destroyVueAdapter",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/vue/index.ts"
+        },
+        {
+          "name": "detectBestRenderer",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/capabilities.ts"
+        },
+        {
+          "name": "detectDevice",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/performance/detect.ts"
+        },
+        {
+          "name": "detectInitialTier",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/performance/detect.ts"
+        },
+        {
+          "name": "DeviceInfo",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/performance/detect.ts"
+        },
+        {
+          "name": "Distribution",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/composition/distribution.ts"
+        },
+        {
+          "name": "DistributionConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/composition/types.ts"
+        },
+        {
+          "name": "DistributionContext",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/composition/distribution.ts"
+        },
+        {
+          "name": "DOFConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/renderer/postprocess.ts"
+        },
+        {
+          "name": "DomainWarpConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/field/types.ts"
+        },
+        {
+          "name": "DomainWarpField",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/advanced.ts"
+        },
+        {
+          "name": "DrawCommand",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/renderer/types.ts"
+        },
+        {
+          "name": "DriftMotion",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/motion/motions.ts"
+        },
+        {
+          "name": "EdgeDistribution",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/composition/distributions.ts"
+        },
+        {
+          "name": "ExtendedBlendMode",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/material/blend.ts"
+        },
+        {
+          "name": "FalloffType",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/field/fields.ts"
+        },
+        {
+          "name": "Field",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/field/types.ts"
+        },
+        {
+          "name": "FieldContext",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/field/types.ts"
+        },
+        {
+          "name": "FieldFactory",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/plugin/types.ts"
+        },
+        {
+          "name": "FieldMask",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/field/types.ts"
+        },
+        {
+          "name": "FLOW_PRESET",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/preset/built-in.ts"
+        },
+        {
+          "name": "FlowDistribution",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/composition/distribution.ts"
+        },
+        {
+          "name": "FlowField",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/advanced.ts"
+        },
+        {
+          "name": "FlowMotion",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/motion/motions.ts"
+        },
+        {
+          "name": "FocusConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/composition/types.ts"
+        },
+        {
+          "name": "ForceFieldConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/field/types.ts"
+        },
+        {
+          "name": "formatValidationResult",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/tools/preset-validator/index.ts"
+        },
+        {
+          "name": "formatVersion",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/version.ts"
+        },
+        {
+          "name": "FPSMonitor",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/performance/monitor.ts"
+        },
+        {
+          "name": "FPSMonitorState",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/performance/monitor.ts"
+        },
+        {
+          "name": "FractalNoiseConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/field/fractal.ts"
+        },
+        {
+          "name": "GenerativeArt",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/core/types.ts"
+        },
+        {
+          "name": "GenerativeArtCanvasProps",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/adapter/react/index.ts"
+        },
+        {
+          "name": "GenerativeArtConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/core/types.ts"
+        },
+        {
+          "name": "GenerativeArtElement",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/adapter/web-component/index.ts"
+        },
+        {
+          "name": "GenerativeArtVueProps",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/adapter/vue/index.ts"
+        },
+        {
+          "name": "Geometry",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/geometry/types.ts"
+        },
+        {
+          "name": "GeometryConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/geometry/types.ts"
+        },
+        {
+          "name": "GeometryGenerator",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/geometry/types.ts"
+        },
+        {
+          "name": "getPerformanceConstraints",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/performance.ts"
+        },
+        {
+          "name": "getPreset",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/registry.ts"
+        },
+        {
+          "name": "getRenderQuality",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/performance/quality.ts"
+        },
+        {
+          "name": "getTierConfig",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/performance/tier.ts"
+        },
+        {
+          "name": "getTransferables",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/worker/protocol.ts"
+        },
+        {
+          "name": "GlowConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/material/types.ts"
+        },
+        {
+          "name": "GlowEffect",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/material/effects.ts"
+        },
+        {
+          "name": "glowToShadow",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/material/effects.ts"
+        },
+        {
+          "name": "GoldenDistribution",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/composition/distributions.ts"
+        },
+        {
+          "name": "GradientConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/material/types.ts"
+        },
+        {
+          "name": "GradientStop",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/material/types.ts"
+        },
+        {
+          "name": "GrainEffect",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/material/effects.ts"
+        },
+        {
+          "name": "GridDistribution",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/composition/distributions.ts"
+        },
+        {
+          "name": "HierarchyAssignment",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/composition/advanced.ts"
+        },
+        {
+          "name": "HierarchyConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/composition/advanced.ts"
+        },
+        {
+          "name": "HierarchyLevel",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/composition/advanced.ts"
+        },
+        {
+          "name": "identityMatrix",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/geometry/curve.ts"
+        },
+        {
+          "name": "inferPerformanceProfile",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/performance.ts"
+        },
+        {
+          "name": "installPlugin",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/plugin/registry.ts"
+        },
+        {
+          "name": "interpolateOKLab",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/material/color.ts"
+        },
+        {
+          "name": "InvertField",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/operations.ts"
+        },
+        {
+          "name": "isBlendModeSupported",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/material/blend.ts"
+        },
+        {
+          "name": "isOffscreenCanvasAvailable",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/offscreen.ts"
+        },
+        {
+          "name": "isPresetCompatible",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/performance.ts"
+        },
+        {
+          "name": "isWebComponentRegistered",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/web-component/index.ts"
+        },
+        {
+          "name": "isWebGPUAvailable",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/webgpu/pipeline.ts"
+        },
+        {
+          "name": "lerp",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/core/math.ts"
+        },
+        {
+          "name": "LifecycleState",
+          "flagBits": 256,
+          "category": "both",
+          "declaredIn": "src/core/lifecycle.ts"
+        },
+        {
+          "name": "LifecycleStateMachine",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/core/lifecycle.ts"
+        },
+        {
+          "name": "listPlugins",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/plugin/registry.ts"
+        },
+        {
+          "name": "listPresets",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/registry.ts"
+        },
+        {
+          "name": "MagneticField",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/advanced.ts"
+        },
+        {
+          "name": "MarketplaceAPI",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/marketplace/index.ts"
+        },
+        {
+          "name": "MarketplacePresetMeta",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/marketplace/index.ts"
+        },
+        {
+          "name": "MarketplaceSearchQuery",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/marketplace/index.ts"
+        },
+        {
+          "name": "MarketplaceSearchResult",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/marketplace/index.ts"
+        },
+        {
+          "name": "MaskedField",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/advanced.ts"
+        },
+        {
+          "name": "Material",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/material/types.ts"
+        },
+        {
+          "name": "MaterialConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/material/types.ts"
+        },
+        {
+          "name": "MaterialContext",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/material/types.ts"
+        },
+        {
+          "name": "MaterialEffect",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/material/effects.ts"
+        },
+        {
+          "name": "MaterialFactory",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/plugin/types.ts"
+        },
+        {
+          "name": "MaterialLayer",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/material/stack.ts"
+        },
+        {
+          "name": "MaterialStack",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/material/stack.ts"
+        },
+        {
+          "name": "mergeResponsiveConfig",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/css/responsive.ts"
+        },
+        {
+          "name": "MESH_PRESET",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/preset/built-in.ts"
+        },
+        {
+          "name": "MorphMotion",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/motion/additional.ts"
+        },
+        {
+          "name": "Motion",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/motion/types.ts"
+        },
+        {
+          "name": "MotionChannel",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/motion/types.ts"
+        },
+        {
+          "name": "MotionComposer",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/motion/additional.ts"
+        },
+        {
+          "name": "MotionConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/motion/types.ts"
+        },
+        {
+          "name": "MotionContext",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/motion/types.ts"
+        },
+        {
+          "name": "MotionFactory",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/plugin/types.ts"
+        },
+        {
+          "name": "MotionLayer",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/motion/additional.ts"
+        },
+        {
+          "name": "MotionState",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/motion/types.ts"
+        },
+        {
+          "name": "MultiplyField",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/operations.ts"
+        },
+        {
+          "name": "negotiateCapabilities",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/capabilities.ts"
+        },
+        {
+          "name": "negotiatePreset",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/negotiation.ts"
+        },
+        {
+          "name": "NegotiationResult",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/preset/negotiation.ts"
+        },
+        {
+          "name": "NoiseFieldConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/field/types.ts"
+        },
+        {
+          "name": "NoiseSource",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/field/types.ts"
+        },
+        {
+          "name": "NoiseTextureEffect",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/material/effects.ts"
+        },
+        {
+          "name": "normalizeConfig",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/core/config.ts"
+        },
+        {
+          "name": "NormalizeField",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/operations.ts"
+        },
+        {
+          "name": "normalizeSemanticConfig",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/core/config.ts"
+        },
+        {
+          "name": "OffscreenRenderer",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/renderer/offscreen.ts"
+        },
+        {
+          "name": "OKLabColor",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/material/color.ts"
+        },
+        {
+          "name": "okLabToCSS",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/material/color.ts"
+        },
+        {
+          "name": "okLabToRGB",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/material/color.ts"
+        },
+        {
+          "name": "ORBITAL_PRESET",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/preset/built-in.ts"
+        },
+        {
+          "name": "OrbitMotion",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/motion/additional.ts"
+        },
+        {
+          "name": "ORGANIC_PRESET",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/preset/built-in.ts"
+        },
+        {
+          "name": "OrganicDistribution",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/composition/distributions.ts"
+        },
+        {
+          "name": "ParallaxMotion",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/motion/additional.ts"
+        },
+        {
+          "name": "parseCSSColor",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/material/color.ts"
+        },
+        {
+          "name": "parseCSSVariables",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/css/parser.ts"
+        },
+        {
+          "name": "ParsedVersion",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/preset/version.ts"
+        },
+        {
+          "name": "parseHexColor",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/material/color.ts"
+        },
+        {
+          "name": "parseVersion",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/version.ts"
+        },
+        {
+          "name": "PerformanceConstraints",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/preset/performance.ts"
+        },
+        {
+          "name": "PerformanceProfile",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/preset/performance.ts"
+        },
+        {
+          "name": "PerformanceTier",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/performance/tier.ts"
+        },
+        {
+          "name": "PerfPanel",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/tools/perf-panel/index.ts"
+        },
+        {
+          "name": "PerfPanelConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/tools/perf-panel/index.ts"
+        },
+        {
+          "name": "PerfStats",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/tools/perf-panel/index.ts"
+        },
+        {
+          "name": "Plugin",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/plugin/types.ts"
+        },
+        {
+          "name": "PluginContext",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/plugin/types.ts"
+        },
+        {
+          "name": "PluginEntry",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/plugin/types.ts"
+        },
+        {
+          "name": "PluginMeta",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/plugin/types.ts"
+        },
+        {
+          "name": "pluginRegistry",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/plugin/registry.ts"
+        },
+        {
+          "name": "PluginState",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/plugin/types.ts"
+        },
+        {
+          "name": "Point",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/geometry/types.ts"
+        },
+        {
+          "name": "pointDistance",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/core/math.ts"
+        },
+        {
+          "name": "pointToVec",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/core/math.ts"
+        },
+        {
+          "name": "PoissonDistribution",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/composition/distributions.ts"
+        },
+        {
+          "name": "Polyline",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/geometry/polyline.ts"
+        },
+        {
+          "name": "PostProcessEffect",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/renderer/postprocess.ts"
+        },
+        {
+          "name": "PostProcessEffectType",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/renderer/postprocess.ts"
+        },
+        {
+          "name": "PostProcessPipeline",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/renderer/postprocess.ts"
+        },
+        {
+          "name": "postProcessToCSSFilter",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/postprocess.ts"
+        },
+        {
+          "name": "prefersReducedMotion",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/motion/additional.ts"
+        },
+        {
+          "name": "PresetCacheEntry",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/marketplace/index.ts"
+        },
+        {
+          "name": "PresetFileResult",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/tools/preset-validator/index.ts"
+        },
+        {
+          "name": "PresetLoader",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/marketplace/index.ts"
+        },
+        {
+          "name": "PresetReference",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/preset/types.ts"
+        },
+        {
+          "name": "presetRegistry",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/preset/registry.ts"
+        },
+        {
+          "name": "PresetRegistry",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/preset/types.ts"
+        },
+        {
+          "name": "PresetRendererRequirements",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/renderer/capabilities.ts"
+        },
+        {
+          "name": "PresetSchema",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/preset/types.ts"
+        },
+        {
+          "name": "ProtectedRegion",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/composition/advanced.ts"
+        },
+        {
+          "name": "PulseMotion",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/motion/additional.ts"
+        },
+        {
+          "name": "QuadraticBezier",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/geometry/bezier.ts"
+        },
+        {
+          "name": "RadialDistribution",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/composition/distribution.ts"
+        },
+        {
+          "name": "RadialMask",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/advanced.ts"
+        },
+        {
+          "name": "RandomDistribution",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/composition/distribution.ts"
+        },
+        {
+          "name": "RectMask",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/advanced.ts"
+        },
+        {
+          "name": "ReducedMotion",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/motion/additional.ts"
+        },
+        {
+          "name": "registerCustomPreset",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/plugin/register.ts"
+        },
+        {
+          "name": "registerPreset",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/registry.ts"
+        },
+        {
+          "name": "registerWebComponent",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/web-component/index.ts"
+        },
+        {
+          "name": "RenderContext",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/renderer/types.ts"
+        },
+        {
+          "name": "Renderer",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/renderer/types.ts"
+        },
+        {
+          "name": "RendererCapabilities",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/renderer/types.ts"
+        },
+        {
+          "name": "RendererSelectionResult",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/renderer/selector.ts"
+        },
+        {
+          "name": "RenderFrameContext",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/renderer/types.ts"
+        },
+        {
+          "name": "RenderLayer",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/renderer/types.ts"
+        },
+        {
+          "name": "RenderQuality",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/renderer/types.ts"
+        },
+        {
+          "name": "RenderQualitySettings",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/performance/quality.ts"
+        },
+        {
+          "name": "RenderScene",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/renderer/types.ts"
+        },
+        {
+          "name": "requestWebGPUDevice",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/webgpu/pipeline.ts"
+        },
+        {
+          "name": "resizeCanvasAdapter",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/react/index.ts"
+        },
+        {
+          "name": "ResolvedMaterial",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/material/types.ts"
+        },
+        {
+          "name": "resolveMaterial",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/material/resolver.ts"
+        },
+        {
+          "name": "ResponsiveBreakpoint",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/css/responsive.ts"
+        },
+        {
+          "name": "ResponsiveConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/css/responsive.ts"
+        },
+        {
+          "name": "RGBColor",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/material/color.ts"
+        },
+        {
+          "name": "rgbToOKLab",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/material/color.ts"
+        },
+        {
+          "name": "RhythmConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/composition/types.ts"
+        },
+        {
+          "name": "Ribbon",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/geometry/ribbon.ts"
+        },
+        {
+          "name": "RIBBON_PRESET",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/preset/built-in.ts"
+        },
+        {
+          "name": "RibbonConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/geometry/ribbon.ts"
+        },
+        {
+          "name": "RotateField",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/operations.ts"
+        },
+        {
+          "name": "rotateMatrix",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/geometry/curve.ts"
+        },
+        {
+          "name": "RotationMotion",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/motion/additional.ts"
+        },
+        {
+          "name": "sampleGrain",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/material/effects.ts"
+        },
+        {
+          "name": "sampleUniform",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/geometry/sampling.ts"
+        },
+        {
+          "name": "satisfiesVersion",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/version.ts"
+        },
+        {
+          "name": "ScalarAddField",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/operations.ts"
+        },
+        {
+          "name": "ScalarClampField",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/operations.ts"
+        },
+        {
+          "name": "ScalarField",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/field/types.ts"
+        },
+        {
+          "name": "ScalarInvertField",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/operations.ts"
+        },
+        {
+          "name": "ScalarMultiplyField",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/operations.ts"
+        },
+        {
+          "name": "ScalarNoiseField",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/fields.ts"
+        },
+        {
+          "name": "ScalarScaleField",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/operations.ts"
+        },
+        {
+          "name": "ScaleField",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/operations.ts"
+        },
+        {
+          "name": "scaleMatrix",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/geometry/curve.ts"
+        },
+        {
+          "name": "scalePresetForProfile",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/performance.ts"
+        },
+        {
+          "name": "scaleRenderQuality",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/performance/quality.ts"
+        },
+        {
+          "name": "Scene",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/core/types.ts"
+        },
+        {
+          "name": "SceneLayer",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/core/types.ts"
+        },
+        {
+          "name": "Scheduler",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/core/scheduler.ts"
+        },
+        {
+          "name": "SchedulerCallback",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/core/scheduler.ts"
+        },
+        {
+          "name": "Seed",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/core/seed.ts"
+        },
+        {
+          "name": "selectRenderer",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/selector.ts"
+        },
+        {
+          "name": "selectRendererAsync",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/renderer/selector.ts"
+        },
+        {
+          "name": "SemanticArtConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/core/types.ts"
+        },
+        {
+          "name": "semanticToCSSVariables",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/css/parser.ts"
+        },
+        {
+          "name": "semanticToMaterialOverrides",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/material/resolver.ts"
+        },
+        {
+          "name": "ShadowEffect",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/material/effects.ts"
+        },
+        {
+          "name": "smoothstep",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/core/math.ts"
+        },
+        {
+          "name": "SpiralDistribution",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/composition/distributions.ts"
+        },
+        {
+          "name": "Spline",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/geometry/spline.ts"
+        },
+        {
+          "name": "SubtractField",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/operations.ts"
+        },
+        {
+          "name": "SymmetryConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/composition/advanced.ts"
+        },
+        {
+          "name": "SymmetryMode",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/composition/advanced.ts"
+        },
+        {
+          "name": "tAtArcLength",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/geometry/sampling.ts"
+        },
+        {
+          "name": "TIER_LABELS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/performance/tier.ts"
+        },
+        {
+          "name": "TierConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/performance/tier.ts"
+        },
+        {
+          "name": "TransformField",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/fields.ts"
+        },
+        {
+          "name": "TransformMatrix",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/geometry/types.ts"
+        },
+        {
+          "name": "transformPoint",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/geometry/curve.ts"
+        },
+        {
+          "name": "translateMatrix",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/geometry/curve.ts"
+        },
+        {
+          "name": "UniformDistribution",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/composition/distribution.ts"
+        },
+        {
+          "name": "uninstallPlugin",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/plugin/registry.ts"
+        },
+        {
+          "name": "updateCanvasAdapter",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/react/index.ts"
+        },
+        {
+          "name": "updateVueAdapter",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/vue/index.ts"
+        },
+        {
+          "name": "validatePreset",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/validation.ts"
+        },
+        {
+          "name": "validatePresetConstraints",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/validation.ts"
+        },
+        {
+          "name": "validatePresetJSON",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/tools/preset-validator/index.ts"
+        },
+        {
+          "name": "validatePresetObject",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/tools/preset-validator/index.ts"
+        },
+        {
+          "name": "ValidationError",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/preset/validation.ts"
+        },
+        {
+          "name": "ValidationResult",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/preset/validation.ts"
+        },
+        {
+          "name": "vecAdd",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/core/math.ts"
+        },
+        {
+          "name": "vecDot",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/core/math.ts"
+        },
+        {
+          "name": "vecLength",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/core/math.ts"
+        },
+        {
+          "name": "vecNormalize",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/core/math.ts"
+        },
+        {
+          "name": "vecPerp",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/core/math.ts"
+        },
+        {
+          "name": "vecScale",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/core/math.ts"
+        },
+        {
+          "name": "vecSub",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/core/math.ts"
+        },
+        {
+          "name": "vecToPoint",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/core/math.ts"
+        },
+        {
+          "name": "Vector",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/geometry/types.ts"
+        },
+        {
+          "name": "VectorField",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/field/types.ts"
+        },
+        {
+          "name": "VectorNoiseField",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/field/fields.ts"
+        },
+        {
+          "name": "Viewport",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/core/types.ts"
+        },
+        {
+          "name": "VignetteConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/renderer/postprocess.ts"
+        },
+        {
+          "name": "Wave",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/geometry/wave.ts"
+        },
+        {
+          "name": "WAVE_PRESET",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/preset/built-in.ts"
+        },
+        {
+          "name": "WaveConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/geometry/wave.ts"
+        },
+        {
+          "name": "WaveMotion",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/motion/motions.ts"
+        },
+        {
+          "name": "WEB_COMPONENT_TAG",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/adapter/web-component/index.ts"
+        },
+        {
+          "name": "WebGLRenderer",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/renderer/webgl.ts"
+        },
+        {
+          "name": "WebGPUBlendParams",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/renderer/webgpu/material.ts"
+        },
+        {
+          "name": "WebGPURenderer",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/renderer/webgpu.ts"
+        },
+        {
+          "name": "WorkerFieldPayload",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/worker/protocol.ts"
+        },
+        {
+          "name": "WorkerFieldResult",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/worker/protocol.ts"
+        },
+        {
+          "name": "WorkerInitPayload",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/worker/protocol.ts"
+        },
+        {
+          "name": "WorkerManager",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/worker/manager.ts"
+        },
+        {
+          "name": "WorkerManagerConfig",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/worker/manager.ts"
+        },
+        {
+          "name": "WorkerMessage",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/worker/protocol.ts"
+        },
+        {
+          "name": "WorkerMotionPayload",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/worker/protocol.ts"
+        },
+        {
+          "name": "WorkerMotionResult",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/worker/protocol.ts"
+        },
+        {
+          "name": "WorkerRequest",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/worker/protocol.ts"
+        },
+        {
+          "name": "WorkerRequestType",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/worker/protocol.ts"
+        },
+        {
+          "name": "WorkerResponse",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/worker/protocol.ts"
+        },
+        {
+          "name": "WorkerResponseType",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/worker/protocol.ts"
+        },
+        {
+          "name": "WorkerState",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/worker/manager.ts"
+        }
+      ]
+    },
+    "./auto": {
+      "file": "src/auto.ts",
+      "total": 2,
+      "byCategory": {
+        "value": 1,
+        "type": 1
+      },
+      "names": [
+        {
+          "name": "autoInit",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/auto/index.ts"
+        },
+        {
+          "name": "AutoInitResult",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/adapter/auto/index.ts"
+        }
+      ]
+    }
+  },
+  "capabilityMarkers": {
+    "@deprecated": 0,
+    "@experimental": 4,
+    "@internal": 0
+  }
+}
