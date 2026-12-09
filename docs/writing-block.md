@@ -611,19 +611,31 @@ VERIFIED 不等于 ACCEPTED。
 
 ## 11. 规范关联
 
-| 关联规范 | 关系 |
-|---|---|
-| 原架构设计与规范 V1.0 | 继承 |
-| 核心语义模型与运行时规范 V1.1 | 继承并强化 |
-| 几何规范 V1.2 | 继承 |
-| Field Specification V1.3 | 继承 |
-| Composition Specification V1.4 | 继承 |
-| Motion Specification V1.5 | 继承 |
-| Material Specification V1.6 | 继承 |
-| Preset Specification V1.7 | 继承 |
-| CSS Variable Specification V1.8 | 继承 |
-| Renderer Contract V1.9 | 继承并强化 |
-| NPM Package Contract V2.0 | 继承并强化 |
+> **F-2 补注（2026-12-10）**：下表 11 行中的旧规范文件已在 commit `74467f5`
+> （`chore(docs): remove outdated documentation files`）从仓库移除，原名称不可再解析。
+> 第三列给出**现存对应规范编号与文件路径**（依据 `docs/specs/INDEX.md` §7 的映射取证）；
+> 原「关联规范 / 关系」两列文本**未作任何修改或重排**，以保持本文档的历史表述。
+
+| 关联规范 | 关系 | 现存对应（GAQ 编号 → 文件） |
+|---|---|---|
+| 原架构设计与规范 V1.0 | 继承 | GAQ-00-01 → `docs/writing-block.md`（本文档即其后继） |
+| 核心语义模型与运行时规范 V1.1 | 继承并强化 | GAQ-01-01 → `docs/writing-block (1).md`（GAQ-01 系列共 7 份） |
+| 几何规范 V1.2 | 继承 | GAQ-02-01 → `docs/writing-block (8).md` |
+| Field Specification V1.3 | 继承 | GAQ-02-02 → `docs/writing-block (9).md`（现标题为 Pattern Layer；Field 归属待 ADR-IMP-009 / ADR-IMP-010） |
+| Composition Specification V1.4 | 继承 | GAQ-02-03 → `docs/writing-block (10).md`（现标题为 Layout Layer；ADR-IMP-011） |
+| Motion Specification V1.5 | 继承 | GAQ-02-04 → `docs/writing-block (11).md` |
+| Material Specification V1.6 | 继承 | GAQ-02-06 → `docs/writing-block (13).md`（Color 另见 GAQ-02-05 / ADR-IMP-012） |
+| Preset Specification V1.7 | 继承 | GAQ-07-02 → `docs/writing-block (46).md`（总纲 GAQ-07-01） |
+| CSS Variable Specification V1.8 | 继承 | **无对应条目** —— `src/css/`（3 文件 / 228 行）在 109 份规范中无条目，登记为 GAP-051 |
+| Renderer Contract V1.9 | 继承并强化 | GAQ-04-01 → `docs/writing-block (20).md`（GAQ-04 系列共 11 份） |
+| NPM Package Contract V2.0 | 继承并强化 | GAQ-10-10 → `docs/writing-block (82).md`（导出策略见 GAQ-10-05） |
+
+**本节的两处已知不完整（不掩盖，留 M8 修正，登记为 KNOWN-ISSUES KI-07）**：
+
+1. 同一 commit 另删除 2 份规范未列入本表 —— `Aesthetic Principles Specification V2.1`
+   （后继为 GAQ-11 系列 10 份）与 `分阶段实现计划 V1.0`（后继为 GAQ-12-01 →
+   `docs/IMPLEMENTATION_PLAN.md`）。见 `docs/specs/INDEX.md` §7 的实测校正表。
+2. 上表第 9 行（CSS Variable）无对应规范可指，属规范覆盖缺口而非链接缺口。
 
 **规范版本：V1.0**
 
