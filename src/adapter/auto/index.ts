@@ -22,7 +22,16 @@ export interface AutoInitResult {
   destroy(): void
 }
 
-/** Auto-init all canvas elements with data-generative-art attribute */
+/**
+ * Auto-init all canvas elements with data-generative-art attribute
+ *
+ * @remarks
+ * **SSR 注意（GAP-041）**：默认参数 `= document` 在**调用时**求值，早于下方的
+ * `typeof document === 'undefined'` 守卫，因此在无 `document` 的环境（Node /
+ * Worker）中不带实参调用 `autoInit()` 会抛 `ReferenceError`，该守卫实际不可达。
+ * SSR 场景请显式传入 `root`，或在调用前自行判断环境。
+ * 修复归 **M6-16**（会改变可观察行为，M0 不动）。
+ */
 export function autoInit(root: HTMLElement | Document = document): AutoInitResult {
   const instances = new Map<HTMLCanvasElement, GenerativeArt>()
 
