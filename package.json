@@ -26,8 +26,7 @@
         "types": "./dist/auto.d.cts",
         "default": "./dist/auto.cjs"
       }
-    },
-    "./styles.css": "./dist/styles.css"
+    }
   },
   "files": [
     "dist",
@@ -36,8 +35,7 @@
   ],
   "sideEffects": [
     "./dist/auto.js",
-    "./dist/auto.cjs",
-    "./dist/styles.css"
+    "./dist/auto.cjs"
   ],
   "scripts": {
     "dev": "tsup --watch",
