@@ -1,0 +1,70 @@
+# G-1 quality job 本地等价复跑（第 3 次，G-1 第二批提交后的干净树）
+
+- 环境：Node v24.13.0 / npm 11.6.2 / darwin（与 `01-environment.md` 冻结口径一致）
+- 现场：主工作树 HEAD=`c30e845`，`git status --short` 无输出（复跑后仍无输出）
+- 命令：`bash docs/baseline/2026-12-09/evidence/G-1/derived/run-quality-steps.sh <本文件>`
+- 结果：checks=21 failures=0，脚本整体 exit=0
+- 与 run2 的差异：run2 取证于 `5f5468f`（第一批），run3 取证于 `c30e845`（含 tracker /
+  `tally-adrs.mjs` 去 cwd 依赖 / 18 例阴性对照），证明第二批改动未破坏任何门禁
+
+install (npm ci)                           exit=0
+      | 69 packages are looking for funding
+      |   run `npm fund` for details
+typecheck                                  exit=0
+      | > tsc --noEmit
+      | 
+lint                                       exit=0
+      | ✖ 14 problems (0 errors, 14 warnings)
+      | 
+format:check                               exit=0
+      | Checking formatting...
+      | All matched files use Prettier code style!
+test                                       exit=0
+      |    Duration  2.12s (transform 2.06s, setup 0ms, collect 4.28s, tests 352ms, environment 1ms, prepare 1.43s)
+      | 
+build                                      exit=0
+      | DTS dist/auto.d.cts          74.00 B
+      | DTS dist/auto-T10vRhP0.d.cts 4.92 KB
+verify exports vs artifacts                exit=0
+      | exports 解析路径=8 条（subpath=2 个）｜dist 产物=14 个
+      | ✓ exports × 产物一致性 PASS：声明与发布产物逐条对齐，无幽灵、无漏声明
+check-tracker                              exit=0
+      | 
+      | ✓ check-tracker PASS：MR1 表头逐字合规，14 WP 行、39 步骤全覆盖、无幽灵/无主步骤
+tally-gaps                                 exit=0
+      | 词表违规数=0
+      | ✓ 自检通过
+tally-debt                                 exit=0
+      |   → 文档已声明留空理由 ✓
+      | ✓ 自检通过
+tally-risks                                exit=0
+      | 字段缺失小节数=0
+      | ✓ 自检通过
+tally-capability                           exit=0
+      | ✓ 全部行均已归类
+      | 未接入目录=8 行=5019 占比=29.1%（当前 HEAD）｜A-6 基线 4985 / 16408 = 30.4%（锚 5b35032）
+tally-adrs                                 exit=0
+      | 编号连续 009..024 = YES
+      | RESULT: PASS
+check-forbidden                            exit=0
+      | 
+      | RESULT: PASS
+scan-dependencies                          exit=0
+      | plugin	4	226	26	geometry,preset	1
+      | marketplace	1	177	8	preset	1
+scan-public-api                            exit=0
+      | ./auto: total=2 {"value":1,"type":1}
+      | markers: {"@deprecated":0,"@experimental":4,"@internal":0}
+scan-spec-index                            exit=0
+      | title mismatches: ["writing-block (10).md","writing-block (11).md","writing-block (12).md","writing-block (28).md","writing-block (29).md","writing-block (30).md","writing-block (31).md","writing-block (32).md","writing-block (33).md","writing-block (34).md","writing-block (35).md","writing-block (36).md"]
+      | series counts: {"10":11,"11":10,"12":6,"13":10,"?":2,"01":7,"02":6,"03":6,"04":11,"05":8,"06":6,"07":7,"08":10,"09":10,"00":1}
+gen-spec-index                             exit=0
+      | rows written: 111 | first batch size: 23 | lines: 231
+prettier docs/specs/INDEX.md               exit=0
+      | docs/specs/INDEX.md 110ms
+gen-backlog                                exit=0
+      |   合计阶段=56  验收条件形态=解除条件:51 §8.3 达成度:5
+      |   ✓ 56/56 均有 workPackageIds；GAP-001～010 均有 WP + 验收条件
+derived evidence must be up to date        exit=0
+-------------------------------------------
+checks=21 failures=0

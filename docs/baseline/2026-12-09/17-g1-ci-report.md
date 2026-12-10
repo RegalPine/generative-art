@@ -2,7 +2,9 @@
 
 - **WP**：M0-13（计划 G-1 / T0-17）
 - **日期**：2026-12-10
-- **提交**：`5f5468f`（`ci(gates): G-1 最小 CI + 校验器退出码修复 + F-2 派生链去硬编码（PR-17a）`）
+- **提交**：`5f5468f`（PR-17a —— CI + 校验器退出码修复 + F-2 派生链去硬编码）、
+  `c30e845`（PR-17b —— 本报告 + 18 例阴性对照 + tracker §5.17）、本批 PR-17c（run3 复跑取证 +
+  报告数字复核）。M0 累计 **29** 个提交（`git rev-list --count 5b35032..HEAD` 于 `c30e845` 实测）。
 - **前置**：B-6 已完成（`16-b6-format-report.md`）—— 计划 :152-157 要求 `format:check` 只能在
   全量格式化之后进入 CI，本文件创建于 B-6 之后，顺序约束天然满足。
 - **结论**：CI 定义已落地并在本地逐步复现通过（checks=21 / failures=0），
@@ -60,7 +62,9 @@ workflow 全文未把 event 字段插入 `run:` → 无注入面（约束已写�
 因无法真跑 Actions，新增 `evidence/G-1/derived/run-quality-steps.sh`：按 `quality` job 的
 步骤顺序逐条执行，**记录每项 exit code 而不首败即中断**（GitHub 默认首败即停会掩盖后续问题）。
 
-`raw/quality-steps-run2-clean.txt`（提交后干净工作树上复跑）：
+`raw/quality-steps-run2-clean.txt`（第一批提交 `5f5468f` 后干净树复跑）；
+`raw/quality-steps-run3-post-g1b.txt`（第二批提交 `c30e845` 后再次复跑，证明第二批的
+tracker / `tally-adrs.mjs` 改动未破坏任何门禁）：
 
 ```
 checks=21 failures=0     → 脚本整体 exit 0
@@ -193,22 +197,22 @@ derived evidence must be up to date             exit=0
 
 ## 7. 交付物清单
 
-| 文件                                                                                                        | 变化                                                                                                                                      |
-| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `.github/workflows/ci.yml`                                                                                  | 新建，164 行                                                                                                                              |
-| `evidence/tools/check-exports-artifacts.mjs`                                                                | 新建，136 行                                                                                                                              |
-| `evidence/tools/{tally-gaps,tally-debt,tally-risks,tally-capability}.mjs`                                   | 补 `process.exit`                                                                                                                         |
-| `evidence/tools/{scan-dependencies,scan-spec-index}.mjs`                                                    | 补仓库根守卫 + `process.chdir(ROOT)`                                                                                                      |
-| `evidence/tools/tally-adrs.mjs`                                                                             | 仓库根改由 `import.meta.url` 推导（去 cwd 依赖，§4.3）                                                                                    |
-| `evidence/F-2/gen-spec-index.py`                                                                            | 去硬编码（§1/§3/§6/§7）、收编 F-5 手工补注、修切片缺陷                                                                                    |
-| `evidence/F-2/derived/spec-index.json`、`docs/specs/INDEX.md`                                               | 重跑刷新（110 → 111）                                                                                                                     |
-| `docs/specs/KNOWN-ISSUES.md`                                                                                | KI-03 / KI-09 / KI-10 口径校正                                                                                                            |
-| `docs/adr/ADR-IMP-018.md`                                                                                   | §11 增 G-1 口径校正注（不改决策正文）                                                                                                     |
-| `docs/registers/architecture-gaps.md`                                                                       | GAP-022 的 actualElements / evidenceIds 事实更新                                                                                          |
-| `evidence/G-1/derived/{run-quality-steps.sh,negative-control.py}`                                           | 可复现验证脚本                                                                                                                            |
-| `evidence/G-1/raw/{quality-steps-run1-stale-capture.txt,quality-steps-run2-clean.txt,negative-control.txt}` | 一手输出                                                                                                                                  |
-| `docs/governance/wp-tracker.md`                                                                             | §5.15/§5.16 闭环标记、新增 §5.17（3 处覆盖缺口）、§6 规则 5（生成物禁止手工编辑）、M0-13 / T0-17 改 `partial`、§3.1 增 `evidence/G-1/` 行 |
-| `.github/ISSUE_TEMPLATE/wp-task.md`                                                                         | DoD 由三条增至四条（第 4 条落实 §6 规则 5）                                                                                               |
+| 文件                                                                                                                                        | 变化                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `.github/workflows/ci.yml`                                                                                                                  | 新建，164 行                                                                                                                              |
+| `evidence/tools/check-exports-artifacts.mjs`                                                                                                | 新建，136 行                                                                                                                              |
+| `evidence/tools/{tally-gaps,tally-debt,tally-risks,tally-capability}.mjs`                                                                   | 补 `process.exit`                                                                                                                         |
+| `evidence/tools/{scan-dependencies,scan-spec-index}.mjs`                                                                                    | 补仓库根守卫 + `process.chdir(ROOT)`                                                                                                      |
+| `evidence/tools/tally-adrs.mjs`                                                                                                             | 仓库根改由 `import.meta.url` 推导（去 cwd 依赖，§4.3）                                                                                    |
+| `evidence/F-2/gen-spec-index.py`                                                                                                            | 去硬编码（§1/§3/§6/§7）、收编 F-5 手工补注、修切片缺陷                                                                                    |
+| `evidence/F-2/derived/spec-index.json`、`docs/specs/INDEX.md`                                                                               | 重跑刷新（110 → 111）                                                                                                                     |
+| `docs/specs/KNOWN-ISSUES.md`                                                                                                                | KI-03 / KI-09 / KI-10 口径校正                                                                                                            |
+| `docs/adr/ADR-IMP-018.md`                                                                                                                   | §11 增 G-1 口径校正注（不改决策正文）                                                                                                     |
+| `docs/registers/architecture-gaps.md`                                                                                                       | GAP-022 的 actualElements / evidenceIds 事实更新                                                                                          |
+| `evidence/G-1/derived/{run-quality-steps.sh,negative-control.py}`                                                                           | 可复现验证脚本                                                                                                                            |
+| `evidence/G-1/raw/{quality-steps-run1-stale-capture.txt,quality-steps-run2-clean.txt,quality-steps-run3-post-g1b.txt,negative-control.txt}` | 一手输出                                                                                                                                  |
+| `docs/governance/wp-tracker.md`                                                                                                             | §5.15/§5.16 闭环标记、新增 §5.17（3 处覆盖缺口）、§6 规则 5（生成物禁止手工编辑）、M0-13 / T0-17 改 `partial`、§3.1 增 `evidence/G-1/` 行 |
+| `.github/ISSUE_TEMPLATE/wp-task.md`                                                                                                         | DoD 由三条增至四条（第 4 条落实 §6 规则 5）                                                                                               |
 
 `src/` 与 `package.json` 零改动 → **零运行时行为变更**（`git diff --cached --name-only -- src package.json` = 0 行）。
 
