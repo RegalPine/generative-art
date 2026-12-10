@@ -362,8 +362,10 @@ PLAN §16 的 16 条状态一律写作 `open`（非规范词表值）。本登�
 
 **未决事项（须由用户或 Gate 决策，本登记册不擅自判定）**：
 
-1. **B-3 提交2**：`package.json` 的 `repository` 主体、`author`、`version`
-   （现 `0.0.0` → 候选 `0.1.0` / `2.0.0`，与 CHANGELOG `[2.0.0]` 冲突 = GAP-038）。
+1. ~~**B-3 提交2**：`package.json` 的 `repository` 主体、`author`、`version`~~
+   —— **已于 2026-12-10 由维护者裁决并落地**：`version = 0.1.0`、`LICENSE = MIT`（版权主体
+   `RegalPine`）、`repository` / `author` 取 git 元数据（GAP-018 / GAP-038 → `resolved`）。
+   本登记册不擅自判定，此处只如实记录决策来源与结果。
 2. **RSK-IMP-014 的降级评审**：根因未查明，`occurred` 是否可转 `monitoring`。
 3. **§0.4 的 5 处等级不一致**：以 PLAN 声明值还是推导值为准。
 4. **B-6 的执行时点**：影响 RSK-IMP-017 与 G-1 的先后。

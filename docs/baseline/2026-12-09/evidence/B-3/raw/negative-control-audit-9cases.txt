@@ -1,0 +1,21 @@
+# 命令：python3 docs/baseline/2026-12-09/evidence/G-2/derived/negative-control-audit.py
+# 锚点 HEAD：46ad3bb｜采集：2026-12-10T11:04:10+0800
+# 用例数：7 计划/tracker 注入 + 1 脚本自身注入（例外腐化）+ 1 基线
+=== 基线：未注入必须 exit=0 ===
+  exit=0 全绿
+
+=== 注入用例：退出码与失败原因都必须对 ===
+  [OK] V1 删掉一个步骤小节（G-2）→ 小节数 39→38 → exit=1（期望 1）｜✗ V1 计划步骤小节数 = 38，期望 39（按小节计，重号不合并）
+  [OK] V1 阶段内重号（D-6 改成 D-5） → exit=1（期望 1）｜✗ V1 步骤 ID 重号：['D-5']
+  [OK] V1 步骤总数改错（新增一个假的 E-99 小节 → 40） → exit=1（期望 1）｜✗ V1 计划步骤小节数 = 40，期望 39（按小节计，重号不合并）
+  [OK] V2 tracker 抹掉 F-1 的全部 token → 该步骤无主 → exit=1（期望 1）｜✗ V2 未在 wp-tracker.md 出现的步骤：['F-1']
+  [OK] V3 把 A-1 的产出路径改成不存在的文件 → exit=1（期望 1）｜✗ V3 A-1 引用的交付物不存在：docs/baseline/2026-12-09/nope-404.md
+  [OK] V3 例外清单被绕过（把 B-4 的旧路径换成一个真不存在的第三路径） → exit=1（期望 1）｜✗ V3 B-4 引用的交付物不存在：src/visual-regression-RENAMED-GONE.ts
+  [OK] 口径错误：计划文件不可读 → exit=2（须与「通过」「发现问题」都不同） → exit=2（期望 2）｜FATAL: 计划文件不可读 /var/folders/x4/jc5rn39j5jd8kj80p99nnpvw0000gn/T/auditneg-hap4c144/missing-plan.md
+
+=== 例外腐化用例：对审计脚本自身注入（已存在的路径不得留在例外表）===
+  [OK] 把已存在的 `LICENSE` 放回 EXCEPTIONS → exit=1（期望 1）｜✗ V3 例外清单已过期（对应路径已存在，须删除该豁免）：['LICENSE']
+
+=== 结论：7 例注入 + 1 例脚本自身注入 + 1 例基线，未达期望 0 处 ===
+RESULT: PASS —— 完成度审计对全部注入均按预期报警
+# exit=0

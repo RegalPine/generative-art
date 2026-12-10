@@ -5,9 +5,15 @@
 不判定工程事实（工程事实由 tally-*/check-* 负责）。三组断言：
 
 V1  §3 表的状态列分布 == §3 汇总行声明的数字，且表中行数 == 合计
+    （判定作用域 = §3 正文，即 `## 3.` 到 `## 4.` 之间）
 V2  §11 批次表的提交数加总 == `git log --format=%h 5b35032..判定锚点` 的实际条数，
     且表内引用的每个 7 位 sha 都真实落在该区间（无幽灵 commit、无漏列）
 V3  §13 待裁决清单的行数 == 标题声明的项数，且编号连续无缺
+    （判定作用域 = §13 正文，即 `## 13.` 到 `## 14.` 之间）
+
+作用域限定不是方便起见，而是 **§14.3「修订只能以新增 Revision 追加」的直接要求**：
+Revision 必然重述 AC 行与编号表格行，全文扫描会把合规追加误判为不一致（首版即如此，
+B-3 提交2 追加 R-1 前修掉；阴性对照见 `negative-control.py` 用例 10～12）。
 
 退出码：0 = 全部通过；1 = 存在不一致；2 = 记录文件缺失或结构无法解析。
 
@@ -42,7 +48,14 @@ if not RECORD.is_file():
 text = RECORD.read_text(encoding='utf-8')
 
 # ---------------- V1 §3 状态分布 ----------------
-rows = [ln for ln in text.splitlines() if ln.startswith('| M0-AC-')]
+# 作用域必须限定在 §3 正文（首版扫全文）：§14.3 规定后续修订只能以新增 Revision 追加，
+# 而 Revision 的差异表合法地会重述 `| M0-AC-xxx |` 行 —— 全文扫描会把合规追加误判为不一致。
+sec3 = text.split('## 3. ')
+if len(sec3) < 2:
+    print('✗ 找不到 §3（标题措辞被改动？）')
+    sys.exit(2)
+sec3_body = sec3[1].split('## 4.')[0]
+rows = [ln for ln in sec3_body.splitlines() if ln.startswith('| M0-AC-')]
 if len(rows) != 12:
     fail(f'V1 §3 表行数 = {len(rows)}，期望 12')
 actual = {s: 0 for s in STATUSES}
@@ -55,7 +68,7 @@ for ln in rows:
 
 summary = re.search(
     r'\*\*汇总\*\*：`([^`]+)`（合计 (\d+)',
-    text,
+    sec3_body,
 )
 if not summary:
     fail('V1 找不到 §3 汇总行（措辞被改动？）')
@@ -119,8 +132,11 @@ if len(sec13) < 2:
     sec13 = ['', '']
 head = re.match(r'[^\n]*?（(\d+) 项', sec13[1])
 decl_n = int(head.group(1)) if head else -1
+# 同 V1：首版取到文件末尾，故 §14 之后的 Revision 若含 `| 1 |` 式表格行（差异表、
+# 新增待裁决项编号）会被计入 §13 行数。此处截断到 §14，判定对象只有 §13 本体。
+sec13_body = sec13[1].split('## 14.')[0]
 # 注：prettier 会把表格首列填充到表头宽度（`| 1  |`），故两侧空白用 \s* 而非单空格
-nums = [int(m) for m in re.findall(r'^\|\s*(\d+)\s*\|', sec13[1], flags=re.M)]
+nums = [int(m) for m in re.findall(r'^\|\s*(\d+)\s*\|', sec13_body, flags=re.M)]
 if decl_n != len(nums):
     fail(f'V3 §13 标题声明 {decl_n} 项，实际表格行 {len(nums)} 项')
 if nums and nums != list(range(1, len(nums) + 1)):

@@ -4,6 +4,10 @@
 做法：把正式决策记录复制到临时文件，逐例注入一类不一致，断言校验器
 `exit != 0` 且输出含 `RESULT: FAIL`；另跑一次未注入的基线断言 `exit == 0`。
 
+门禁必须双向：既要抓得住不一致，也要对**合规追加**保持沉默。后者由 `PASS_CASES` 承担
+（追加 Revision 块，内含 `| M0-AC-` 行与 `| 1 |` 行）—— 它对应 §14.3「修订只能新增
+Revision」，若校验器按全文/到 EOF 扫描就会误报，11 例注入 + 1 例追加共同界定作用域。
+
 用法：python3 docs/baseline/2026-12-09/evidence/G-2/derived/negative-control.py
 退出码：0 = 全部用例符合期望；1 = 有用例未被捕获（说明门禁失效）。
 """
@@ -76,6 +80,41 @@ CASES = [
         # 前两个用例（改标题 / 改编号）都抓不到「少一行」这种失效。
         lambda t: re.sub(r'^\| 21\s*\|.*\n', '', t, count=1, flags=re.M),
     ),
+    (
+        'V1 作用域收紧后仍须抓得住 §3 表内多出的 AC 行（12→13 行且状态分布不同步）',
+        lambda t: line_mutate(
+            t, '| M0-AC-012', '| M0-AC-012', '| M0-AC-013 | 注入行 | **Passed** |\n| M0-AC-012'
+        ),
+    ),
+    (
+        'V3 作用域收紧后仍须抓得住 §13 表尾多出的编号行（加第 22 项而不改标题）',
+        lambda t: (lambda i: t[:i] + '| 22 | 注入的待裁决项（标题未改） | — |\n\n' + t[i:])(
+            t.index('## 14.')
+        ),
+    ),
+]
+
+# §14.3 规定后续修订只能以新增 Revision 追加，而 Revision 必然重述 `| M0-AC-` 行与
+# `| 1 |` 式编号表格行。这些用例断言的是**反向**性质：合规追加不得被误判为不一致 ——
+# 若校验器仍扫全文/取到 EOF，本例会 FAIL，从而暴露首版的作用域缺陷。
+REVISION_SNIPPET = """
+
+---
+
+## Revision R-1（阴性对照用的示例追加块）
+
+| # | 差异项 | 原判定 | R-1 判定 |
+| --- | --- | --- | --- |
+| 1 | AC-008 条件 C3 | 未闭合 | 已闭合 |
+| 2 | §9 解除条件 ③ | 未满足 | 已满足 |
+
+| AC | 原状态 | 新状态 |
+| --- | --- | --- |
+| M0-AC-008 | **Passed with Conditions** | **Passed with Conditions** |
+"""
+
+PASS_CASES = [
+    ('追加含 `| M0-AC-` 行与 `| 1 |` 行的 Revision → 必须仍 PASS', lambda t: t + REVISION_SNIPPET),
 ]
 
 
@@ -123,8 +162,26 @@ def main() -> int:
         if not caught:
             failures += 1
 
-    print(f'\n=== 结论：{len(CASES)} 例注入 + 1 例基线，未达期望 {failures} 处 ===')
-    print('RESULT: ' + ('PASS —— 一致性校验器对全部注入均报警' if failures == 0 else f'FAIL（{failures}）'))
+    print('\n=== 合规追加用例：Revision 式追加必须仍 PASS ===')
+    for name, mut in PASS_CASES:
+        mutated = mut(src)
+        if mutated == src:
+            print(f'  [BAD] {name} → 追加未改变文件')
+            failures += 1
+            continue
+        tmp.write_text(mutated, encoding='utf-8')
+        res = run(tmp)
+        ok = res.returncode == 0 and 'RESULT: PASS' in res.stdout
+        detail = next((l for l in res.stdout.splitlines() if l.startswith('✗')), '')
+        print(f'  [{"OK" if ok else "BAD"}] {name} → exit={res.returncode}{"｜" + detail.strip() if detail else ""}')
+        if not ok:
+            failures += 1
+
+    print(f'\n=== 结论：{len(CASES)} 例注入 + {len(PASS_CASES)} 例合规追加 + 1 例基线，未达期望 {failures} 处 ===')
+    print(
+        'RESULT: '
+        + ('PASS —— 一致性校验器对全部注入均报警、对合规追加均不报警' if failures == 0 else f'FAIL（{failures}）')
+    )
     return 0 if failures == 0 else 1
 
 

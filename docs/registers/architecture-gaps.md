@@ -4,7 +4,7 @@
 - 数据模型：GAQ-13-02 §8.1 `ArchitectureGap`（本文件逐条给出全部字段）
 - 分类词表：GAQ-13-02 §6.1（14 类）｜严重性 §6.2｜优先级 §7.2｜处理策略 §7.3｜状态 §8.2
 - 权威来源分工：**GAP-001～022** 定义于 `docs/IMPLEMENTATION_PLAN.md` §2.4（初稿，状态 `identified`，E1/E2）；
-  **GAP-023～037** 由 M0 计划 E-4 点名新增；**GAP-038～056** 由 M0 执行期间的一手实测新增（GAP-056 源自 B-6 的口径副作用）
+  **GAP-023～037** 由 M0 计划 E-4 点名新增；**GAP-038～057** 由 M0 执行期间的一手实测新增（GAP-056 源自 B-6 的口径副作用，GAP-057 源自 B-3 提交2 的 README 复核）
 - 能力现状见 → `capability-matrix.md`；风险见 → `risks.md`；工作包映射见 → `migration-backlog.md`
 
 ## 0. 字段与词表约定
@@ -31,7 +31,7 @@
 > ② 相关契约符合要求；③ 相关测试通过；④ 证据已归档；⑤ 相关规范已同步；⑥ 验收责任人批准。
 > M0 对已修的 Gap 满足 ①②③④，**⑤⑥ 留待 G-2 / M8-06**。
 
-## 1. 索引表（56 条）
+## 1. 索引表（57 条）
 
 | ID      | 标题                                                                                      | 类别                           | 严重性   | 优先级 | 策略               | 目标                      | 状态                                | 证据     |
 | ------- | ----------------------------------------------------------------------------------------- | ------------------------------ | -------- | ------ | ------------------ | ------------------------- | ----------------------------------- | -------- |
@@ -52,7 +52,7 @@
 | GAP-015 | 测试体系仅 node 环境，无浏览器/契约/集成层                                                | Verification Gap               | High     | P0     | remediate          | M0 起步 / M7 收口         | in-progress                         | E4       |
 | GAP-016 | `visual-regression.test.ts` 命名与能力不符                                                | Documentation Drift            | Medium   | P1     | remediate          | M0                        | **resolved**                        | E2       |
 | GAP-017 | README 指标与实际不符                                                                     | Documentation Drift            | Medium   | P1     | remediate          | M0-10（F-3）              | **resolved**（M0 / F-3） | E2       |
-| GAP-018 | 版本不一致、缺 LICENSE、repository 为空                                                   | Contract Drift                 | High     | P1     | remediate          | M0-04                     | in-progress                         | E2       |
+| GAP-018 | 版本不一致、缺 LICENSE、repository 为空                                                   | Contract Drift                 | High     | P1     | remediate          | M0-04                     | **resolved**（M0 / B-3 提交2） | E3       |
 | GAP-019 | React / Vue Adapter 非 hooks/组件实现                                                     | Incomplete Implementation      | Medium   | P1     | refactor           | M6-08/09                  | identified                          | E1       |
 | GAP-020 | 视觉质量评价体系完全缺失                                                                  | Missing Capability             | Medium   | P2     | new                | M5 起步 / M7 收口         | identified                          | E2       |
 | GAP-021 | 规范文件命名混乱、重复、无索引 + `@/*` 死别名                                             | Documentation Drift            | Medium   | P1     | remediate          | M0-09（F-2）/ M1          | in-progress                         | E2       |
@@ -72,7 +72,7 @@
 | GAP-035 | `docs/API_REFERENCE.md` 被删除致 README 坏链 + §11 断链                                   | Documentation Drift            | Medium   | P1     | remediate          | M0-10（F-2/F-4）          | **resolved**（M0 / F-4）  | E2       |
 | GAP-036 | 4 条依赖方向违规（scene/css→`core/types`；canvas2d→`material/resolver`）                  | Dependency Violation           | High     | P0     | remediate          | M1/M2/M3                  | identified                          | E2       |
 | GAP-037 | M0 WP 编号在 GAQ-12-01 §5.2 与 PLAN §6.3 间冲突                                           | Documentation Drift            | Medium   | P1     | accept-deviation   | M0-08（ADR-IMP-020）      | **planned**（M0 / F-5）           | E1       |
-| GAP-038 | `CHANGELOG` 声明 `[2.0.0]` 与 registry 实际状态不一致                                     | Contract Drift                 | High     | P1     | remediate          | M0-04 / M8-08             | identified                          | E2       |
+| GAP-038 | `CHANGELOG` 声明 `[2.0.0]` 与 registry 实际状态不一致                                     | Contract Drift                 | High     | P1     | remediate          | M0-04 / M8-08             | **resolved**（M0 / B-3 提交2） | E3       |
 | GAP-039 | `package-lock.json` 数据损坏，阻断 `npm ci`                                               | Verification Gap               | Critical | P0     | remediate          | M0-04（A-2）              | **resolved**（根因未查明）          | E3       |
 | GAP-040 | 51/60 个 preset 与 `seed` 完全无关（确定性声明名不副实）                                  | Semantic Drift                 | High     | P0     | redesign           | M1-16 / M2                | identified                          | E4       |
 | GAP-041 | `autoInit()` 无实参调用抛 `ReferenceError`（默认参数在模块求值期之外才安全）              | Incomplete Implementation      | High     | P1     | remediate          | M6-16                     | identified                          | E4       |
@@ -91,11 +91,20 @@
 | GAP-054 | ADR-IMP-001～008 只有「标题 + 一句决定」，未按 GAQ-13-01 §4.3 十五段建档                  | Documentation Drift            | Medium   | P1     | remediate          | M8（与 018/019 同批）     | identified                          | E2       |
 | GAP-055 | `prettier semi:false` 与 ESLint `no-extra-semi` 互斥，两门禁不可同时绿    | Verification Gap             | Low      | P2     | remediate          | M1（随 flat config）      | identified                          | E3       |
 | GAP-056 | 治理证据内嵌手写基线常量（条数/行数），格式化或代码增长即失真             | Verification Gap             | Low      | P2     | remediate          | M1（随派生链重建）       | identified                          | E3       |
+| GAP-057 | README 的 `npm install @regalpine/generative-art` 不可执行（包从未发布）               | Documentation Drift          | Medium   | P1     | remediate          | M0-10 / M0-04           | **resolved**（M0 / B-3 提交2） | E3       |
 
 **分布**（脚本 `docs/baseline/2026-12-09/evidence/tools/tally-gaps.mjs` 实测，非手写估算）：
-严重性 **Critical 5｜High 26｜Medium 23｜Low 0**；优先级 **P0 22｜P1 27｜P2 5**；
-状态 **identified 35｜resolved 7｜deferred 4｜in-progress 4｜planned 2｜analyzing 2**。
-合计 54 条，与 §2 小节数、`evidenceIds` 行数三者一致。
+严重性 **Critical 5｜High 26｜Medium 24｜Low 2**；优先级 **P0 22｜P1 28｜P2 7**；
+状态 **identified 36｜resolved 11｜deferred 4｜in-progress 3｜planned 2｜analyzing 1**。
+合计 57 条，与 §2 小节数、`evidenceIds` 行数三者一致。
+
+> ⚠ **本行的历史与锚点（GAP-056 同类，B-3 提交2 复核时发现）**：上面这组数字此前停在
+> **54 条时代**（`Medium 23｜Low 0｜P2 5｜identified 35｜resolved 7｜analyzing 2`，内部自洽但与
+> §2 实际条目数脱节）。B-6 第五次刷新只写了「下方表格的合计 54 改为 56」，**实际只改了 §3 的代码块，
+> 本节从未同步** —— 属于「刷新声明覆盖范围 ≠ 声明所称范围」的又一实例。
+> 现值锚点：在 `a7e3a45` 工作区（含 B-3 提交2 的改动）实测，复算命令 =
+> `node docs/baseline/2026-12-09/evidence/tools/tally-gaps.mjs`（输出前 3 行 + `状态:` 行）。
+> 本节此后每改一次状态都必须重跑该命令，不得只改 §2 小节。
 
 ## 2. 逐条登记（GAQ-13-02 §8.1 全字段）
 
@@ -277,18 +286,20 @@
 - evidenceIds: `module-inventory.md` §与计划记录的偏差；`public-api-inventory.md` §1；`04-test-report.md`｜等级 **E2**
 - description: 规模与能力同时虚报（另含 `renderer` 选项未生效）。｜rootCause: README 与代码演进脱节｜impact: 首次接触者对库成熟度判断错误｜resolutionStrategy: remediate｜workPackageIds: **M0-10（F-3）**
 - 解除条件：F-3 完成后每个数字有 `docs/baseline/2026-12-09/` 出处，且新增「已知限制」章节。
-- §8.3 达成度：①②③④ ✅（README 规模表全部换成实测值并标注取证文件；新增「已知限制」13 行表，逐行给出 GAP 编号）；⑤（CHANGELOG）留 B-3 提交2、⑥（Gate 批准）留 G-2。
+- §8.3 达成度：①②③④ ✅（README 规模表全部换成实测值并标注取证文件；新增「已知限制」13 行表，逐行给出 GAP 编号）；⑤（CHANGELOG）✅ 由 **B-3 提交2** 落地（`[0.1.0]` 的 M0 条目 + 历史节降级标注）；⑥（Gate 批准）仍留 G-2 的人工评审。
+- **F-3 复核漏项（本批发现，登记为 GAP-057）**：README 的「快速开始」写的是 `npm install @regalpine/generative-art`，而 A-0 已证明包从未发布 → 新用户第一条命令即 `E404`。规模数字虽已校正，**安装可达性从未被核对过**。
 
 #### GAP-018 — 版本不一致、缺 LICENSE、`repository` 为空
 
-- category: Contract Drift｜severity: High｜priority: P1｜status: **in-progress**（B-3 提交1 已修 `repository` / `author`）
+- category: Contract Drift｜severity: High｜priority: P1｜status: **resolved**（M0 / B-3 提交2，维护者 2026-12-10 授权）
 - targetElements: `version` / `LICENSE` / `repository` / `CHANGELOG` 四者自洽且与 registry 一致
-- actualElements: `package.json:3` = `0.0.0`；`CHANGELOG.md:10` = `[2.0.0] — 2026-10-07`；**无 `LICENSE` 文件**；`repository.url` 原为空
-- affectedPackages: `package.json`, `CHANGELOG.md`, `LICENSE`｜affectedSpecifications: GAQ-10-09、GAQ-10-10｜owner: 包维护者
-- evidenceIds: `00-npm-publish-status.md`；`api-audit.md` §1 #9；B-3 记录（commit `f86a4cb`）｜等级 **E2**
-- description: 版本语义与法务声明均不完整。｜rootCause: 从未发布过但 CHANGELOG 已写 2.0.0｜impact: 发布即产生错误的 semver 与许可历史｜resolutionStrategy: remediate｜workPackageIds: **M0-04（B-3）**、M8-08
-- **待用户决策（阻塞项）**：`LICENSE` 版权主体、`version` 取 `0.1.0` 还是 `2.0.0`。M0 不得擅自选定。
-- 解除条件：`npm pack --dry-run` 确认 `LICENSE` 进入 tarball，且 A-0 的 registry 差异被消解。
+- actualElements: 分两步修复。提交1（`f86a4cb`）填 `repository.url` 与 `author`（取自 git 元数据）。提交2 按维护者决策落 `LICENSE`（MIT 全文，`Copyright (c) 2026 RegalPine`）、`version` `0.0.0` → **`0.1.0`**、`CHANGELOG` 的 `[2.0.0]`/`[1.0.0]` 标注为「历史声明（未发布，能力未验证）」并新增 `[0.1.0]` 的 M0 条目。原缺陷态：`package.json:3` = `0.0.0`；`CHANGELOG.md:10` = `[2.0.0] — 2026-10-07`；**无 `LICENSE` 文件**；`repository.url` 原为空
+- affectedPackages: `package.json`, `CHANGELOG.md`, `LICENSE`, `README.md`｜affectedSpecifications: GAQ-10-09、GAQ-10-10｜owner: 包维护者
+- evidenceIds: `00-npm-publish-status.md`；`api-audit.md` §1 #9；B-3 记录（commit `f86a4cb`）；`evidence/B-3/raw/`（`npm pack --dry-run` 的 17 个文件含 `1.1kB LICENSE`）｜等级 **E3**
+- description: 版本语义与法务声明均不完整。｜rootCause: 从未发布过但 CHANGELOG 已写 2.0.0｜impact: 发布即产生错误的 semver 与许可历史 → 已用「不发布 + 对外显式声明未发布」消除｜resolutionStrategy: remediate｜workPackageIds: **M0-04（B-3）**、M8-08
+- **决策来源（原阻塞项已解除）**：维护者 2026-12-10 选择 `version = 0.1.0`、`LICENSE = MIT`（版权主体 `RegalPine`），并同意暂缓推送远端 CI。在此之前本条保持 `in-progress` —— M0 不擅自选定法务与版本口径。
+- 解除条件：`npm pack --dry-run` 确认 `LICENSE` 进入 tarball ✅（`total files: 17`，含 `LICENSE`）；A-0 的 registry 差异被消解 ✅（对外口径已改为「从未发布，首个版本 `0.1.0`」，与 `E404` 一致）。⚠ 实际发布动作属 **M8-08**，不在本条关闭范围；§8.3 第 ⑥ 条（验收人批准）未发生 → 只记 `resolved`，不记 `verified`。
+- §8.3 达成度：①（四要素自洽）②（对外契约声明齐备）③（六项基线 + `check-exports-artifacts` 全绿，见 `evidence/B-3/raw/`）④（取证已归档）✅；⑤ 本批只完成仓库内文档同步（README / CHANGELOG），**GAQ-10-09/10 规范文本本身未改** → 留 M8-06；⑥（Gate 批准）留 G-2 人工评审。按 §0 口径，①～④ 满足即记 `resolved`，⑤⑥ 不阻塞。
 
 #### GAP-019 — React / Vue Adapter 非 hooks / 组件实现
 
@@ -326,7 +337,8 @@
 - targetElements: 每次提交自动执行 typecheck / lint / test / build / pack 校验
 - actualElements: `.github/workflows/ci.yml` **已于 G-1 落地**（164 行；1 个阻塞 job `quality` +
   3 个 observe-only job），但**从未在 GitHub 上运行过** —— `origin` 为 HTTPS 且无凭证，
-  `origin/main` 仍停在 `5b35032`，本地已推进至 `5f5468f`（**28 个 commit 未推送**）
+  `origin/main` 仍停在 `5b35032`，本地已推进至 `5f5468f`（**28 个 commit 未推送**，该数字取自 G-1 批次；
+  权威口径 = `git rev-list --count origin/main..HEAD`，随每个 commit 单调增长，不构成本条的判定项）
 - affectedPackages: 仓库根｜affectedSpecifications: GAQ-10-06、GAQ-10-08｜owner: 维护者
 - evidenceIds: `git status -sb`（ahead 28）；`evidence/G-1/raw/quality-steps-run2-clean.txt`
   （本地按 job 定义逐步复现，checks=21 failures=0）；`evidence/G-1/raw/negative-control.txt`
@@ -497,13 +509,14 @@
 
 #### GAP-038 — `CHANGELOG` 版本声明与 registry 实际状态不一致
 
-- category: Contract Drift｜severity: High｜priority: P1｜status: identified
+- category: Contract Drift｜severity: High｜priority: P1｜status: **resolved**（M0 / B-3 提交2）
 - targetElements: 版本历史 = 已发布事实
-- actualElements: `CHANGELOG.md:10` 声明 `[2.0.0] — 2026-10-07`，而 `package.json:3` = `0.0.0`；A-0 核实 registry 状态与二者均不符
+- actualElements: 原缺陷态 —— `CHANGELOG.md:10` 声明 `[2.0.0] — 2026-10-07`，而 `package.json:3` = `0.0.0`；A-0 核实 registry 状态与二者均不符。修复后：`CHANGELOG.md` 顶部加「版本口径声明」，`[2.0.0]` / `[1.0.0]` 两个标题追加 `｜ 历史声明（未发布，能力未验证）`，`[0.0.0]` 标注为占位版本，新增 `[0.1.0] — 2026-12-10（M0 基线冻结点，尚未发布）`；`package.json` 同步为 `0.1.0`
 - affectedPackages: `CHANGELOG.md`, `package.json`｜affectedSpecifications: GAQ-10-09、GAQ-10-10｜owner: 包维护者
-- evidenceIds: `00-npm-publish-status.md` §3（并写明「登记 GAP-038」的处置）｜等级 **E2**
-- description: 与 GAP-018 的区别：GAP-018 是包字段缺失，本条是**对外历史记录不实**。｜rootCause: CHANGELOG 记的是设计里程碑而非发布｜impact: 一旦发布即产生错误的 semver 历史，不可逆｜resolutionStrategy: remediate｜workPackageIds: **M0-04（B-3 提交2）**、M8-08
-- 解除条件：用户就 version 取值决策后，CHANGELOG 与 `package.json`、registry 三者一致。
+- evidenceIds: `00-npm-publish-status.md` §3（并写明「登记 GAP-038」的处置）；`evidence/B-3/raw/`（`### 3. CHANGELOG 版本节与降级标注` 段实测「标注节数=2」）｜等级 **E3**
+- description: 与 GAP-018 的区别：GAP-018 是包字段缺失，本条是**对外历史记录不实**。｜rootCause: CHANGELOG 记的是设计里程碑而非发布｜impact: 一旦发布即产生错误的 semver 历史，不可逆 → 现在任何读者都会先看到「从未发布」的声明｜resolutionStrategy: remediate｜workPackageIds: **M0-04（B-3 提交2）**、M8-08
+- 解除条件：用户就 version 取值决策后，CHANGELOG 与 `package.json`、registry 三者一致 ✅ —— 决策已下达（`0.1.0`），三者现均为「未发布，首个版本 `0.1.0`」。**保留事项**：历史节的原文未删除，若 M8-08 真要发布，必须再核对这些能力是否已具备 E4 证据（否则该节须移入 `docs/registers/` 而非 CHANGELOG）。
+- §8.3 达成度：①（历史记录不再声称已发布）②（版本语义自洽）③（`npm run test` 127 passed 与五项基线不变，见 `evidence/B-3/raw/`）④（取证已归档）✅；⑤ GAQ-10-09/10 规范文本未改 → 留 M8-06；⑥ 留 G-2 人工评审。
 
 #### GAP-039 — `package-lock.json` 数据损坏，阻断 `npm ci`
 
@@ -708,20 +721,36 @@
 - 解除条件：登记册的定量结论具备可重算路径（脚本或 CI 步骤输出与文件内容比对），且任何以「行数」为口径的指标都注明锚点 commit。在此之前，M1+ 的代码量变化都应视为**口径漂移**而非结论变化。
 
 
+### 2.8 B-3 提交2 的 README 复核新增（GAP-057）
+
+#### GAP-057 — README 的安装指令不可执行（包从未发布）
+
+- category: Documentation Drift｜severity: Medium｜priority: P1｜status: **resolved**（M0 / B-3 提交2）
+- targetElements: README 的每一条可执行指令都必须在本仓库当前状态下真实可跑通（GAQ-12-03 §6.6「不得以文件存在替代运行证据」的安装侧对应物）
+- actualElements: 原 `README.md:33` 写 `npm install @regalpine/generative-art`，而 A-0 的 `npm view` 返回 `E404`（`docs/baseline/2026-12-09/00-npm-publish-status.md` §2）→ 该命令必然失败。修复后改为两条真实路径：`npm install github:RegalPine/generative-art`（`origin` 已核实可达，且 A-0 §4 承认存在 git-based 消费者）与 `npm pack && npm install ./regalpine-generative-art-0.1.0.tgz`，并在上方加「包尚未发布」的显式声明
+- affectedPackages: `README.md`｜affectedSpecifications: GAQ-10-07、GAQ-10-09｜owner: 文档负责人
+- evidenceIds: `00-npm-publish-status.md` §2（E404 一手输出）；`evidence/B-3/raw/` 的 `### 4. README 的安装与 LICENSE 段落` 段（打印 `npm install` 相关行与 `total files`，可直接复算本条修复态）｜等级 **E3**
+- description: 这是 F-3 的**复核漏项**而非新增需求：F-3 逐条校正了规模数字与能力表述，却没有验证过「快速开始」能否真的开始。｜rootCause: README 的写作视角是「发布后」，而 A-0 证明本包处于「发布前」｜impact: 首次接触者第一条命令即报错，且报错信息（`E404`）不含任何线索指向「该包从未发布」→ 直接判读为仓库不可用｜resolutionStrategy: remediate｜workPackageIds: **M0-10（B-3 提交2 同批）**、M8-08
+- **编号说明**：决策记录 §13 第 12 项提议新开的那条 GAP（G-1 的 3 处门控覆盖缺口）尚未获裁决；若获批准将占用 **GAP-058**，与本条无冲突。本批不代替维护者占用该号。
+- 解除条件：README 的安装段落只包含当前状态可执行的命令，且显式声明发布状态与取证出处。✅ 已满足；M8-08 发布后需把 `npm install @regalpine/generative-art` 重新加回并复核。
+- §8.3 达成度：①（指令可执行）②（README 与 A-0 事实一致）③（文档改动，六项基线不受影响且已复跑全绿）④（取证已归档）✅；⑤ 属 README 层，规范无需同步；⑥ 留 G-2 人工评审。
+
+
 ## 3. 登记册自检（可复现）
 
 **唯一权威命令**：`node docs/baseline/2026-12-09/evidence/tools/tally-gaps.mjs`
-实测输出（本文件定稿时）：
+实测输出（锚点 `46ad3bb` 工作区，含 B-3 提交2 的改动；第七次刷新）：
 
 ```
-小节数=56 索引行数=56 evidenceIds行数=56
-ID 范围=1..56 缺号=无
+小节数=57 索引行数=57 evidenceIds行数=57
+ID 范围=1..57 缺号=无
 重复 ID=无
-严重性: {"Critical":5,"High":26,"Medium":23,"Low":2}
-优先级: {"P0":22,"P1":27,"P2":7}
-状态: {"deferred":4,"identified":37,"analyzing":1,"resolved":8,"planned":2,"in-progress":4}
+严重性: {"Critical":5,"High":26,"Medium":24,"Low":2}
+优先级: {"P0":22,"P1":28,"P2":7}
+状态: {"deferred":4,"identified":36,"analyzing":1,"resolved":11,"planned":2,"in-progress":3}
 字段缺失小节数=0
 词表违规数=0
+§1 手写分布不符项=0
 ✓ 自检通过
 ```
 
@@ -743,6 +772,19 @@ ID 范围=1..56 缺号=无
 > 同时 `gen-backlog.py` 的条数常量断言崩溃。两处已修（改为从派生 JSON 取值 / 条数动态化），
 > 并登记 **GAP-056** 使「登记册定量结论缺少可重算路径」这一类问题在 M1 有主。新条数使
 > `identified` 36 → 37、`P2` 6 → 7、`Low` 1 → 2。下方表格的「合计 54」随之改为 56。
+>
+> **B-3 提交2 第六次刷新**：GAP-018 / GAP-038 置 `resolved`、新增 **GAP-057**（`Medium`/`P1`）
+> → `identified` 37 → 36、`resolved` 8 → 11、`in-progress` 4 → 3、`Medium` 23 → 24、`P1` 27 → 28、
+> 条目 56 → 57。**同时抓到上一轮声明不实**：第五次刷新那句「合计 54 随之改为 56」只改了本代码块，
+> §1 的「分布」三行仍停在 54 条时代（且与 §2 脱节）—— 已在 §1 就地更正并加复算命令。
+> 教训与本节开头同源：**同一文件里有两份事实（快照块 + 摘要行），只刷一份等于没刷。**
+>
+> **第七次刷新（同批，工具侧）**：`tally-gaps.mjs` 新增**校验项 7 —— §1 底部手写分布反向核对**
+> （输出 `§1 手写分布不符项=0`）。此前该脚本的注释头声明「校验 §1/§3 的手写统计数字」，代码却只
+> 打印分布、不比对，于是 §1 的三行摘要自 54 条时代起一路与 §2 脱节而门禁恒绿。双向取证见
+> `evidence/B-3/raw/tally-decl-check.txt`：同一份新脚本跑 `46ad3bb` 的 worktree 得 `不符项=6 / exit=1`。
+> ⚠ **本代码块本身仍不被校验**（校验项 7 只覆盖 §1 摘要行）—— 上面那句「`tally-gaps.mjs` 不校验它」
+> 对本块**依然成立**，快照块要变成派生件得等 §13 第 12 / 20 项裁决后重建派生链（GAP-056 同批）。
 
 > **GAP-054 的加入过程（如实保留）**：首次加入后脚本报
 > `字段缺失小节数=1 / GAP-054 : 缺 resolutionStrategy:,workPackageIds:`，
@@ -752,17 +794,24 @@ ID 范围=1..56 缺号=无
 
 | 检查项                                                | 判据                                                                                                                                                                        | 结果                                                                       |
 | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| ID 连续无缺号、无重复                                 | GAP-001～056                                                                                                                                                                | ✓（`缺号=无`、`重复 ID=无`）                                               |
-| §1 行数 = §2 小节数 = `evidenceIds` 行数              | 三者相等                                                                                                                                                                    | **56 = 56 = 56** ✓                                                         |
+| ID 连续无缺号、无重复                                 | GAP-001～057                                                                                                                                                                | ✓（`缺号=无`、`重复 ID=无`）                                               |
+| §1 行数 = §2 小节数 = `evidenceIds` 行数              | 三者相等                                                                                                                                                                    | **57 = 57 = 57** ✓                                                         |
 | 每条含 §8.1 必填字段（11 键）                         | `category`/`severity`/`priority`/`status`/`targetElements`/`actualElements`/`affectedPackages`/`affectedSpecifications`/`evidenceIds`/`resolutionStrategy`/`workPackageIds` | **缺失 0** ✓                                                               |
 | `category` ∈ §6.1 十四类                              | 逐条比对                                                                                                                                                                    | ✓                                                                          |
 | `severity` ∈ §6.2、`priority` ∈ §7.2、`status` ∈ §8.2 | 逐条比对                                                                                                                                                                    | ✓（**GAP-022 原写 `blocked` 被自检拒绝，已改 `deferred` + `blocked-on`**） |
-| 每条含 `evidenceIds` + **证据等级**                   | 等级用 E1–E4                                                                                                                                                                | ✓（按主等级：**E1×2｜E2×35｜E3×9｜E3+E4×1｜E4×9**，合计 56）               |
+| 每条含 `evidenceIds` + **证据等级**                   | 等级用 E1–E4                                                                                                                                                                | ✓（取自 §1 索引表「证据」列实测：**E1×2｜E2×35｜E3×12｜E3+E4×1｜E4×6｜E4(node)×1**，合计 57） |
 | 无「伪关闭」                                          | `resolved` 条目均注明 §8.3 达成度与遗留项                                                                                                                                   | ✓（GAP-029/039 额外写明「基线已建 / 未跨平台验证」）                       |
 
 **证据等级分布**：`E1` = 无任何运行/构建证据（仅声明）；`E2` = 静态核实；
 `E3` = 构建/产物核实；`E4` = node 运行核实。**本登记册不含 E5/E6**——
 仓库尚无集成环境与验收证据，这是事实而非遗漏（GAQ-06-06 §5.2「Unknown 不得解释为零」）。
+
+> ⚠ **等级统计的口径必须在 §1 与 §2 之间二选一**（B-3 提交2 复核发现）：本节上一行取自
+> **§1 索引表的「证据」列**（57 行，逐行可数）。若改从 §2 正文的 `等级 **Ex**` 标记统计，结果是
+> `E1 2｜E2 31｜E3 12｜E3+E4 1｜E4 变体 9`，**合计只有 55** —— 因为 **GAP-022 与 GAP-054 的正文
+> `evidenceIds` 行根本没写等级**。两个来源不等价，而 §3 表此前声明的「按主等级 … 合计 56」
+> 用上述任一口径都复算不出来（属 GAP-056 同类：手写结论无对应命令）。现值复算命令：
+> `awk -F'|' '/^\| GAP-[0-9]{3} /{gsub(/ /,"",$10); c[$10]++} END{for(k in c) print k, c[k]}' docs/registers/architecture-gaps.md`
 
 **计划前提被本登记册证伪 / 校正之处（共 6 处，全部保留原始表述以便追溯）**：
 

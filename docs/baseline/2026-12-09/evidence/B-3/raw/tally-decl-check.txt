@@ -1,0 +1,41 @@
+# 命令：bash docs/baseline/2026-12-09/evidence/B-3/derived/prove-tally-decl-check.sh
+# 锚点 HEAD：46ad3bb｜采集时间：2026-12-10T11:11:32+0800
+# A 侧 = 当前工作区（登记册已刷新，期望 exit=0）
+# B 侧 = HEAD 的 worktree（登记册为修订前内容，期望 exit=1）
+
+=== A. 当前工作区 ===
+小节数=57 索引行数=57 evidenceIds行数=57
+ID 范围=1..57 缺号=无
+重复 ID=无
+严重性: {"Critical":5,"High":26,"Medium":24,"Low":2}
+优先级: {"P0":22,"P1":28,"P2":7}
+状态: {"deferred":4,"identified":36,"analyzing":1,"resolved":11,"planned":2,"in-progress":3}
+字段缺失小节数=0
+词表违规数=0
+§1 手写分布不符项=0
+✓ 自检通过
+exit=0
+
+=== B. HEAD 树（同一份新脚本、旧的 architecture-gaps.md）===
+小节数=56 索引行数=56 evidenceIds行数=56
+ID 范围=1..56 缺号=无
+重复 ID=无
+严重性: {"Critical":5,"High":26,"Medium":23,"Low":2}
+优先级: {"P0":22,"P1":27,"P2":7}
+状态: {"deferred":4,"identified":37,"analyzing":1,"resolved":8,"planned":2,"in-progress":4}
+字段缺失小节数=0
+词表违规数=0
+§1 手写分布不符项=6
+严重性 Low：§1 写 0｜实测 2
+优先级 P2：§1 写 5｜实测 7
+状态 identified：§1 写 35｜实测 37
+状态 resolved：§1 写 7｜实测 8
+状态 analyzing：§1 写 2｜实测 1
+合计条数：§1 写 54｜实测 56
+✗ 自检未通过（见上）
+exit=1
+
+worktree 已清理：否
+期望 A=0 且 B≠0 → 实际 A=0 B=1
+RESULT PASS（判定确实会 FAIL，PASS 侧亦成立）
+exit=0

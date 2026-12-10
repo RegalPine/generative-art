@@ -119,7 +119,11 @@ def parse():
         if not acc:
             sys.exit(f"✗ {gid} 既无解除条件也无 §8.3 达成度")
 
-        deps = sorted(set(re.findall(r"GAP-\d{3}", body)) - {gid})
+        # 依赖列只收录**登记册中真实存在**的 GAP id。反例：GAP-057 正文的「编号说明」
+        # 提到 GAP-058（决策记录 §13 第 12 项若获批将占用的号），那是一条尚未存在的编号，
+        # 写进依赖列即制造悬空引用。被剔除的悬空提及单独收集，在 §6 与控制台如实列出。
+        deps = sorted((set(re.findall(r"GAP-\d{3}", body)) & set(meta)) - {gid})
+        dangling = sorted((set(re.findall(r"GAP-\d{3}", body)) - set(meta)) - {gid})
         rows.append(
             {
                 "id": gid,
@@ -129,6 +133,7 @@ def parse():
                 "acc": clean(acc.group(1).strip()),
                 "acc_kind": acc_kind,
                 "deps": deps,
+                "dangling": dangling,
                 **meta[gid],
             }
         )
@@ -156,6 +161,37 @@ def size(r):
 
 
 PRIO = {"P0": 0, "P1": 1, "P2": 2}
+
+
+# GAP-038 之后的来源归属。原先这段是写死在 §6 正文里的一句话（GAP-056 描述的同一类缺陷：
+# 瞬时值被抄成常量），登记册新增条目时该句不会自动跟上。改为区间表 + 覆盖断言：
+# 新增 GAP 而不更新本表时，生成器直接失败而不是静默产出过期叙述。
+GAP_ORIGIN = [
+    (38, 53, "M0 期间一手实测"),
+    (54, 54, "F-6 ADR 建档"),
+    (55, 56, "B-6 的工具链冲突与口径副作用"),
+    (57, 57, "B-3 提交2 的 README 复核"),
+]
+
+
+def origin_sentence(total):
+    parts, cursor = [], 38
+    for lo, hi, why in GAP_ORIGIN:
+        assert lo == cursor, f"GAP_ORIGIN 区间不连续：期望从 {cursor} 开始，实际 {lo}"
+        label = f"GAP-{lo:03d}" if lo == hi else f"GAP-{lo:03d}～{hi:03d}"
+        parts.append(f"{label} 来自 {why}")
+        cursor = hi + 1
+    if cursor - 1 != total:
+        if cursor > total + 1:
+            raise AssertionError(
+                f"GAP_ORIGIN 覆盖到 GAP-{cursor - 1:03d}，但登记册只有 {total} 条 —— "
+                f"区间表超前于登记册，须删除 GAP-{total + 1:03d}～{cursor - 1:03d} 那几段"
+            )
+        raise AssertionError(
+            f"GAP_ORIGIN 只覆盖到 GAP-{cursor - 1:03d}，登记册已有 {total} 条 —— "
+            f"请为 GAP-{cursor:03d}～{total:03d} 补来源，勿手改 §6 正文"
+        )
+    return "、".join(parts)
 
 
 def build(rows):
@@ -551,6 +587,7 @@ RESULT: PASS
         w(f"| {a} | {b} | **{c}** |")
 
     # ---------------- §6 偏差 ----------------
+    dangling_rows = [(r["id"], r["dangling"]) for r in rows if r["dangling"]]
     w(
         f"""
 ---
@@ -558,7 +595,9 @@ RESULT: PASS
 ## 6. 与计划及登记册的偏差（如实披露，不自行抹平）
 
 1. **范围偏差**：计划 E-6（`:350`）写「GAP-001～037 → 按 M1～M8 归类」，但登记册在 M0 执行
-   期间已增长至 **GAP-{len(rows):03d}**（GAP-038～053 来自一手实测，GAP-054 来自 F-6 ADR 建档，GAP-055/056 来自 B-6 的工具链冲突与口径副作用）。
+   期间已增长至 **GAP-{len(rows):03d}**（{origin_sentence(len(rows))}）。
+   来源归属取自生成器的 `GAP_ORIGIN` 区间表，新增 GAP 而不补来源时生成器直接失败，
+   不再依赖人工同步这句话。
    依 ADR-IMP-020 §6 第 5 条「登记册新增 Gap 必须同批进入 Backlog」，本表覆盖
    **GAP-001～{len(rows):03d}**。**该范围扩大需在 G-2 由用户复核确认**，不是本批擅自加严。
 2. **阶段覆盖偏差**：计划要求按 **M1～M8** 归类，但实测有 **{len(by_stage[0])} 条主归属为 M0**
@@ -574,6 +613,8 @@ RESULT: PASS
 5. **依赖列是提取而非声明字段**：`ArchitectureGap` 17 字段中无 `dependsOn`，
    本表的「依赖 GAP」由小节正文的 `GAP-nnn` 提及提取，可能包含「被本条导致的 GAP」而非
    「本条的前置」。逐条语义仍需 M1 规划时人工定向；机器提取只为保证**不漏项**。
+   仅提取**登记册中已存在**的 id：正文若提到尚未建档的编号（{"、".join(f"{gid} 正文提及 {'、'.join(dd)}" for gid, dd in dangling_rows) if dangling_rows else "本批无此类提及"}），
+   该提及不进依赖列，只在生成器控制台输出悬空清单 —— 否则 Backlog 会引用不存在的条目。
 6. **规模列无工时依据**：见 §2.1。M1 起须以真实燃尽数据回填，否则该列不可用于排期承诺。
 
 ---
@@ -630,6 +671,12 @@ def main():
     bad = [r["id"] for r in rows if not r["wp"]]
     assert not bad, f"无 WP 的 Gap: {bad}"
     print(f"  ✓ {len(rows)}/{len(rows)} 均有 workPackageIds；GAP-001～010 均有 WP + 验收条件")
+    dangling = [(r["id"], r["dangling"]) for r in rows if r["dangling"]]
+    if dangling:
+        print(
+            "  ⚠ 悬空提及（已排除出依赖列，需在 G-2 确认是否建档）："
+            + "；".join(f"{gid} → {'、'.join(dd)}" for gid, dd in dangling)
+        )
 
 
 if __name__ == "__main__":

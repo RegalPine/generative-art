@@ -151,16 +151,16 @@
 
 ### GAQ-10 Engineering / 发布
 
-| 能力                                       | 实况                                                                                                   | 状态                 | 证据 | 关联 Gap                                               |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------ | -------------------- | ---- | ------------------------------------------------------ |
-| `exports` 与产物一致                       | `./styles.css` 幽灵声明已移除（B-1）；2 subpath / 8 解析路径                                           | **Repaired-in-M0**   | E3   | **GAP-009 已闭合**                                     |
-| 可复现安装                                 | `package-lock.json` 已修复（A-2，精确移除 7 个残缺条目）                                               | **Repaired-in-M0**   | E3   | **GAP-039 已闭合**（根因未查明，保留观察）             |
-| 构建产物                                   | 12 → **14**（tsup dts 拆分）                                                                           | **Integrated**       | E3   | **GAP-042**                                            |
-| 发布的 `d.ts` 可独立编译                   | 依赖 `@webgpu/types` 全局，消费者侧待验                                                                | **Partial**          | E3   | **GAP-043**（High）                                    |
-| 包元数据（version / LICENSE / repository） | `package.json:3` `0.0.0` vs `CHANGELOG.md:10` `[2.0.0] — 2026-10-07`；B-3 提交1 已修 repository/author | **Partial**          | E2   | **GAP-018 / GAP-038**（version 与 LICENSE 待用户决策） |
-| npm 发布实况                               | A-0 核实：registry 状态与仓库声明不一致（见 `00-npm-publish-status.md`）                               | **Partial**          | E2   | **GAP-038**                                            |
-| CI/CD、依赖安全审计                        | 无 workflow（G-1 待落地，且受推送阻塞制约）                                                            | **Missing**          | E2   | **GAP-022**                                            |
-| `tsconfig` 路径别名                        | `tsconfig.json:24-26` 的 `@/*` 使用次数 **0**，tsup 无 alias                                           | **Broken（死配置）** | E2   | **GAP-021**                                            |
+| 能力                                       | 实况                                                                                                                              | 状态                 | 证据 | 关联 Gap                                                      |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ---- | ------------------------------------------------------------- |
+| `exports` 与产物一致                       | `./styles.css` 幽灵声明已移除（B-1）；2 subpath / 8 解析路径                                                                      | **Repaired-in-M0**   | E3   | **GAP-009 已闭合**                                            |
+| 可复现安装                                 | `package-lock.json` 已修复（A-2，精确移除 7 个残缺条目）                                                                          | **Repaired-in-M0**   | E3   | **GAP-039 已闭合**（根因未查明，保留观察）                    |
+| 构建产物                                   | 12 → **14**（tsup dts 拆分）                                                                                                      | **Integrated**       | E3   | **GAP-042**                                                   |
+| 发布的 `d.ts` 可独立编译                   | 依赖 `@webgpu/types` 全局，消费者侧待验                                                                                           | **Partial**          | E3   | **GAP-043**（High）                                           |
+| 包元数据（version / LICENSE / repository） | `LICENSE` 已建（MIT，`Copyright (c) 2026 RegalPine`）；`version` `0.0.0` → `0.1.0`；`npm pack --dry-run` 的 17 个文件含 `LICENSE` | **Repaired-in-M0**   | E3   | **GAP-018 / GAP-038 已闭合**（B-3 提交2；发布动作仍属 M8-08） |
+| npm 发布实况                               | registry 仍返回 `E404`（从未发布，与 `0.1.0` 口径一致）；发布流水线未建                                                           | **Partial**          | E2   | **GAP-038 已闭合**，剩余「未发布」属 M8-08 而非缺陷           |
+| CI/CD、依赖安全审计                        | `.github/workflows/ci.yml` 已于 G-1 落地（1 阻塞 + 3 observe-only），但**从未在远端跑过**（无推送凭证）；依赖审计未接             | **Partial**          | E2   | **GAP-022**（`deferred` + blocked-on）                        |
+| `tsconfig` 路径别名                        | `tsconfig.json:24-26` 的 `@/*` 使用次数 **0**，tsup 无 alias                                                                      | **Broken（死配置）** | E2   | **GAP-021**                                                   |
 
 ### GAQ-11 视觉质量评价
 
@@ -182,14 +182,14 @@
 
 ## 3. 六条端到端链路的断点检查（GAQ-13-02 §11.2 / §11.3）
 
-| 链路                                                                      | 实际可达段                                     | 断点                                                                     | 已登记 Gap                         |
-| ------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------- |
-| 语义执行链 `Public API → Runtime → Semantic Pipeline → 六层语义 → Scene`  | API → Runtime → Scene（经 `switch(presetId)`） | **Semantic Pipeline 不存在**；六层仅 Geometry 接入                       | GAP-001、GAP-002、GAP-007          |
-| 渲染执行链 `Scene → Render Graph → Selector → Renderer → Output`          | Scene → Canvas2D → （node stub 输出）          | **Render Graph 不存在**；**Selector/Capability 未接入**；真实光栅化无 E4 | GAP-004、GAP-005、GAP-031          |
-| 并行执行链 `Runtime → Task Scheduler → Worker Pool → Worker → Result`     | 无（协议层可单独调用）                         | **调度器不存在**；`Scene` 含闭包不可克隆                                 | GAP-014、GAP-030                   |
-| 资源管理链 `Request → Manager → Handle → Owner → Release`                 | 无                                             | **整链缺失**（无统一资源模型）                                           | GAP-014 邻域（M4/M5 立项）         |
-| 质量评价链 `Snapshot → Profile → Evaluators → Findings → Snapshot`        | 无                                             | **整链缺失**                                                             | GAP-020                            |
-| 产品交付链 `Source → Build → Package → Tarball → Consumer Test → Release` | Source → Build → 产物（14）                    | **Consumer Test 未做**、**Release 无 CI/无 LICENSE**                     | GAP-022、GAP-042、GAP-043、GAP-038 |
+| 链路                                                                      | 实际可达段                                     | 断点                                                                           | 已登记 Gap                 |
+| ------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------ | -------------------------- |
+| 语义执行链 `Public API → Runtime → Semantic Pipeline → 六层语义 → Scene`  | API → Runtime → Scene（经 `switch(presetId)`） | **Semantic Pipeline 不存在**；六层仅 Geometry 接入                             | GAP-001、GAP-002、GAP-007  |
+| 渲染执行链 `Scene → Render Graph → Selector → Renderer → Output`          | Scene → Canvas2D → （node stub 输出）          | **Render Graph 不存在**；**Selector/Capability 未接入**；真实光栅化无 E4       | GAP-004、GAP-005、GAP-031  |
+| 并行执行链 `Runtime → Task Scheduler → Worker Pool → Worker → Result`     | 无（协议层可单独调用）                         | **调度器不存在**；`Scene` 含闭包不可克隆                                       | GAP-014、GAP-030           |
+| 资源管理链 `Request → Manager → Handle → Owner → Release`                 | 无                                             | **整链缺失**（无统一资源模型）                                                 | GAP-014 邻域（M4/M5 立项） |
+| 质量评价链 `Snapshot → Profile → Evaluators → Findings → Snapshot`        | 无                                             | **整链缺失**                                                                   | GAP-020                    |
+| 产品交付链 `Source → Build → Package → Tarball → Consumer Test → Release` | Source → Build → 产物（14）                    | **Consumer Test 未做**、**Release 无远端 CI**（`LICENSE` 已随 B-3 提交2 就位） | GAP-022、GAP-042、GAP-043  |
 
 按 §11.3「链路存在断点时必须创建 Architecture Gap」：上表 6 条链路全部存在断点，
 断点已由 GAP-001～GAP-053 覆盖（详见 `architecture-gaps.md`），其中
@@ -203,17 +203,24 @@
 
 | 状态                                            | 数量   |
 | ----------------------------------------------- | ------ |
-| Missing                                         | **18** |
+| Missing                                         | **17** |
 | Partial                                         | **20** |
 | Implemented（含未接入 / 不可独立测 / 零调用点） | **15** |
 | Broken                                          | **8**  |
 | Integrated                                      | **13** |
-| Repaired-in-M0                                  | **3**  |
+| Repaired-in-M0                                  | **4**  |
 | In-progress（治理类，E-4/E-5 自身）             | **1**  |
 | **合计能力项**                                  | **78** |
 
-→ **`Missing` + `Implemented（未接入）` + `Broken` = 18 + 15 + 8 = 41 项，占 52.6%**；
+→ **`Missing` + `Implemented（未接入）` + `Broken` = 17 + 15 + 8 = 40 项，占 51.3%**；
 即过半能力项「不存在 / 存在但未接线 / 声明与实现不符」。
+
+> **B-3 提交2 的两处改行（本表随之刷新）**：① 「包元数据（version / LICENSE / repository）」
+> `Partial` → `Repaired-in-M0`（`LICENSE` 已建、`version` 取 `0.1.0`、`npm pack` 含 `LICENSE`）；
+> ② 「CI/CD、依赖安全审计」`Missing` → `Partial` —— 该行原写「**无 workflow**」，但 `ci.yml`
+> 早在 G-1（`5f5468f`）就已落地，属**E-4 矩阵未随 G-1 回填**的过期表述（本批复核时发现）。
+> 净效果：`Missing 18 → 17`、`Repaired-in-M0 3 → 4`、`Partial` 一增一减保持 20。
+> 复算命令：`node docs/baseline/2026-12-09/evidence/tools/tally-capability.mjs`（首两行）。
 
 - 「有代码但未接入运行时」的**整目录**共 8 个 / **4,985 行**
   （`field` 1,465 + `composition` 1,185 + `worker` 619 + `motion` 580 + `performance` 516 +

@@ -35,6 +35,7 @@
 
 ```bash
 # 方式一：从 GitHub 安装（当前唯一可用的远程安装路径）
+#   注意：装到的是远端 `main` 的当前状态；M0 批次的修复尚未推送（见 GAP-022）
 npm install github:RegalPine/generative-art
 
 # 方式二：本地构建后安装（需先 `npm ci && npm run build`）

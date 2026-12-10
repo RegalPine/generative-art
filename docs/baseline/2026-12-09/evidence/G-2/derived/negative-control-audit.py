@@ -8,6 +8,10 @@
 
 用法：python3 docs/baseline/2026-12-09/evidence/G-2/derived/negative-control-audit.py
 退出码：0 = 全部用例符合期望；1 = 有注入未按预期被捕获。
+
+最后一例注入的对象是**审计脚本自己**（`stale_exception_case`）：例外清单若允许「路径已存在
+仍挂豁免」，豁免就会随批次累积成永久盲区 —— B-3 提交2 落地 `LICENSE` 后正是靠这条把它从
+例外表里清出去（V3 由「63 通过｜3 例外」变为「64 通过｜2 例外」）。
 """
 
 from __future__ import annotations
@@ -90,6 +94,30 @@ def run(plan: Path, tracker: Path | None) -> subprocess.CompletedProcess[str]:
     return subprocess.run(argv, capture_output=True, text=True, cwd=REPO)
 
 
+def stale_exception_case() -> tuple[int, str]:
+    """对审计脚本**自身**注入：把一条已存在的路径放回例外表，断言被抓。
+
+    不能改用临时副本 —— `audit-plan-coverage.py` 用 `__file__` 上溯 6 级推导仓库根，
+    副本换目录会让路径校验全部落空（假绿）。这里用 importlib 原地加载后替换模块级
+    `EXCEPTIONS`，`REPO` 仍指向真实仓库，注入的是判定条件而非路径基准。
+    """
+    import contextlib
+    import importlib.util
+    import io
+
+    spec = importlib.util.spec_from_file_location('audit_probe', AUDIT)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    if not (mod.REPO / 'LICENSE').is_file():
+        return -1, '仓库根推导异常：LICENSE 不存在'
+    mod.EXCEPTIONS = dict(mod.EXCEPTIONS, LICENSE='注入用例：已存在的落地件仍挂豁免')
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = mod.main()
+    return rc, buf.getvalue()
+
+
 def main() -> int:
     plan_src = PLAN.read_text(encoding='utf-8')
     tracker_src = TRACKER.read_text(encoding='utf-8')
@@ -128,7 +156,15 @@ def main() -> int:
         if tk is not None:
             tracker.write_text(tracker_src, encoding='utf-8')  # 复位, 避免污染后续用例
 
-    print(f'\n=== 结论：{len(CASES)} 例注入 + 1 例基线，未达期望 {failures} 处 ===')
+    print('\n=== 例外腐化用例：对审计脚本自身注入（已存在的路径不得留在例外表）===')
+    rc, out = stale_exception_case()
+    detail = next((l for l in out.splitlines() if l.startswith('✗')), '')
+    caught = rc == 1 and '例外清单已过期' in out
+    print(f'  [{"OK" if caught else "BAD"}] 把已存在的 `LICENSE` 放回 EXCEPTIONS → exit={rc}（期望 1）｜{detail.strip()[:110]}')
+    if not caught:
+        failures += 1
+
+    print(f'\n=== 结论：{len(CASES)} 例注入 + 1 例脚本自身注入 + 1 例基线，未达期望 {failures} 处 ===')
     print('RESULT: ' + ('PASS —— 完成度审计对全部注入均按预期报警' if failures == 0 else f'FAIL（{failures}）'))
     return 0 if failures == 0 else 1
 

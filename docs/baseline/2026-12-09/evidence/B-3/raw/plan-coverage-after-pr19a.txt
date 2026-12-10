@@ -1,0 +1,12 @@
+# 命令：python3 docs/baseline/2026-12-09/evidence/G-2/derived/audit-plan-coverage.py
+# 锚点 HEAD：46ad3bb（PR-19a 之后）｜采集：2026-12-10T11:04:10+0800
+# 变化点：LICENSE 已从 EXCEPTIONS 移除 → V3 由「63 通过｜3 例外」变为「64 通过｜2 例外」
+V1 步骤小节=39 阶段=A、B、C、D、E、F、G
+V2 步骤去重数=39 tracker 覆盖=39/39（无主步骤=无）
+V3 交付物路径校验=64 条通过｜例外=2 条｜非路径实体=2 条
+    · 例外 src/visual-regression.test.ts → B-4 重命名的**旧**路径，存在即为回归｜当前是否存在=否
+    · 例外 docs/baseline/npm-publish-status.md → 计划 :68/:478 的口径与自身 <date> 约定不一致，实际交付 `docs/baseline/2026-12-09/00-npm-publish-status.md`（见 §5.21）｜当前是否存在=否
+    · 非路径 perf-baseline → 是 `ci.yml` 的 job 名 / 产物归档名（计划 :261「产出 `perf-baseline` artifact 归档」、:412「`perf-baseline` job：observe-only」）；job 存在性由 `raw/g2-evidence-*.txt` 的 ci.yml 结构段实测（该 job steps=5）
+
+RESULT: PASS —— 39 步全部映射，引用交付物全部存在（例外均附理由）
+# exit=0

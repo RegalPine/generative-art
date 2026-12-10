@@ -13,3 +13,7 @@ coverage/
 # 上方通配 *.log 会误排除 docs/baseline/** 的原始工具输出日志，此处显式豁免。
 !docs/baseline/**/*.log
 !evidence/**/*.log
+
+# docs/baseline/**/derived/ 下的 .py 工具被 importlib / 直接执行时会生成字节码缓存，
+# 属工具副产物而非证据（B-3 提交2 复跑 negative-control-audit.py 时实测产生）。
+__pycache__/

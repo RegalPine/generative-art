@@ -59,9 +59,10 @@ NON_PATH = {
 }
 
 # 计划正文引用、但 M0 有意**不产出**的路径。每条都给理由与出处，供人工复核。
+# ⚠ 例外必须是「永久不产出」而非「暂时未产出」：`LICENSE` 曾在此列出（B-3 提交2 之前），
+# 该落地件于 PR-19a 交付后已移除 —— 下方 stale 检查会把「例外对应路径已存在」判为 FAIL，
+# 防止例外清单腐化成永久豁免（同 §5.18 的「声明有判定、实际无判定」失效类）。
 EXCEPTIONS = {
-    # B-3 拆两个提交：提交 2 需维护者提供 LICENSE 主体 → GAP-018 / 决策记录 §13 第 18 项。
-    'LICENSE': 'B-3 提交2 遗留（GAP-018），M0 不擅自选许可证',
     # B-4 是重命名，源路径按定义必须消失。
     'src/visual-regression.test.ts': 'B-4 重命名的**旧**路径，存在即为回归',
     # A-0 的计划路径未带 <date> 前缀，与计划自身其余 8 处约定冲突 → tracker §5.21。
@@ -188,6 +189,10 @@ def main() -> int:
         problems.append(f'✗ V2 未在 wp-tracker.md 出现的步骤：{unmapped}')
     v3, checked, excepted, nonpath = check_v3(steps)
     problems += v3
+    # 例外腐化检查：路径已存在却仍挂豁免 = 理由过期（历史上 `LICENSE` 就属于「暂时未产出」）
+    stale = sorted(p for p in EXCEPTIONS if present(p))
+    if stale:
+        problems.append(f'✗ V3 例外清单已过期（对应路径已存在，须删除该豁免）：{stale}')
 
     print(f'V1 步骤小节={len(steps)} 阶段={"、".join(sorted({s.split("-")[0] for s in steps}))}')
     if tracker_path != TRACKER:
@@ -196,7 +201,7 @@ def main() -> int:
     print(f'V2 步骤去重数={len(uniq)} tracker 覆盖={len(uniq) - len(unmapped)}/{len(uniq)}（无主步骤={unmapped or "无"}）')
     print(f'V3 交付物路径校验={checked} 条通过｜例外={excepted} 条｜非路径实体={nonpath} 条')
     for path, reason in EXCEPTIONS.items():
-        print(f'    · 例外 {path} → {reason}')
+        print(f'    · 例外 {path} → {reason}｜当前是否存在={"是（异常，应删豁免）" if present(path) else "否"}')
     for path, reason in NON_PATH.items():
         print(f'    · 非路径 {path} → {reason}')
     if problems:
