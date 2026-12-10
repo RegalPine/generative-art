@@ -262,6 +262,17 @@
     "importedByFiles": 1
   },
   {
+    "dir": "render-graph",
+    "files": 2,
+    "lines": 252,
+    "exportedSymbolNames": 44,
+    "deps": [],
+    "barrels": [
+      "src/render-graph/index.ts"
+    ],
+    "importedByFiles": 0
+  },
+  {
     "dir": "css",
     "files": 3,
     "lines": 230,

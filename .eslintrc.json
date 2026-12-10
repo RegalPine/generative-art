@@ -60,7 +60,7 @@
       }
     },
     {
-      "files": ["src/scene/**/*.ts", "src/css/**/*.ts"],
+      "files": ["src/scene/**/*.ts", "src/css/**/*.ts", "src/render-graph/**/*.ts"],
       "rules": {
         "no-restricted-imports": [
           "warn",
@@ -76,6 +76,14 @@
               "**/renderer/postprocess"
             ]
           }
+        ],
+        "no-restricted-globals": [
+          "error",
+          "window",
+          "document",
+          "requestAnimationFrame",
+          "cancelAnimationFrame",
+          "OffscreenCanvas"
         ]
       }
     },
