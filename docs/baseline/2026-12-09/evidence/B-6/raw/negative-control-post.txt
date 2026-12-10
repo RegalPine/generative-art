@@ -1,0 +1,26 @@
+# 阴性对照复跑（.git-blame-ignore-revs 入库后，锚 ff89644）
+# 前置：git worktree add --detach /tmp/fbtest ff89644 && cd /tmp/fbtest && git cherry-pick 9f0a3e9
+#       （9f0a3e9 = 向 src/renderer/canvas2d.ts 注入 `return new Path2D()` 的实验 commit，cherry-pick 后为 8d50619）
+
+$ ls .git-blame-ignore-revs
+.git-blame-ignore-revs          ← 已入库，跳过集非空
+
+$ grep -n "new Path2D" src/renderer/canvas2d.ts
+40:  return new Path2D()
+
+$ node docs/baseline/2026-12-09/evidence/E-6/check-forbidden.mjs; echo exit=$?
+F-1 清单行数=15（期望 15）
+被禁实现关键词命中：生产路径=1 测量/快照=0
+已跳过的纯格式化 commit=1：113dc56 style: apply prettier (no logic change)（B-6 / PR-16b）
+引用的 GAP id 悬空数=0
+
+违规明细（1 条）：
+  1. 生产路径新增被禁实现 [Path2D 复用] src/renderer/canvas2d.ts: return new Path2D()
+
+RESULT: FAIL
+exit=1
+
+## 判读
+- 命中数由 3 收敛到 **1**，且唯一命中即注入行 ⇒ 跳过依据确实来自 .git-blame-ignore-revs（对比 negative-control.txt）；
+- 「已跳过的纯格式化 commit=1：113dc56」被打印，说明跳过是显式、可审计的行为而非静默放过；
+- 除注入项外无任何其它命中 ⇒ 修复既消除了假阳性，也没有削弱门禁（真实违规仍 exit 1）。
