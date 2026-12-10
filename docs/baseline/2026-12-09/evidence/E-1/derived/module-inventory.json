@@ -29,9 +29,9 @@
   },
   {
     "dir": "scene",
-    "files": 9,
-    "lines": 2134,
-    "exportedSymbolNames": 119,
+    "files": 11,
+    "lines": 2323,
+    "exportedSymbolNames": 125,
     "deps": [
       "color",
       "composition",
@@ -232,7 +232,7 @@
     "barrels": [
       "src/pipeline/index.ts"
     ],
-    "importedByFiles": 6
+    "importedByFiles": 7
   },
   {
     "dir": "domain",
