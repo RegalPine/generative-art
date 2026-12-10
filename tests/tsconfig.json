@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.json",
+  "//": "M7-01 browser lane only. The root tsconfig.json excludes **/*.spec.ts and pins `types` to @webgpu/types, so without this file the specs fall back to an inferred project where `node:fs` / `node:path` / `process` have no declarations (TS2307). Reusing the root config keeps strictness identical while adding the Node ambient types that the Playwright runner (and esbuild bundling in beforeAll) actually needs.",
+  "compilerOptions": {
+    "rootDir": "..",
+    "types": ["node", "@webgpu/types"],
+    "noEmit": true
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules", "test-results", "playwright-report", "browser/.out"]
+}

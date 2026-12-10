@@ -8,9 +8,10 @@
     "test": "playwright test",
     "test:report": "playwright show-report"
   },
-  "//": "Deps are intentionally isolated here so src/extension/m6.conformance.test.ts FROZEN_DEV_DEPS (root, 9 items) and root package-lock.json stay untouched. See docs/testing/TEST_ARCHITECTURE.md §2.",
+  "//": "Deps are intentionally isolated here so src/extension/m6.conformance.test.ts FROZEN_DEV_DEPS (root, 9 items) and root package-lock.json stay untouched. See docs/testing/TEST_ARCHITECTURE.md §2. @types/node is likewise isolated: the specs run on Node (fs/path/url + esbuild), so their ambient types must resolve from this sub-package, not the frozen root manifest.",
   "devDependencies": {
     "@playwright/test": "^1.48.0",
+    "@types/node": "^24.19.5",
     "esbuild": "^0.24.0"
   }
 }
