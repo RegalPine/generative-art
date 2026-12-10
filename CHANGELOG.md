@@ -46,6 +46,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   「API 变更必须显式滚动 175 type-only 快照 + 两张 inline snapshot = 强制评审」条款。零导出变更：
   `git diff --exit-code src/index.ts src/public-api.snapshot.test.ts` 为空（**API Diff = 空集**即本批成果）。
   同步修正 `Entry Points` 表 —— 删除并不存在的 `./styles.css` 行（现 `exports` 仅 `.` + `./auto`）。
+- **M8-05 / 依赖安全与 SBOM**：`evidence/M8-05/` 取证 —— 运行时 `dependencies`/`peerDependencies`/
+  `optionalDependencies` 全 `undefined`（`npm ls --prod` = `(empty)`），`npm audit --omit=dev` **0 漏洞**，
+  CycloneDX SBOM **components=0** → 发布产物不含第三方运行时代码，许可证 = 本包 MIT。完整 dev 审计受
+  镜像 registry（`npmmirror.com` 未实现 security 端点）限制未跑通，已如实登记为环境限制（非漏洞结论）。
 - **M8-02 / GAP-042**：`npm pack --dry-run` 取证 17 files（dist 14 + LICENSE/README/package.json）。
   tsup 8.5.1 在 `splitting: false` 下无 dts chunk 确定性命名选项，强改会重写 `index.d.ts` import 结构
   撞 byte-for-byte 等价 → 本批不改 `tsup.config.ts`，GAP-042 记 `identified → in-progress`，

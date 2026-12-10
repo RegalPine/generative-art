@@ -1,0 +1,5 @@
+dependencies: undefined
+peerDependencies: undefined
+optionalDependencies: undefined
+license: MIT
+devDependencies count: 9

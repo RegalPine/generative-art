@@ -1,0 +1,5 @@
+npm warn Expanding --prod to --production. This will stop working in the next major version of npm.
+npm warn config production Use `--omit=dev` instead.
+@regalpine/generative-art@0.1.0 /Users/wangqingsong/Documents/generative-art
+└── (empty)
+
