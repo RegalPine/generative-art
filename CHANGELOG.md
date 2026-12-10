@@ -16,6 +16,60 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased] — M7-02～12 功能测试补齐（M8 准入硬门禁，尚未发布）
+
+> M7「测试体系与视觉质量验证」的**第二轮（功能测试批次）**：在 M7-01 底座之上补齐 M7-02～12，
+> 作为 M8 准入（`IMPLEMENTATION_PLAN` §14.2「M7 通过」）的硬门禁。全程守四道 `src/` 护栏 +
+> 零污染 root：**node 基线 77 files / 1214 → 1220 tests（+6，files Δ=0，仅追加至既有文件末尾）**；
+> `devDependencies` 仍 9 项、`dependencies` 仍 undefined、`vitest.config.ts` include 未动、
+> 175 type-only 快照 + 两张 inline snapshot 未滚动、byte-for-byte AST 等价、`quality` job 一字未改。
+> 浏览器/GPU/DOM 用例全部落 `tests/` 子包（结构性豁免护栏）：chromium 多 project **本机 13 passed**。
+
+### Added
+
+- **M7-02 领域单元零头**：`src/determinism.test.ts` 末追加边界/property describe（同 seed 纯函数、
+  noise 有限且 seed 确定、density 0/1 边界）；不引 fast-check（root devDeps 冻结），复用仓内 LCG/同 seed 法。
+- **M7-03 Pipeline 契约**：`src/pipeline/equivalence.test.ts` 末追加 failure/cancellation describe
+  （stage 抛错→`PipelineError` 且 `getCommitted` 不污染、预 abort→cancel、成功 run 的 `results` frozen）。
+- **M7-05 后端一致性**：`tests/contract/renderer.contract.browser.spec.ts`——能力门 `skipIf` 只断言
+  「无 WebGPU/WebGL→优雅降级 canvas2d」（`fallbackUsed` + 诊断 `backend-fallback`）；真实 GPU `not-verifiable`。
+- **M7-06 Worker/OffscreenCanvas 卸载**：`tests/integration/worker-offscreen.browser.spec.ts`
+  （真 Blob worker + `new OffscreenCanvas(...)` 绘制 + `structuredClone` 回传，禁串字面只落 `tests/`）。
+- **M7-07 视觉回归体系**：`tests/visual/canvas2d.visual.spec.ts`（Playwright 原生 `toHaveScreenshot`）
+  + `tests/visual/golden/canvas2d/dpr1/{flow,waves,mesh}-seed20261209.png` + `golden/index.json`
+  （记生成环境 + `inputHash`，复用 `stableStringify`；容差走 config `maxDiffPixelRatio`，不改 src 阈值）。
+- **M7-09 跨环境矩阵**：`tests/compat/environment.matrix.spec.ts`（DPR{1,2,3} backing store、
+  reduced-motion 确定性、viewport 断点）；firefox/webkit 经 `PW_MATRIX` 门控仅 main/定时（成本闸门）。
+- **M7-10 专家评审协议**：`docs/testing/EXPERT_REVIEW_PROTOCOL.md`（复用 VQ-01～05 维度 + 双盲记录表模板；
+  不产出真人评分，GAP-020 保持 `in-progress`）。
+- **M7-11 隔离与门禁**：`docs/testing/QUARANTINE.md`（`@quarantine` grepInvert 不计 Passed + 转阻塞三判据 +
+  缺陷分级复用既有三登记册，**不新建 defect-register**）。
+- **M7-12 质量证据库**：`docs/baseline/2026-12-09/evidence/M7/{raw,derived}/`（沿用既有布局，无新 validator）。
+- `tests/fixtures/harness.ts`（共享浏览器测试 harness：esbuild 打 src→IIFE、`loadEngine`、
+  `renderProbe`/`probeSelection`/`probeCapabilities`）；`tests/fixtures/entry.ts` 暴露 test-only `__gaProbe`
+  （非公共 API）。
+
+### Changed
+
+- `tests/playwright.config.ts`：单 chromium → 多 project（`chromium`/`contract`/`integration`/`visual`/`compat`），
+  注入顶层 `grepInvert: /@quarantine/`、`retries: CI?1:0`、visual `snapshotPathTemplate` 固定 canvas2d/dpr1、
+  `PW_MATRIX` 门控 firefox/webkit。
+- `.github/workflows/ci.yml`：末尾追加**非阻塞** `compat-matrix` job（`if: workflow_dispatch || schedule`、
+  `continue-on-error: true`、装三浏览器、`PW_MATRIX=1`）；`quality` job 与 `browser-tests` job **一字未改**。
+- `docs/testing/TEST_ARCHITECTURE.md` / `ENVIRONMENT_MATRIX.md`：10 层/矩阵状态 partial→covered/landed，
+  口径 1214→1220。
+- `docs/registers/architecture-gaps.md`：GAP-015 追加 M7-02～12 进度注；GAP-014（M7-06）、GAP-020（M7-10）、
+  GAP-028（M7-08）各追加进度注。
+- `docs/registers/capability-matrix.md`：GAQ-09 单元测试口径更新 + Scene describe 指向、视觉回归
+  `Missing → Partial（landed-unverified）`、浏览器/E2E、性能基准行更新。
+- `.gitignore`：追加 `tests/.out/`。
+
+### 未纳入本切片（只有维护者能推进）
+
+- 浏览器 lane 转正式**阻塞**门禁（远端连续绿 + flaky 率达标 + 依赖裁定，见 `QUARANTINE.md` §3）。
+- 真实 GPU（WebGL/WebGPU）E4 证据（CI 无 GPU，RSK-IMP-022）、真人专家评审执行（GAP-020）、
+  Golden Image 覆盖审批、远端 CI 首绿（GAP-022，需授权 push）。
+
 ## [Unreleased] — M7-01 测试治理基线 + 跨环境测试平台底座（基础设施批次，尚未发布）
 
 > M7「测试体系与视觉质量验证」的**第一轮（基础设施批次）**：交付 M7-01 治理基线（分层/命名/Fixture/

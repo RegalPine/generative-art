@@ -643,3 +643,15 @@ RESULT FAIL（判定未生效或 PASS 侧被破坏）
    `docs/registers/migration-backlog.md` 等）需要补注时，**必须回写生成器**而非直接改产物 ——
    自 G-1 起 CI 会重跑派生链并要求 `git diff` 为空，未回写的手工内容会在下一次重跑被静默删除
    （本规则源于 §5.17 记录的第 2 条：F-5 曾手工补 2 行进 `INDEX.md`）。
+
+## 7. 里程碑批次交付登记（M1～M7 追记，只增不改 §1/§2 的受检结构）
+
+> 本节在 §6 维护规则之外，**专记 §1（M0-01～14）之外的后续里程碑批次**，使本表可审计且不触碰
+> `check-tracker.mjs` 校验的 §1 表头/14 行/39 步与 §2.1 T0 结构（该节新增于 `## 6.` 之后，位于文件末尾）。
+> 证据列只指向仓库内真实路径；权威状态仍以登记册为准（§4 规则：派生而非权威）。
+
+| 批次 | 交付 | 状态 | 证据 / 落点 | 遗留归属 |
+| --- | --- | --- | --- | --- |
+| M7-01 | 测试治理基线 + `tests/` Playwright 底座 | done | `docs/testing/`、`tests/browser/canvas2d.smoke.spec.ts`、commit `0a2b992`/`b519b2c` | M7-02～12 |
+| M7-02～12 | 功能测试补齐（M8 准入硬门禁） | partial | `evidence/M7/derived/M7-EXIT-GATE.md`、`CHANGELOG.md` [Unreleased] M7-02～12 节；node 77/1220、浏览器 13 passed | 转阻塞门禁/GPU E4/真人评审/远端首绿 = 只有维护者能推进 |
+

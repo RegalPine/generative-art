@@ -1,0 +1,14 @@
+  ✓   1 [chromium] › browser/canvas2d.smoke.spec.ts:53:3 › M7-01-01 Canvas2D browser smoke (GAP-015, TD-007) › real <canvas> rasterizes non-blank output and is same-seed deterministic 
+  ✓   2 [contract] › contract/renderer.contract.browser.spec.ts:42:3 › M7-05 renderer backend fallback conformance (GAQ-09-05) › auto pins to canvas2d (not a fallback) in this slice 
+  ✓   4 [contract] › contract/renderer.contract.browser.spec.ts:20:3 › M7-05 renderer backend fallback conformance (GAQ-09-05) › unverified backends resolve to canvas2d with fallbackUsed signal 
+  ✓   3 [contract] › contract/renderer.contract.browser.spec.ts:31:3 › M7-05 renderer backend fallback conformance (GAQ-09-05) › canvas2d fallback still rasterizes non-blank, deterministic pixels 
+  ✓   7 [contract] › contract/renderer.contract.browser.spec.ts:49:3 › M7-05 renderer backend fallback conformance (GAQ-09-05) › capability probe reports booleans without throwing 
+  ✓   5 [integration] › integration/worker-offscreen.browser.spec.ts:76:3 › M7-06 worker + offscreen hand-off (GAQ-09-06) › engine still renders on the main thread when worker/offscreen is skipped 
+  ✓   6 [integration] › integration/worker-offscreen.browser.spec.ts:26:3 › M7-06 worker + offscreen hand-off (GAQ-09-06) › OffscreenCanvas paints inside a Worker and round-trips via structuredClone 
+  ✓   8 [visual] › visual/canvas2d.visual.spec.ts:61:5 › M7-07 canvas2d visual regression (GAQ-09-07) › golden flow-seed20261209 
+  ✓  11 [visual] › visual/canvas2d.visual.spec.ts:61:5 › M7-07 canvas2d visual regression (GAQ-09-07) › golden waves-seed20261209 
+  ✓   9 [visual] › visual/canvas2d.visual.spec.ts:61:5 › M7-07 canvas2d visual regression (GAQ-09-07) › golden mesh-seed20261209 
+  ✓  12 [compat] › compat/environment.matrix.spec.ts:46:3 › M7-09 compat matrix (GAQ-09-09) › same seed under reduced-motion still paints a deterministic first frame 
+  ✓  10 [compat] › compat/environment.matrix.spec.ts:38:3 › M7-09 compat matrix (GAQ-09-09) › DPR 1/2/3 scale the backing store deterministically 
+  ✓  13 [compat] › compat/environment.matrix.spec.ts:56:3 › M7-09 compat matrix (GAQ-09-09) › viewport breakpoints render without crashing 
+  13 passed (4.2s)

@@ -10,18 +10,18 @@ GPU 能力取 `src/renderer/capabilities.ts`。
 
 | 环境 / 维度 | 状态 | 归属 WP | 关联 GAP / RSK | 依赖决策 |
 | --- | --- | --- | --- | --- |
-| node（vitest，无 DOM） | **covered**（77 files / 1214 tests） | M7-02～04、06 扩 | GAP-015 | 无（现状） |
-| playwright-chromium | **landed-unverified**（本轮首条 smoke） | M7-07/09 | GAP-015 | `tests/` 子包 `@playwright/test` |
-| playwright-firefox | **deferred** | M7-09 | GAP-015 | CI 矩阵扩展时安装 |
-| playwright-webkit | **deferred** | M7-09 | GAP-015 | 下载体积/稳定性，GH runner 慢 |
-| Canvas2D 真实光栅 | **landed**（getImageData 非空白） | M7-05 | RSK-IMP-022（node stub 不光栅） | 需真浏览器 |
-| WebGL 后端 | **not-verifiable**（CI 无 GPU） | M7-05/09 | RSK-IMP-022 | 能力门 skip + 本地/自托管取证 |
+| node（vitest，无 DOM） | **covered**（77 files / 1220 tests，M7-02～03 追加边界/cancel 用例） | M7-02～04、06 扩 | GAP-015 | 无（现状） |
+| playwright-chromium | **landed-unverified**（M7-05～09 多 project，本机 13 passed；远端未绿=GAP-022） | M7-07/09 | GAP-015 | `tests/` 子包 `@playwright/test` |
+| playwright-firefox | **partial**（`tests/compat` project 已配，经 `PW_MATRIX=1` 仅 main/定时；本机未跑远端未绿） | M7-09 | GAP-015 | CI 矩阵扩展时安装（成本闸门） |
+| playwright-webkit | **partial**（同 firefox，`PW_MATRIX` 门控；GH runner 慢 → 非常驻 PR） | M7-09 | GAP-015 | 下载体积/稳定性，仅定时 |
+| Canvas2D 真实光栅 | **landed**（getImageData 非空白 + golden） | M7-05/07 | RSK-IMP-022（node stub 不光栅） | 需真浏览器 |
+| WebGL 后端 | **not-verifiable**（CI 无 GPU；`tests/contract` 仅测无能力→降级） | M7-05/09 | RSK-IMP-022 | 能力门 skip + 本地/自托管取证 |
 | WebGPU 后端 | **not-verifiable**（CI 无 GPU/无 flag） | M7-05/09 | RSK-IMP-022 | 同上，仅测「无能力→优雅降级」 |
-| OffscreenCanvas | **deferred** | M7-06 | GAP-014 | 解除 GAP-014 需浏览器侧有证据；字面须写 `tests/` |
-| Web Worker 真实卸载 | **deferred** | M7-06 | GAP-014 | node 契约已过，浏览器卸载待证 |
-| DPR {1, 2, 3} | **partial**（本轮固定 dpr=1） | M7-09 | GAP-015 | `deviceScaleFactor` 参数化 |
-| viewport 断点集 | **deferred** | M7-09 | GAP-019 | 与 adapter size 观察联动 |
-| reduced-motion | **deferred** | M7-09 | GAP-015 | `prefers-reduced-motion` 媒体特征 |
+| OffscreenCanvas | **landed-unverified**（M7-06 `tests/integration` 真 `OffscreenCanvas` 绘制 + 像素回传，skipIf 降级） | M7-06 | GAP-014 | 字面写 `tests/`（`check-forbidden` 不扫） |
+| Web Worker 真实卸载 | **landed-unverified**（M7-06 Blob worker + `structuredClone` 回传） | M7-06 | GAP-014 | 引擎常态接线仍属 M4 决策，非本轮 |
+| DPR {1, 2, 3} | **landed-unverified**（M7-09 `deviceScaleFactor` 参数化，backing store 断言） | M7-09 | GAP-015 | chromium 常驻 |
+| viewport 断点集 | **landed-unverified**（M7-09 `tests/compat` viewport 断点） | M7-09 | GAP-019 | 与 adapter size 观察联动 |
+| reduced-motion | **landed-unverified**（M7-09 `reducedMotion` 确定性首帧） | M7-09 | GAP-015 | `prefers-reduced-motion` 媒体特征 |
 | SSR（无 DOM import 安全） | **covered**（node 即无 DOM，`src/adapter/ssr.test.ts`） | M7-04 | — | 现状 |
 
 ## 2. 状态词表

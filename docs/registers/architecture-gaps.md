@@ -261,6 +261,7 @@
 - evidenceIds: `capability-matrix.md` §2 GAQ-05 表、§3 并行执行链断点；`dependency-graph.md`（`worker` 无跨目录出边）｜等级 **E2**
 - description: 并行能力为「库存在但无消费者」。｜rootCause: 先建模块后定架构；且 `Scene` 含闭包（GAP-030）实际阻断卸载｜impact: 主线程阻塞无法缓解｜resolutionStrategy: integrate｜workPackageIds: **M4-01、M4-02、M4-03、M4-04、M4-08、M4-10**（前置 M2-09 序列化；M4-05/06/07/09 浏览器接入延后）
 - 解除条件：至少一个 stage 在 Worker 中执行且结果回主线程渲染，浏览器侧有证据（M4-10）。
+- **M7-06 进度注**：浏览器侧卸载证据已在 `tests/` Playwright 子包落地（`tests/integration/worker-offscreen.browser.spec.ts`：真 Blob worker + `new OffscreenCanvas(...)` 绘制 + `structuredClone` 回传，断言像素写回；`skipIf(!offscreen)` 优雅降级）。仍 `in-progress`——远端 CI 未绿（GAP-022）、引擎主渲染链未把 stage 常态卸载至 worker（属 M4 接入决策，非本轮）；禁串字面只落 `tests/`（`check-forbidden.mjs` 不扫 `tests`）。
 
 #### GAP-015 — 测试体系仅 node 环境，无浏览器 / 契约 / 集成层
 
@@ -272,6 +273,19 @@
 - description: M0 补齐了契约层（C-1/C-2/C-3）与真实渲染路径 harness（D），浏览器与视觉层仍缺。M4-10 新增 node 层 Worker conformance/stress 测试（`src/worker/{m4.conformance,stress,pool,scheduler,envelope,task,isolation,manager.characterization}.test.ts`），浏览器层测试仍延后。｜rootCause: 历史仅做纯函数测试｜impact: 视觉/交互回归无护栏｜resolutionStrategy: remediate｜workPackageIds: **M7-01～M7-12**
 - 解除条件：GAQ-09 的 10 份规范逐条有对应测试类型与证据。
 - **M7-01 进度注**：测试治理基线已交付（`docs/testing/{TEST_ARCHITECTURE,NAMING_AND_NUMBERING,FIXTURE_GOVERNANCE,ENVIRONMENT_MATRIX}.md`），跨环境平台底座以 `tests/` Playwright 子包落地并**本地实测跑通**首条真实浏览器 Canvas2D 断言（`tests/browser/canvas2d.smoke.spec.ts`：真 `<canvas>` + `getImageData` 非空白 + 同 seed 帧哈希相等，补上 node stub 从不光栅的 TD-007 空洞）。状态仍 `in-progress`——浏览器 lane 非阻塞（远端 CI 首绿未达成）、WebGL/WebGPU/视觉回归/DPR/矩阵归 M7-05～09。
+- **M7-02～12 进度注**（功能测试补齐，node 基线 77 files / 1214 → **1220 tests**，files Δ=0；浏览器 chromium lane 本机 **13 passed**）：
+  - M7-02 领域单元：边界/property 零头追加至 `src/determinism.test.ts` 末（同 seed 纯函数、noise 有限、density 0/1 边界）；不引 fast-check（root `devDependencies` 冻结 9 项）。
+  - M7-03 Pipeline 契约：cancel/error propagation/stage 抛错回滚用例追加至 `src/pipeline/equivalence.test.ts` 末（throw→PipelineError、pre-abort→cancel、成功 run 的 `results` frozen）。
+  - M7-04 Scene/Snapshot/Transaction：`src/scene/` 既有 6 文件已覆盖 AC-001/002/003/004/006，本轮纯登记（指向 describe 行号，src 零 diff）。
+  - M7-05 后端一致性：`tests/contract/renderer.contract.browser.spec.ts` 以能力门 `skipIf` 只断言「无能力→canvas2d 优雅降级」（`fallbackUsed` + 诊断 `backend-fallback`）；真实 WebGL/WebGPU 结论 `not-verifiable`（blockedBy RSK-IMP-022）。
+  - M7-06 Worker/OffscreenCanvas：`tests/integration/worker-offscreen.browser.spec.ts` 真实卸载（Blob worker + `OffscreenCanvas` 绘制 + `structuredClone` 回传，禁串字面只落 `tests/`）；推进本条浏览器侧前置，主线程降级路径同测。
+  - M7-07 视觉回归：`tests/visual/` 用 Playwright 原生 `toHaveScreenshot` + Golden 落 `tests/visual/golden/canvas2d/dpr1/`（3 fixture，seed 20261209）+ `index.json`；单环境 `landed-unverified`，容差走 config `maxDiffPixelRatio`（不改 src 阈值）；证据 `evidence/M7/`。
+  - M7-08 性能基准：仅 observe-only 登记判定口径（固定迭代+预热+分位数，GH 数字不写基线），**不改 `perf.bench.test.ts` 阈值 / `vitest.config.ts` include / `quality` job**，故本条与本注所涉墙钟断言仍在阻塞门禁内（见 GAP-028）。
+  - M7-09 跨环境矩阵：`tests/compat/environment.matrix.spec.ts`（DPR{1,2,3} backing store / reduced-motion 确定性 / viewport 断点）；firefox/webkit 经 `PW_MATRIX` 仅 main/定时（成本闸门），远端首绿受 GAP-022 阻塞。
+  - M7-10 专家评审：`docs/testing/EXPERT_REVIEW_PROTOCOL.md` 立协议 + 记录表模板；无真人评分 → 关联 GAP-020 保持 `in-progress`。
+  - M7-11 门禁/隔离：`docs/testing/QUARANTINE.md`（`@quarantine` grepInvert 不计 Passed + 毕业三判据）；ci.yml 末尾追加非阻塞 `compat-matrix` job（`continue-on-error`），`quality` job 零改动。
+  - M7-12 证据库：`evidence/M7/{raw,derived}/` 沿用既有布局（无新 validator）。
+  - **剩余**：浏览器 lane 转正式阻塞门禁（远端连续绿 + flaky 率 + 依赖裁定）、真实 GPU E4、真人评审、远端首绿 = 只有维护者能推进 → 状态维持 `in-progress`，不虚报 `verified`。
 
 #### GAP-016 — `visual-regression.test.ts` 无图像比较，命名与能力不符
 
@@ -329,6 +343,7 @@
 - description: 属整链缺失而非部分实现。｜rootCause: 未开工｜impact: 无法客观比较 preset 与架构改动效果｜resolutionStrategy: new｜workPackageIds: **M5-08、M5-09**（前置 M2-03 快照;完整 10 维 + 专家评审延后 M7-10）
 - 解除条件：M5-08 最小可用引擎 + M7-10 基准与专家评审。
 - M5 进度（kernel）：`src/evaluation/` 依 GAP-020 `resolutionStrategy: new` 授权新建（不建 `index.ts` barrel,不出口 `src/index.ts` → 167 不变）；`dimensions.ts` 5 维全 `evidenceClass: 'E1'`（不吹 E2/E3）;`scoring.ts` 落实 GAQ-11-09 §6.2 权重来自 `EvaluationProfile`、§6.5 Score/Confidence/Coverage 三重分离（confidence 绝不乘入 score）、§6.6 coverage、§11.4 严重缺陷门禁不被综合分替代（critical → `gate:'fail'` 但 score 保留不归零）、`calibration:'uncalibrated'` 写死进类型。缺数据集事实记入 `M5_DEFERRED_WP`（GAQ-11-10 专家评审延后 M7-10）。
+- **M7-10 进度注**：交付 `docs/testing/EXPERT_REVIEW_PROTOCOL.md`（复用 VQ-01～05 维度词表,双盲协议 + 记录表模板 + 一致度归档纪律）+ M7-07 Golden 基准子集（`tests/visual/golden/`）作为首批被评对象。状态维持 `in-progress`——**协议 ≠ 评审结论**：本切片不产出任何真人评分,`scoring` 仍 `uncalibrated` 仅作排序线索;基准集扩充、真人评审执行与争议裁决 = 只有维护者/评审人能推进,缺数据集时**不虚报 `verified`**。
 
 #### GAP-021 — 规范文件命名混乱、重复、无索引；`@/*` 别名死配置
 
@@ -421,6 +436,7 @@
 - description: 硬约束禁止改 perf 阈值 → M0 只做处置建议与 CI 分离设计。｜rootCause: 基准与回归测试同文件｜impact: CI 上随机红（噪声）→ 团队会开始忽略红灯｜resolutionStrategy: remediate｜workPackageIds: **M0-13（G-1）**、M7-08
 - 解除条件：`perf` 标签独立（`continue-on-error` / observe-only），功能测试仍为 blocking。
 - M5 进度注（状态不变,仍 in-progress）：M5 **未新增任何墙钟断言**；新增基准全部 observe-only（`src/benchmarks/m5.baseline.test.ts` 与 `src/performance/m5.conformance.test.ts` 均无 `toBeLessThan(耗时阈值)`,只做「样本数>0/分位单调/结构齐全」类断言）；`perf.bench.test.ts:396-416` 两条与 `render-path.baseline.test.ts:150 results.length===4` 硬锚逐字未动；`fixtures.ts:BENCH_SCENARIOS` 未追加（M5-07 场景另立 `benchmarks/m5-scenarios.ts` + `gaq.perf-baseline/2` schema 并存）；分离处置仍属 M7-08。
+- **M7-08 进度注**：本轮**只登记判定口径,不改测**（`evidence/M7/derived/M7-EXIT-GATE.md` §2）——回归判定复用既有 observe-only + not-verifiable 范式（固定迭代 + 预热 + 分位数 p50/p95,非单次墙钟;结构性指标 + 相对漂移,GH runner 数字不写基线）。**三禁严守**：未改 `perf.bench.test.ts` 阈值、未改 `vitest.config.ts` include、未动 `quality` 阻塞 job → 30 条墙钟断言**仍在默认 `npm test` 阻塞门禁内**,故本条保持 `in-progress`,偶发红噪风险未消除。真正 CI 分离（打 `perf` 标签 + `continue-on-error`）属需解冻 `vitest.config.ts` include 的裁定级改动,不在本轮范围。
 
 #### GAP-029 — 真实渲染路径无任何性能测量
 

@@ -160,15 +160,15 @@
 
 | 能力                      | 实况（M0 后）                                                                                       | 状态                     | 证据    | 关联 Gap                                |
 | ------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------ | ------- | --------------------------------------- |
-| 单元测试                  | **9 文件 / 127 tests / 0 failed**（node）                                                           | **Partial**              | E4      | GAP-015                                 |
+| 单元测试                  | node `npx vitest run` = **77 文件 / 1220 tests / 0 failed**（M7-02 追加边界/property 至 `determinism.test.ts` 末）；Scene/Transaction 契约由 `src/scene/` 覆盖（`scene-transaction.test.ts:39` AC-002 / `:64` AC-003、`scene-changeset.test.ts:57` AC-004 / `:114` AC-006、`scene-graph.test.ts:56`/`:90`、`scene-transform.test.ts:73`） | **Partial**              | E4      | GAP-015                                 |
 | 导出面契约快照            | `src/public-api.snapshot.test.ts`（C-1，376 名称）                                                  | **Integrated**           | E3 + E4 | —                                       |
 | Preset 事实基线           | `src/preset/preset-baseline.test.ts`（C-3）                                                         | **Integrated**           | E4      | —                                       |
 | 测试侧类型检查            | `tsconfig.test.json` + `npm run typecheck:test`（C-4，0 error）                                     | **Integrated**           | E3      | **GAP-027 已闭合**                      |
 | 依赖方向守卫              | ESLint `no-restricted-imports`（C-5）：11 条违规仅覆盖 3 条                                         | **Partial**              | E2      | **GAP-049 / 052**                       |
 | 覆盖率统计                | `vitest.config.ts:12` 排除 `src/**/index.ts`                                                        | **Partial（虚高）**      | E2      | **GAP-046**                             |
-| **视觉回归（GAQ-09-07）** | **无 Golden Image、无像素比较**；原 `visual-regression.test.ts` 已 B-4 更名为 `determinism.test.ts` | **Missing** → M7-07 交付 | E2      | **GAP-016 已闭合（命名失真）**、GAP-020 |
-| 浏览器 / E2E              | M7-01 起 `tests/` Playwright 子包（非 root devDeps），chromium 冒烟本地实测过（真 canvas getImageData 非空白 + 同 seed 帧哈希相等）；WebGL/WebGPU/矩阵待 M7-05～09 | **Partial**（landed，远端 CI 未绿） | E2      | GAP-015                                 |
-| 性能基准 CI 分离          | `perf.bench.test.ts` 30 断言仍在默认 `npm test`（D-5 以 observe 记录处置）                          | **Partial**              | E4      | **GAP-028**                             |
+| **视觉回归（GAQ-09-07）** | M7-07 交付：`tests/visual/canvas2d.visual.spec.ts` 用 Playwright 原生 `toHaveScreenshot`，Golden 落 `tests/visual/golden/canvas2d/dpr1/`（3 fixture seed 20261209）+ `index.json`（记生成环境 + `inputHash`）；单环境 chromium，跨平台不可比 → `landed-unverified`；原 `visual-regression.test.ts` 已 B-4 更名为 `determinism.test.ts` | **Partial**（landed-unverified，待远端 E4） | E2      | **GAP-016 已闭合（命名失真）**、GAP-020 |
+| 浏览器 / E2E              | M7-01 起 `tests/` Playwright 子包（非 root devDeps）；M7-05～09 落 `tests/{contract,integration,visual,compat}/`（能力门降级、OffscreenCanvas 卸载、golden、DPR/reduced-motion 矩阵）chromium lane 本机 13 passed；WebGL/WebGPU 真实结论 `not-verifiable`（RSK-IMP-022），firefox/webkit 经 `PW_MATRIX` 仅 main/定时 | **Partial**（landed，远端 CI 未绿=GAP-022） | E2      | GAP-015                                 |
+| 性能基准 CI 分离          | `perf.bench.test.ts` 30 断言仍在默认 `npm test`（D-5 以 observe 记录处置）；M7-08 只登记 observe-only 判定口径（固定迭代+预热+分位数，GH 数字不写基线），**不改阈值/include/quality job** | **Partial**              | E4      | **GAP-028**                             |
 
 ### GAQ-10 Engineering / 发布
 
