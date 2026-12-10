@@ -78,6 +78,47 @@
           }
         ]
       }
+    },
+    {
+      "files": [
+        "src/domain/**/*.ts",
+        "src/pipeline/**/*.ts",
+        "src/color/**/*.ts",
+        "src/**/stage.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              "**/renderer/**",
+              "**/renderer",
+              "**/core/runtime",
+              "**/core/types",
+              "**/canvas2d",
+              "**/webgl",
+              "**/webgpu",
+              "**/offscreen"
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          "window",
+          "document",
+          "requestAnimationFrame",
+          "cancelAnimationFrame",
+          "OffscreenCanvas"
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "Math",
+            "property": "random",
+            "message": "Semantic core / stage code must not call Math.random(); route randomness through src/core/seed.ts (determinism constraint, GAQ-00-01 §5.2)."
+          }
+        ]
+      }
     }
   ]
 }

@@ -5,10 +5,14 @@
  * for generative art backgrounds.
  */
 
-import { normalizeConfig, normalizeSemanticConfig } from './config'
+import { normalizeConfig } from './config'
 import { createLifecycleStateMachine, LifecycleState } from './lifecycle'
 import { createSeed } from './seed'
 import { createScheduler } from './scheduler'
+import { normalizeSemantic } from '../domain/semantic'
+import type { SemanticParameters } from '../domain/semantic'
+import { createPipelineError } from '../domain/errors'
+import { buildSceneViaPipeline } from '../scene/semantic-scene'
 import type {
   GenerativeArt,
   GenerativeArtConfig,
@@ -79,6 +83,25 @@ import {
 
 const TAU = Math.PI * 2
 
+/** Field-by-field equality for change detection in `update()` (GAP-002). */
+const SEMANTIC_KEYS = [
+  'density',
+  'complexity',
+  'energy',
+  'softness',
+  'depth',
+  'rhythm',
+  'turbulence',
+  'focus',
+] as const satisfies readonly (keyof SemanticParameters)[]
+
+function sameSemantic(a: SemanticParameters, b: SemanticParameters): boolean {
+  for (const key of SEMANTIC_KEYS) {
+    if (a[key] !== b[key]) return false
+  }
+  return true
+}
+
 /* ─── Instance Creation ─── */
 
 export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt {
@@ -87,12 +110,32 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
   const _seed = createSeed(normalized.seed)
   const scheduler = createScheduler()
 
-  let currentSemantic = normalizeSemanticConfig(normalized.semantic)
+  let committedSemantic: SemanticParameters = normalizeSemantic(normalized.semantic)
+  let currentPreset: GenerativeArtConfig['preset'] = normalized.preset
   let viewport: Viewport = { width: 0, height: 0, dpr: 1, aspectRatio: 1 }
   let renderer: Renderer | null = null
   let canvas: HTMLCanvasElement | null = null
   let currentScene: Scene = { layers: [], width: 0, height: 0, time: 0 }
   let animationTime = 0
+
+  /**
+   * Rebuild the current scene. Whitelisted presets (flow) route through the
+   * Semantic Pipeline (GAP-001 — semantic parameters now change the picture);
+   * everything else falls back byte-for-byte to the legacy builder. The commit
+   * is atomic (a fresh frozen scene object), never an in-place mutation.
+   */
+  function rebuild(): void {
+    const presetId = typeof currentPreset === 'string' ? currentPreset : currentPreset?.id
+    if (!presetId) return
+    const viaPipeline = buildSceneViaPipeline(
+      presetId,
+      committedSemantic,
+      { width: viewport.width, height: viewport.height },
+      _seed.value,
+    )
+    const scene = viaPipeline ?? buildScene({ ...normalized, preset: currentPreset }, viewport, _seed.value)
+    currentScene = Object.freeze({ ...scene, time: animationTime })
+  }
 
   function resolveCanvas(target: HTMLCanvasElement | string): HTMLCanvasElement {
     if (typeof target === 'string') {
@@ -149,7 +192,7 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
         dpr: viewport.dpr,
         capabilities: renderer.capabilities,
       })
-      currentScene = buildScene(normalized, viewport, _seed.value)
+      rebuild()
       lifecycle.transition(LifecycleState.RUNNING)
       if (normalized.animated !== false) scheduler.start(frame)
     },
@@ -176,10 +219,23 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
       currentScene = { ...currentScene, width: viewport.width, height: viewport.height }
     },
     update(config: Partial<SemanticArtConfig>): void {
-      currentSemantic = normalizeSemanticConfig({ ...currentSemantic, ...config })
+      const next = normalizeSemantic({ ...committedSemantic, ...config })
+      if (sameSemantic(committedSemantic, next)) return
+      // Atomic commit: replace the frozen reference (never mutate in place).
+      committedSemantic = next
+      if (lifecycle.is(LifecycleState.RUNNING) || lifecycle.is(LifecycleState.PAUSED)) {
+        rebuild()
+      }
     },
-    setPreset(_id: string): void {
-      if (!lifecycle.is(LifecycleState.RUNNING) && !lifecycle.is(LifecycleState.PAUSED)) return
+    setPreset(id: string): void {
+      const preset = getPreset(id)
+      if (!preset) {
+        throw createPipelineError('PRESET_NOT_FOUND', `Preset "${id}" is not registered`)
+      }
+      currentPreset = id
+      if (lifecycle.is(LifecycleState.RUNNING) || lifecycle.is(LifecycleState.PAUSED)) {
+        rebuild()
+      }
     },
     destroy(): void {
       scheduler.stop()

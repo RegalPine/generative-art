@@ -202,8 +202,8 @@
 
 | 规范              | 现有实现（M0 实测，数字派生自 E-1/E-3 JSON）       | 依据                                       |
 | ----------------- | -------------------------------------------------- | ------------------------------------------ |
-| GAQ-02-02 Pattern | `src/field/`（7 文件 / 1,510 行，运行时调用点 ❌） | ADR-IMP-010 §6 / §10 MR2                   |
-| GAQ-02-03 Layout  | `src/composition/`（6 文件 / 1,168 行，❌ 纯导出） | ADR-IMP-011 §6 / §10 MR2                   |
+| GAQ-02-02 Pattern | `src/field/`（8 文件 / 1,552 行，运行时调用点 ❌） | ADR-IMP-010 §6 / §10 MR2                   |
+| GAQ-02-03 Layout  | `src/composition/`（7 文件 / 1,217 行，❌ 纯导出） | ADR-IMP-011 §6 / §10 MR2                   |
 | GAQ-02-05 Color   | `src/material/color.ts`（8 个导出符号）            | ADR-IMP-012 §6 第 1 条 / §10 MR3           |
 | GAQ-04-* Renderer | 仅 `src/renderer/canvas2d.ts` 接入运行时           | module-inventory 的 `renderer` 行、GAP-004 |
 

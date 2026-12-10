@@ -7,21 +7,13 @@
 
 import type { Geometry } from '../geometry/types'
 import type { Field } from '../field/types'
+import type { SemanticParameters } from '../domain/semantic'
 
 /** Composition context */
 export interface CompositionContext {
   viewport: { width: number; height: number }
   seed: number
-  semantic: {
-    density: number
-    complexity: number
-    energy: number
-    softness: number
-    depth: number
-    rhythm: number
-    turbulence: number
-    focus: number
-  }
+  semantic: SemanticParameters
   field?: Field
 }
 

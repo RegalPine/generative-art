@@ -6,6 +6,7 @@
  */
 
 import type { Point, Vector } from '../geometry/types'
+import type { SemanticParameters } from '../domain/semantic'
 
 /** Motion state — describes an element's current dynamic properties */
 export interface MotionState {
@@ -17,17 +18,16 @@ export interface MotionState {
   opacity: number
 }
 
+/** Semantic fields consumed by the motion layer (GAP-025: projected from `SemanticParameters`). */
+export type MotionSemantic = Pick<SemanticParameters, 'energy' | 'rhythm' | 'turbulence'>
+
 /** Motion update context */
 export interface MotionContext {
   time: number
   delta: number
   seed: number
   viewport: { width: number; height: number }
-  semantic: {
-    energy: number
-    rhythm: number
-    turbulence: number
-  }
+  semantic: MotionSemantic
 }
 
 /** Motion configuration */

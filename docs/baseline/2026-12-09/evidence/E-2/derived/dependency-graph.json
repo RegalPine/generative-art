@@ -1,10 +1,10 @@
 {
   "generatedBy": "docs/baseline/2026-12-09/evidence/tools/scan-dependencies.mjs",
   "method": "静态解析 src/ 下全部非测试 .ts 的相对 from/import 说明符，解析到文件后归并为 src/<top-dir> 节点级有向图",
-  "productionFileCount": 106,
-  "productionLineCount": 17238,
-  "nodeCount": 16,
-  "edgeCount": 48,
+  "productionFileCount": 125,
+  "productionLineCount": 18617,
+  "nodeCount": 18,
+  "edgeCount": 67,
   "edges": [
     {
       "from": ".",
@@ -62,6 +62,15 @@
         "src/index.ts:317",
         "src/index.ts:322",
         "src/index.ts:323"
+      ]
+    },
+    {
+      "from": ".",
+      "to": "domain",
+      "occurrences": 2,
+      "evidence": [
+        "src/index.ts:441",
+        "src/index.ts:455"
       ]
     },
     {
@@ -150,6 +159,15 @@
         "src/index.ts:362",
         "src/index.ts:363",
         "src/index.ts:364"
+      ]
+    },
+    {
+      "from": ".",
+      "to": "pipeline",
+      "occurrences": 2,
+      "evidence": [
+        "src/index.ts:442",
+        "src/index.ts:456"
       ]
     },
     {
@@ -266,15 +284,47 @@
       ]
     },
     {
+      "from": "color",
+      "to": "domain",
+      "occurrences": 3,
+      "evidence": [
+        "src/color/stage.ts:15",
+        "src/color/stage.ts:16",
+        "src/color/stage.ts:17"
+      ]
+    },
+    {
+      "from": "color",
+      "to": "material",
+      "occurrences": 3,
+      "evidence": [
+        "src/color/index.ts:15",
+        "src/color/index.ts:16",
+        "src/color/stage.ts:14"
+      ]
+    },
+    {
       "from": "composition",
       "to": "core",
-      "occurrences": 5,
+      "occurrences": 6,
       "evidence": [
         "src/composition/advanced.ts:8",
         "src/composition/composition.ts:11",
         "src/composition/composition.ts:12",
         "src/composition/distribution.ts:16",
-        "src/composition/distributions.ts:16"
+        "src/composition/distributions.ts:16",
+        "src/composition/stage.ts:14"
+      ]
+    },
+    {
+      "from": "composition",
+      "to": "domain",
+      "occurrences": 4,
+      "evidence": [
+        "src/composition/stage.ts:15",
+        "src/composition/stage.ts:16",
+        "src/composition/stage.ts:17",
+        "src/composition/types.ts:10"
       ]
     },
     {
@@ -300,20 +350,32 @@
     },
     {
       "from": "core",
+      "to": "domain",
+      "occurrences": 4,
+      "evidence": [
+        "src/core/runtime.ts:12",
+        "src/core/runtime.ts:13",
+        "src/core/runtime.ts:14",
+        "src/core/types.ts:1"
+      ]
+    },
+    {
+      "from": "core",
       "to": "geometry",
       "occurrences": 3,
       "evidence": [
         "src/core/math.ts:5",
-        "src/core/runtime.ts:23",
-        "src/core/runtime.ts:24"
+        "src/core/runtime.ts:27",
+        "src/core/runtime.ts:28"
       ]
     },
     {
       "from": "core",
       "to": "preset",
-      "occurrences": 1,
+      "occurrences": 2,
       "evidence": [
-        "src/core/runtime.ts:22"
+        "src/core/runtime.ts:26",
+        "src/core/types.ts:2"
       ]
     },
     {
@@ -321,16 +383,17 @@
       "to": "renderer",
       "occurrences": 2,
       "evidence": [
-        "src/core/runtime.ts:20",
-        "src/core/runtime.ts:21"
+        "src/core/runtime.ts:24",
+        "src/core/runtime.ts:25"
       ]
     },
     {
       "from": "core",
       "to": "scene",
-      "occurrences": 1,
+      "occurrences": 2,
       "evidence": [
-        "src/core/runtime.ts:78"
+        "src/core/runtime.ts:15",
+        "src/core/runtime.ts:82"
       ]
     },
     {
@@ -350,6 +413,17 @@
         "src/field/advanced.ts:17",
         "src/field/fields.ts:23",
         "src/field/operations.ts:18"
+      ]
+    },
+    {
+      "from": "field",
+      "to": "domain",
+      "occurrences": 4,
+      "evidence": [
+        "src/field/stage.ts:14",
+        "src/field/stage.ts:15",
+        "src/field/stage.ts:16",
+        "src/field/types.ts:9"
       ]
     },
     {
@@ -375,12 +449,30 @@
       ]
     },
     {
+      "from": "geometry",
+      "to": "domain",
+      "occurrences": 3,
+      "evidence": [
+        "src/geometry/stage.ts:14",
+        "src/geometry/stage.ts:15",
+        "src/geometry/stage.ts:16"
+      ]
+    },
+    {
       "from": "marketplace",
       "to": "preset",
       "occurrences": 2,
       "evidence": [
         "src/marketplace/index.ts:11",
         "src/marketplace/index.ts:12"
+      ]
+    },
+    {
+      "from": "material",
+      "to": "color",
+      "occurrences": 1,
+      "evidence": [
+        "src/material/types.ts:9"
       ]
     },
     {
@@ -393,10 +485,32 @@
     },
     {
       "from": "material",
+      "to": "domain",
+      "occurrences": 4,
+      "evidence": [
+        "src/material/stage.ts:12",
+        "src/material/stage.ts:13",
+        "src/material/stage.ts:18",
+        "src/material/types.ts:8"
+      ]
+    },
+    {
+      "from": "material",
       "to": "geometry",
       "occurrences": 1,
       "evidence": [
         "src/material/effects.ts:7"
+      ]
+    },
+    {
+      "from": "motion",
+      "to": "domain",
+      "occurrences": 4,
+      "evidence": [
+        "src/motion/stage.ts:16",
+        "src/motion/stage.ts:17",
+        "src/motion/stage.ts:18",
+        "src/motion/types.ts:9"
       ]
     },
     {
@@ -415,6 +529,22 @@
         "src/motion/additional.ts:14",
         "src/motion/motions.ts:14",
         "src/motion/types.ts:8"
+      ]
+    },
+    {
+      "from": "pipeline",
+      "to": "domain",
+      "occurrences": 9,
+      "evidence": [
+        "src/pipeline/dag.ts:11",
+        "src/pipeline/dag.ts:12",
+        "src/pipeline/dag.ts:13",
+        "src/pipeline/pipeline.ts:17",
+        "src/pipeline/pipeline.ts:18",
+        "src/pipeline/pipeline.ts:19",
+        "src/pipeline/pipeline.ts:20",
+        "src/pipeline/pipeline.ts:21",
+        "src/pipeline/pipeline.ts:22"
       ]
     },
     {
@@ -506,19 +636,80 @@
     },
     {
       "from": "scene",
-      "to": "core",
+      "to": "color",
       "occurrences": 1,
       "evidence": [
-        "src/scene/math-scene-builders.ts:7"
+        "src/scene/semantic-scene.ts:28"
+      ]
+    },
+    {
+      "from": "scene",
+      "to": "composition",
+      "occurrences": 1,
+      "evidence": [
+        "src/scene/semantic-scene.ts:27"
+      ]
+    },
+    {
+      "from": "scene",
+      "to": "core",
+      "occurrences": 2,
+      "evidence": [
+        "src/scene/math-scene-builders.ts:7",
+        "src/scene/semantic-scene.ts:14"
+      ]
+    },
+    {
+      "from": "scene",
+      "to": "domain",
+      "occurrences": 2,
+      "evidence": [
+        "src/scene/semantic-scene.ts:18",
+        "src/scene/semantic-scene.ts:24"
+      ]
+    },
+    {
+      "from": "scene",
+      "to": "field",
+      "occurrences": 1,
+      "evidence": [
+        "src/scene/semantic-scene.ts:26"
       ]
     },
     {
       "from": "scene",
       "to": "geometry",
-      "occurrences": 2,
+      "occurrences": 5,
       "evidence": [
         "src/scene/math-scene-builders.ts:8",
-        "src/scene/math-scene-builders.ts:62"
+        "src/scene/math-scene-builders.ts:62",
+        "src/scene/semantic-scene.ts:15",
+        "src/scene/semantic-scene.ts:16",
+        "src/scene/semantic-scene.ts:25"
+      ]
+    },
+    {
+      "from": "scene",
+      "to": "material",
+      "occurrences": 1,
+      "evidence": [
+        "src/scene/semantic-scene.ts:30"
+      ]
+    },
+    {
+      "from": "scene",
+      "to": "motion",
+      "occurrences": 1,
+      "evidence": [
+        "src/scene/semantic-scene.ts:29"
+      ]
+    },
+    {
+      "from": "scene",
+      "to": "pipeline",
+      "occurrences": 1,
+      "evidence": [
+        "src/scene/semantic-scene.ts:17"
       ]
     },
     {
@@ -543,6 +734,10 @@
   ],
   "twoNodeCycles": [
     {
+      "a": "color",
+      "b": "material"
+    },
+    {
       "a": "core",
       "b": "geometry"
     },
@@ -556,59 +751,23 @@
       "cycle": [
         "composition",
         "core",
+        "scene"
+      ],
+      "canonical": [
+        "composition",
+        "core",
+        "scene"
+      ]
+    },
+    {
+      "cycle": [
+        "composition",
+        "core",
         "preset"
       ],
       "canonical": [
         "composition",
         "core",
-        "preset"
-      ]
-    },
-    {
-      "cycle": [
-        "core",
-        "renderer",
-        "geometry"
-      ],
-      "canonical": [
-        "core",
-        "geometry",
-        "renderer"
-      ]
-    },
-    {
-      "cycle": [
-        "core",
-        "renderer",
-        "material"
-      ],
-      "canonical": [
-        "core",
-        "material",
-        "renderer"
-      ]
-    },
-    {
-      "cycle": [
-        "core",
-        "preset",
-        "geometry"
-      ],
-      "canonical": [
-        "core",
-        "geometry",
-        "preset"
-      ]
-    },
-    {
-      "cycle": [
-        "core",
-        "preset",
-        "material"
-      ],
-      "canonical": [
-        "core",
-        "material",
         "preset"
       ]
     },
@@ -622,6 +781,78 @@
         "core",
         "geometry",
         "scene"
+      ]
+    },
+    {
+      "cycle": [
+        "core",
+        "scene",
+        "field"
+      ],
+      "canonical": [
+        "core",
+        "field",
+        "scene"
+      ]
+    },
+    {
+      "cycle": [
+        "core",
+        "scene",
+        "material"
+      ],
+      "canonical": [
+        "core",
+        "material",
+        "scene"
+      ]
+    },
+    {
+      "cycle": [
+        "core",
+        "renderer",
+        "geometry"
+      ],
+      "canonical": [
+        "core",
+        "geometry",
+        "renderer"
+      ]
+    },
+    {
+      "cycle": [
+        "core",
+        "renderer",
+        "material"
+      ],
+      "canonical": [
+        "core",
+        "material",
+        "renderer"
+      ]
+    },
+    {
+      "cycle": [
+        "core",
+        "preset",
+        "geometry"
+      ],
+      "canonical": [
+        "core",
+        "geometry",
+        "preset"
+      ]
+    },
+    {
+      "cycle": [
+        "core",
+        "preset",
+        "material"
+      ],
+      "canonical": [
+        "core",
+        "material",
+        "preset"
       ]
     }
   ]

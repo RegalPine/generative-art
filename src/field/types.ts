@@ -6,6 +6,7 @@
  */
 
 import type { Point, Vector } from '../geometry/types'
+import type { SemanticParameters } from '../domain/semantic'
 
 /** Field sampling context */
 export interface FieldContext {
@@ -13,16 +14,7 @@ export interface FieldContext {
   delta: number
   seed: number
   viewport: { width: number; height: number }
-  semantic: {
-    density: number
-    complexity: number
-    energy: number
-    softness: number
-    depth: number
-    rhythm: number
-    turbulence: number
-    focus: number
-  }
+  semantic: SemanticParameters
 }
 
 /** Base Field interface — parameterized by output type T */

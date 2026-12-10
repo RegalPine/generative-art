@@ -5,6 +5,13 @@
  * Three-layer model: Base Appearance / Visual Effects / Spatial Appearance.
  */
 
+import type { SemanticParameters } from '../domain/semantic'
+import type { ColorConfig } from '../color/types'
+
+// `ColorConfig` is owned by `src/color/` (ADR-IMP-012 §6) — re-exported here so
+// existing `material` importers keep resolving the same symbol name.
+export type { ColorConfig }
+
 /** Material configuration */
 export interface MaterialConfig {
   color?: ColorConfig
@@ -16,14 +23,6 @@ export interface MaterialConfig {
   noise?: number
   blendMode?: BlendMode
   depth?: number
-}
-
-/** Color configuration — supports multiple color spaces */
-export interface ColorConfig {
-  /** CSS color string or OKLCH values */
-  value: string
-  /** Optional secondary color for gradients */
-  secondary?: string
 }
 
 /** Gradient configuration */
@@ -68,15 +67,15 @@ export interface Material {
   resolve(context: MaterialContext): ResolvedMaterial
 }
 
+/** Semantic fields consumed by the material layer (GAP-025: projected from `SemanticParameters`). */
+export type MaterialSemantic = Pick<SemanticParameters, 'softness' | 'depth'>
+
 /** Material resolution context */
 export interface MaterialContext {
   time: number
   seed: number
   viewport: { width: number; height: number }
-  semantic: {
-    softness: number
-    depth: number
-  }
+  semantic: MaterialSemantic
 }
 
 /** Fully resolved material properties ready for renderer */

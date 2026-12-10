@@ -35,7 +35,7 @@
 > 的重新实测值。两者差异 100% 来自 B-5 的 lint 修复，**不是口径错误也不是估算偏差**。
 > 后续引用必须写明「当前值」或「基线值」，否则会出现同一文件两个"权威行数"。
 
-## 1. 索引表（18 条）
+## 1. 索引表（20 条）
 
 | Debt ID | 标题（缩写）                                      | 类型               | 等级     | 影响模块（实测）                        | 偿还阶段      | 关联 GAP                  | 关联 RSK |
 | ------- | ------------------------------------------------- | ------------------ | -------- | --------------------------------------- | ------------- | ------------------------- | -------- |
@@ -57,6 +57,8 @@
 | TD-016  | `css/` 无规范条目、`marketplace/` 无实现支撑      | Documentation Debt | Medium   | `css/` 228 行、`marketplace/` 176 行    | M1            | GAP-051、GAP-050          | 012      |
 | TD-017  | 依赖方向违规 4 条 + `core ↔ geometry` 运行时环    | Architecture Debt  | High     | `scene`/`css`/`renderer`/`geometry`     | M1            | GAP-036、GAP-049          | 003      |
 | TD-018  | 依赖漏洞审计在当前 registry 下不可执行            | Security Debt      | Medium   | `package-lock.json`、npmmirror          | M0-13 / M8-04 | GAP-022                   | 014      |
+| TD-019  | Legacy builder 迁移残留（flow 已走 pipeline，59 preset 仍 switch） | Architecture Debt | Medium | `src/core/runtime.ts`、`src/scene/semantic-scene.ts` | M1-15 | GAP-008、GAP-001 | 003 |
+| TD-020  | Pattern/Layout/Color 契约名 ↔ field/composition/material 目录名映射 | Domain Debt | Low | `src/field`、`src/composition`、`src/color` | M8-06 | GAP-008 | 003 |
 
 > **`Rendering Debt` 与 `Capacity` 类目的处理**：§9.1 的 `Rendering Debt`（后端一致性 / 资源问题）
 > 在 M0 没有可登记的实例 —— 只有 1 个后端接入运行时，跨后端一致性与 GPU 资源面**尚不存在**
@@ -367,6 +369,38 @@
 - Acceptance Criteria: 存在一次成功的 audit 记录（含 registry 与时间戳），或书面豁免理由。
 - 关联：GAP-022｜RSK-IMP-014
 
+#### TD-019 — Legacy builder 迁移残留（flow 已走 pipeline，59 preset 仍 switch）
+
+- Category: Architecture Debt｜Severity: Medium｜Affected Modules: `src/core/runtime.ts`
+  （`buildScene` switch）、`src/scene/semantic-scene.ts`（`PIPELINE_PRESET_IDS`）
+- Root Cause: M1 垂直切片仅把 `flow` 一个 preset 接入 Semantic Pipeline（`PIPELINE_PRESET_IDS = new Set(['flow'])`），
+  其余 59 个 preset 仍走 legacy 手写 switch 分支，两套构建路径并存。
+- Impact: 双路径带来心智与维护成本；语义生效证据目前仅对 `flow` 成立（GAP-001 部分解除）；
+  非白名单 preset 的 `update/setPreset` 行为不变。
+- Workaround: 白名单外 preset 逐字节保持现状；`buildSceneViaPipeline` 返回 `null` 即回退 legacy，
+  回退成本 = 从集合中删 `'flow'` 或删一处调用。
+- Remediation Plan: **M1-15** 逐个把 legacy builder 迁移进 Pipeline 并从 switch 删除分支，
+  每迁一个补 `preset-baseline` 等价护栏。
+- Target Milestone: M1-15
+- Acceptance Criteria: `PIPELINE_PRESET_IDS` 覆盖全部 60 preset，`buildScene` switch 分支清空，
+  `preset-baseline.test.ts` 与 `semantic-e2e.test.ts` 全绿。
+- 关联：GAP-008、GAP-001｜RSK-IMP-003
+
+#### TD-020 — Pattern/Layout/Color 契约名 ↔ field/composition/material 目录名映射
+
+- Category: Domain Debt｜Severity: Low｜Affected Modules: `src/field`（Pattern）、
+  `src/composition`（Layout）、`src/color`+`src/material/color`（Color）
+- Root Cause: 目录名冻结（ADR-IMP-009 §C1）使契约语义名（Pattern / Layout / Color）
+  与既有目录名（field / composition / material）不一致，靠 `stage.ts`/`ADR-IMP-010/011/012` 桥接。
+- Impact: 新人需查表才能对应「六层 ↔ 目录」；`ColorConfig` 权威定义在 `src/color` 但经
+  `material/types` re-export，存在双入口认知负担。
+- Workaround: 各层 `stage.ts` 顶部注释 + ADR-IMP-010/011/012 记录映射；`src/color/index.ts`
+  仅 re-export，不复制实现。
+- Remediation Plan: **M8-06** 命名/目录收口评审时决定是否重命名或维持映射（重命名受公共 API 快照约束）。
+- Target Milestone: M8-06
+- Acceptance Criteria: 文档化单一映射表并让消费者无歧义；或经批准完成目录改名且快照零破坏。
+- 关联：GAP-008｜RSK-IMP-003
+
 ## 3. 分布与自检
 
 由脚本产出，不手写：
@@ -405,17 +439,17 @@ ID 范围=1..18 缺号=无 / 重复 ID=无
 | ② 无不可接受的数据损坏风险 | 成立           | 无持久化写入面；`destroy()` 路径已有测试覆盖                                                               |
 | ③ 无不可控的资源泄漏       | **不可判定**   | 无浏览器/GPU 运行环境（TD-007）；内存指标未用 `--expose-gc`（GAP-048）→ 故 M0 不声称「无泄漏」             |
 | ④ 无严重安全问题           | **不可判定**   | TD-018：`npm audit` 在现有 registry 下 404，无法取得漏洞清单；缓解事实是零运行时依赖                       |
-| ⑤ 有明确责任和修复计划     | 成立           | 18 条均有 `Target Milestone` + `owner` + 关联 GAP/RSK                                                      |
+| ⑤ 有明确责任和修复计划     | 成立           | 20 条均有 `Target Milestone` + `owner` + 关联 GAP/RSK                                                      |
 | ⑥ 有可行的临时缓解方案     | 成立           | 每条 `Workaround` 非空（护栏测试 / 显式声明 / 归档证据）                                                   |
 | ⑦ 不阻断关键产品能力       | **不成立**     | TD-001/006/011 直接阻断 M1 语义管道、M2 Render Graph、M4 Worker —— 这正是 M0 必须先建基线与 Backlog 的理由 |
 
 > **诚实结论**：§9.4 的七条**并非全部满足**（③④ 不可判定、⑦ 明确不成立）。
-> 因此本登记册的 18 条债务**不构成「可接受带入 2.0 的债务」**，而是
+> 因此本登记册的 20 条债务**不构成「可接受带入 2.0 的债务」**，而是
 > 「M1～M8 的强制偿还清单」——已按 E-6 逐条映射到 WP 与验收条件。
 
 ## 5. 与其他文档的关系
 
-- **TD → GAP**：18 条全部有 GAP 锚点（§1 表第 7 列），无孤立债务条目。
+- **TD → GAP**：20 条全部有 GAP 锚点（§1 表第 7 列），无孤立债务条目。
 - **TD → RSK**：§1 表第 8 列；`risks.md` §5 给出反向映射。
 - **TD → F-1 禁止清单**：TD-002、TD-006、TD-011、TD-012、TD-017、TD-001、TD-004
   共 7 条显式写明「M0 禁止改动依据」，即 F-1 的条目来源。

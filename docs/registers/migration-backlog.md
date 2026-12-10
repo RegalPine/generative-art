@@ -175,13 +175,13 @@ RESULT: PASS
 | GAP-006 | setPreset() 空实现。 | High / P0 | M1-13（依赖 M1-09、M1-10、M1-11）。 | GAP-001 | 切换后场景实际变化，或按 GAQ-00-01 §3.5 改为显式抛 NotImplemented（M0 禁止改行为 → F-1「setPreset 实现」条目）。 | M |
 | GAP-007 | Preset Schema 未被运行时消费。 | High / P0 | M1-16、M2-01。 | — | 删除 switch (presetId)，preset 成为唯一输入；C-3 基线测试保持 60/60 通过。 | L |
 | GAP-008 | 目标六层缺 Pattern / Layout / Color。 | High / P0 | ADR-IMP-009（F-6） → M1-03、M1-04、M1-06、M1-07。 | — | ADR-IMP-009 定稿，且 src/ 目录名在 M0/M1 保持不变（计划硬约束）+ 提供映射表。 | L |
-| GAP-025 | 4 份语义模型 + 5 份 renderer 联合 + 2 份 PresetConfig 重复定义。 | High / P0 | M1-01。 | GAP-012 | docs/adr/ADR-IMP-011（领域类型归属）落地 + 重复定义清单归零。 | M |
+| GAP-025 | 4 份语义模型 + 5 份 renderer 联合 + 2 份 PresetConfig 重复定义。 | High / P0 | M1-01。 | GAP-012 | docs/adr/ADR-IMP-011（领域类型归属）落地 + 重复定义清单归零。 | —（M0 已闭环） |
 | GAP-033 | seed 默认 Date.now()，默认路径不可复现。 | High / P0 | M1-01、M1-11。 | — | 默认 seed 固定（或显式 random 开关），M0 禁止改默认值（F-1「seed 默认值变更」条目）。 | M |
 | GAP-036 | 4 条依赖方向违规（scene/css→core/types；canvas2d→material/resolver）。 | High / P0 | M1-01、M2-01、M3-01。 | GAP-049 | C-5 守卫覆盖全部 11 条（当前仅 3 条命中）且违规数归零。 | M |
 | GAP-040 | 51/60 个 preset 与 seed 完全无关（确定性声明名不副实）。 | High / P0 | M1-16、M2-01（与 Semantic Pipeline 同批）。 | — | 每个 preset 的输出对 seed 敏感且有区分力断言；M0 禁止修（会改变 51 个 preset 的公共可观察输出，违反 ADR-IMP-024）。 | L |
 | GAP-049 | core 双角色 → core ↔ geometry 运行时双向依赖 + core ↔ scene 模块图环路。 | High / P0 | ADR-IMP-009 → M1-01、M1-02。 | — | core 角色拆分或显式允许清单 + C-5 pattern 覆盖 core/math/core/seed。 | L |
 | GAP-011 | PresetRegistry.getAll() 声明未实现。 | Medium / P1 | M1-16（加 implements + getAll()）。 | — | implements 存在且 getAll() 返回 60 项；C-1 快照同步更新。 | M |
-| GAP-012 | 领域模型重复定义（两处 PresetConfig）。 | Medium / P1 | M1-01。 | GAP-025 | 仅存一处定义，另一处为 re-export 或别名，且 public-api 快照无未声明删除。 | M |
+| GAP-012 | 领域模型重复定义（两处 PresetConfig）。 | Medium / P1 | M1-01。 | GAP-025 | 仅存一处定义，另一处为 re-export 或别名，且 public-api 快照无未声明删除。 | —（M0 已闭环） |
 | GAP-024 | clamp01(NaN) 返回 NaN，归一化不保证有限值。 | Medium / P1 | M1-01。 | — | 显式契约（抛错或回落默认值）+ 单元测试覆盖 NaN/Infinity。 | M |
 | GAP-026 | 12 个真·零引用 barrel 且已漂移（计划原称 8 个）。 | Medium / P1 | M1-02。 | — | 逐个 barrel 有「删除/保留」决议，且 C-1 快照测试保持零漂移。 | M |
 | GAP-034 | stop() 后 start() 静默失败，无重启能力。 | Medium / P1 | M1-10。 | — | 重启路径有明确契约（新增合法迁移或抛错），且 core.test.ts 同步更新。 | M |

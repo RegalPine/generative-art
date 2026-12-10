@@ -3,10 +3,10 @@
   "entries": {
     ".": {
       "file": "src/index.ts",
-      "total": 376,
+      "total": 392,
       "byCategory": {
-        "type": 144,
-        "value": 231,
+        "type": 156,
+        "value": 235,
         "both": 1
       },
       "names": [
@@ -230,7 +230,13 @@
           "name": "ColorConfig",
           "flagBits": 64,
           "category": "type",
-          "declaredIn": "src/material/types.ts"
+          "declaredIn": "src/color/types.ts"
+        },
+        {
+          "name": "ColorStageOutput",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/domain/outputs.ts"
         },
         {
           "name": "compareVersions",
@@ -503,6 +509,12 @@
           "declaredIn": "src/core/seed.ts"
         },
         {
+          "name": "createSemanticPipeline",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/pipeline/pipeline.ts"
+        },
+        {
           "name": "createShadow",
           "flagBits": 16,
           "category": "value",
@@ -669,6 +681,12 @@
           "flagBits": 64,
           "category": "type",
           "declaredIn": "src/composition/types.ts"
+        },
+        {
+          "name": "deriveStageSeed",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/domain/seed.ts"
         },
         {
           "name": "destroyCanvasAdapter",
@@ -911,6 +929,12 @@
           "declaredIn": "src/geometry/types.ts"
         },
         {
+          "name": "GeometryStageOutput",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/domain/outputs.ts"
+        },
+        {
           "name": "getPerformanceConstraints",
           "flagBits": 16,
           "category": "value",
@@ -1067,6 +1091,12 @@
           "declaredIn": "src/renderer/webgpu/pipeline.ts"
         },
         {
+          "name": "LayoutStageOutput",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/domain/outputs.ts"
+        },
+        {
           "name": "lerp",
           "flagBits": 16,
           "category": "value",
@@ -1175,6 +1205,12 @@
           "declaredIn": "src/material/stack.ts"
         },
         {
+          "name": "MaterialStageOutput",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/domain/outputs.ts"
+        },
+        {
           "name": "mergeResponsiveConfig",
           "flagBits": 16,
           "category": "value",
@@ -1235,6 +1271,12 @@
           "declaredIn": "src/motion/additional.ts"
         },
         {
+          "name": "MotionStageOutput",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/domain/outputs.ts"
+        },
+        {
           "name": "MotionState",
           "flagBits": 64,
           "category": "type",
@@ -1293,6 +1335,12 @@
           "flagBits": 32,
           "category": "value",
           "declaredIn": "src/field/operations.ts"
+        },
+        {
+          "name": "normalizeSemantic",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/domain/semantic.ts"
         },
         {
           "name": "normalizeSemanticConfig",
@@ -1385,6 +1433,12 @@
           "declaredIn": "src/preset/version.ts"
         },
         {
+          "name": "PatternStageOutput",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/domain/outputs.ts"
+        },
+        {
           "name": "PerformanceConstraints",
           "flagBits": 64,
           "category": "type",
@@ -1419,6 +1473,18 @@
           "flagBits": 64,
           "category": "type",
           "declaredIn": "src/tools/perf-panel/index.ts"
+        },
+        {
+          "name": "PipelineError",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/domain/errors.ts"
+        },
+        {
+          "name": "PipelineMode",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/pipeline/pipeline.ts"
         },
         {
           "name": "Plugin",
@@ -1902,9 +1968,27 @@
         },
         {
           "name": "SemanticArtConfig",
-          "flagBits": 64,
+          "flagBits": 524288,
           "category": "type",
           "declaredIn": "src/core/types.ts"
+        },
+        {
+          "name": "SemanticLayerId",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/domain/seed.ts"
+        },
+        {
+          "name": "SemanticParameters",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/domain/semantic.ts"
+        },
+        {
+          "name": "SemanticStage",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/domain/stage.ts"
         },
         {
           "name": "semanticToCSSVariables",
@@ -1941,6 +2025,18 @@
           "flagBits": 32,
           "category": "value",
           "declaredIn": "src/geometry/spline.ts"
+        },
+        {
+          "name": "StageContext",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/domain/stage.ts"
+        },
+        {
+          "name": "StageResult",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/domain/stage.ts"
         },
         {
           "name": "SubtractField",
@@ -2293,7 +2389,7 @@
   },
   "capabilityMarkers": {
     "@deprecated": 0,
-    "@experimental": 4,
+    "@experimental": 3,
     "@internal": 0
   }
 }

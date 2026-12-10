@@ -433,3 +433,24 @@ export type {
   PresetCacheEntry,
   MarketplaceAPI,
 } from './marketplace'
+
+// ─── Semantic Pipeline (M1 core runtime / DAG) ───────────────────────────────
+// Minimal curated public surface for the Semantic Pipeline. Per-layer
+// `create*Stage` factories and `*StageInput` stay in their directory barrels
+// (internal wiring), deliberately not re-exported here.
+export { normalizeSemantic, deriveStageSeed, PipelineError } from './domain'
+export { createSemanticPipeline } from './pipeline'
+export type {
+  SemanticParameters,
+  SemanticLayerId,
+  StageContext,
+  StageResult,
+  SemanticStage,
+  GeometryStageOutput,
+  PatternStageOutput,
+  LayoutStageOutput,
+  MotionStageOutput,
+  ColorStageOutput,
+  MaterialStageOutput,
+} from './domain'
+export type { PipelineMode } from './pipeline'

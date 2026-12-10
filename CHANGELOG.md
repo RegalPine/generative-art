@@ -16,6 +16,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased] — M1 Core Runtime 与语义贯通（垂直切片，尚未发布）
+
+> 本切片把 `flow` 一个 preset 端到端接入 Semantic Pipeline，使**语义参数首次真正改变画面**
+> （闭合第一优先级 GAP-001 的 flow 侧）。其余 59 个 preset 仍走 legacy `buildScene` switch，
+> 逐字节行为不变（回退成本 = 从 `PIPELINE_PRESET_IDS` 删 `'flow'`）。GAP-002/006/008/012/024/025 相应推进。
+
+### Added
+
+- 领域契约单一来源 `src/domain/`：`SemanticParameters`（8 字段权威）、`normalizeSemantic`
+  （非有限值 NaN/Infinity 回落 0.5 → GAP-024）、顺序无关子种子 `deriveStageSeed`、Stage 契约
+  （`SemanticStage`/`StageContext`/`StageResult`）、`PipelineError`。
+- 执行模型 `src/pipeline/`：`createSemanticPipeline` —— 真实 DAG（拓扑排序，非固定数组）、
+  `FULL`/`INCREMENTAL`、事务式提交（浅拷贝 + `Object.freeze`，失败/取消保留旧结果）、`AbortSignal`
+  取消、按声明输入 + 上游 `outputHash` + `stageSeed` + `version` + `tier` 的缓存键（GAP-002 前半）。
+- Color 层契约所有者 `src/color/`（`ADR-IMP-012 §6`）：`ColorConfig` 权威定义 + re-export
+  `../material/color`，`ColorStage` 输出解析后颜色/luminance plain data。
+- 六层 Stage 适配器（`stage.ts`）：geometry/field(Pattern)/composition(Layout)/motion/material，
+  输出全部为可 hash 的 plain data；`src/scene/semantic-scene.ts` 为全仓唯一 `drawCommands` 生产点。
+- 公共 API 追加最小公开面：值 `createSemanticPipeline`、`PipelineError`、`normalizeSemantic`、
+  `deriveStageSeed`；类型 `SemanticParameters`/`SemanticLayerId`/`StageContext`/`StageResult`/
+  `SemanticStage`/`PipelineMode` + 六层 `*StageOutput`。零删除；快照 type-only 差 144 → 156。
+- 测试：`domain`/`pipeline`/`equivalence`/六层 `stages`/`semantic-e2e`（flow 端到端单调性 + 确定性
+  + 与 legacy 结构等价）。
+
+### Changed
+
+- **`flow` 现由语义驱动**：`update(config)` 对 `committedSemantic` 逐字段变更检测 → 事务式重建 Scene；
+  `density` 等语义参数改变 `layers`/`drawCommands` 数量（GAP-001 机器证据 = `semantic-e2e.test.ts`）。
+- **`setPreset(id)` 真实生效**：已注册 preset 更新并 `rebuild()`；未注册抛 `PipelineError('PRESET_NOT_FOUND')`
+  （原为静默空实现 → GAP-006）。
+- `SemanticArtConfig` 改为对 `SemanticParameters` 的映射别名、`PresetConfig` 收敛为单一来源别名
+  （GAP-012/025），四层内联语义投影引用 `SemanticParameters`；公共符号名不删，仅换源。
+
+---
+
 ## [0.1.0] — 2026-12-10（M0 基线冻结点，尚未发布）
 
 M0 的目标是「可信基线 + 冻结决策」，**零运行时行为变更**（边界由 `docs/adr/ADR-IMP-024.md` 定义，

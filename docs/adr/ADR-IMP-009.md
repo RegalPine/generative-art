@@ -161,6 +161,7 @@ Field / Layout / Color 的具体归属分别由 **ADR-IMP-010 / 011 / 012** 决�
 | 4    | `docs/specs/KNOWN-ISSUES.md` 登记 GAQ-00-01 §4.4 待修订 | M0（F-2）     |
 | 5    | `migration-backlog.md` 按 §10 映射表归类 M1 各 WP       | M0（E-6）     |
 | 6    | M1-01/03/04/06 依映射表建立契约（不动目录）             | M1            |
+| 7    | 实现位置：`src/domain/` 契约 + 六层 `src/{geometry,field,composition,motion,color,material}/stage.ts` + `src/scene/semantic-scene.ts`（`PIPELINE_PRESET_IDS` 仅 flow），见 CHANGELOG `[Unreleased]` | **M1 已完成（flow）** |
 
 ## 12. Verification Criteria
 

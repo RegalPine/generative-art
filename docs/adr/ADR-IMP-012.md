@@ -139,6 +139,7 @@ lint 0 error-14 warning / test 9 files-127 passed / 产物 14 个（全部保持
 | 4    | `src/color/` 契约 + re-export 落地                              | M1-06     |
 | 5    | `ColorConfig` 从 `material/types.ts` 迁出                       | M1-06     |
 | 6    | `canvas2d.ts:21` 改为依赖 Color/Material 契约                   | M3        |
+| 7    | 实现位置（M1-06 flow）：`src/color/{types,index,stage}.ts`（types 权威 + index 仅 re-export + `ColorStage`），`src/material/types.ts` 改为 re-export `ColorConfig`；`src/index.ts` 导出 `ColorStageOutput` | **M1 已完成（flow）** |
 
 ## 12. Verification Criteria
 
