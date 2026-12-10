@@ -1,12 +1,13 @@
 [
   {
     "dir": "renderer",
-    "files": 23,
-    "lines": 3413,
-    "exportedSymbolNames": 180,
+    "files": 25,
+    "lines": 3637,
+    "exportedSymbolNames": 187,
     "deps": [
       "geometry",
-      "material"
+      "material",
+      "render-graph"
     ],
     "barrels": [
       "src/renderer/index.ts"
@@ -125,7 +126,7 @@
     "barrels": [
       "src/render-graph/index.ts"
     ],
-    "importedByFiles": 2
+    "importedByFiles": 3
   },
   {
     "dir": "material",

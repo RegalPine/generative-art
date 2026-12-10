@@ -82,8 +82,19 @@ export function negotiateCapabilities(
   }
 }
 
-/** Auto-detect best renderer based on browser capabilities */
+/** Cached result of the (DOM-touching) browser capability probe; detection is stable for a page lifetime. */
+let bestRendererCache: 'webgpu' | 'webgl' | 'canvas2d' | undefined
+
+/** Auto-detect best renderer based on browser capabilities (result is memoized). */
 export function detectBestRenderer(): 'webgpu' | 'webgl' | 'canvas2d' {
+  // Memoize so repeated selection does not re-run `createElement('canvas') + getContext`
+  // every frame/init. Behavior is unchanged; in node (no DOM) this stably resolves 'canvas2d'.
+  if (bestRendererCache) return bestRendererCache
+  bestRendererCache = probeBestRenderer()
+  return bestRendererCache
+}
+
+function probeBestRenderer(): 'webgpu' | 'webgl' | 'canvas2d' {
   // Check WebGPU
   if (typeof navigator !== 'undefined' && 'gpu' in navigator) {
     return 'webgpu'
