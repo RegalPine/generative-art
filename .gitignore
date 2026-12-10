@@ -16,4 +16,9 @@ coverage/
 
 # docs/baseline/**/derived/ 下的 .py 工具被 importlib / 直接执行时会生成字节码缓存，
 # 属工具副产物而非证据（B-3 提交2 复跑 negative-control-audit.py 时实测产生）。
+# M7-01 跨环境测试平台（tests/ 子包）产物 —— 非证据、可重生，勿入库。
+# node_modules/ 已在上方覆盖 tests/node_modules/。
+tests/test-results/
+tests/playwright-report/
+tests/browser/.out/
 __pycache__/

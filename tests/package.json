@@ -1,0 +1,16 @@
+{
+  "name": "@regalpine/generative-art-browser-tests",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "description": "M7-01 cross-environment / browser test harness (isolated sub-package; NOT part of the published package or root devDependencies).",
+  "scripts": {
+    "test": "playwright test",
+    "test:report": "playwright show-report"
+  },
+  "//": "Deps are intentionally isolated here so src/extension/m6.conformance.test.ts FROZEN_DEV_DEPS (root, 9 items) and root package-lock.json stay untouched. See docs/testing/TEST_ARCHITECTURE.md §2.",
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "esbuild": "^0.24.0"
+  }
+}

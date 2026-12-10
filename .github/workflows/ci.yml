@@ -165,3 +165,44 @@ jobs:
             docs/baseline/2026-12-09/perf-baseline.json
             docs/baseline/2026-12-09/perf-environment.md
           if-no-files-found: warn
+
+  # ---------- 非阻塞：M7-01 跨环境测试平台底座（浏览器 lane，尚未转门禁）----------
+  # 依 IMPLEMENTATION_PLAN §13.7「浏览器测试环境不稳定 → 隔离，不以 Flaky 过门禁」。
+  # 与上面 typecheck:test / perf 同构：continue-on-error，绝不影响 quality 阻塞门禁。
+  # 依赖隔离在 tests/ 子包（root devDeps 仍 9 项、FROZEN_DEV_DEPS 不受影响）。
+  # 转正式阻塞门禁 = M7-11；远端首次绿跑仍受 GAP-022 阻塞。
+  browser-tests:
+    name: browser smoke (Playwright chromium, NOT a gate, M7-01)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # 缓存 Playwright 浏览器，避免每次冷启重下 ~150MB（CI 成本主杠杆）。
+      - name: cache playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-chromium-${{ hashFiles('tests/package-lock.json') }}
+          restore-keys: pw-${{ runner.os }}-chromium-
+      - name: install browser harness deps
+        working-directory: tests
+        run: npm ci
+      - name: install chromium
+        working-directory: tests
+        run: npx playwright install --with-deps chromium
+      - name: run browser smoke
+        working-directory: tests
+        run: npm test
+      - name: upload playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: tests/playwright-report
+          if-no-files-found: warn
+          retention-days: 14
