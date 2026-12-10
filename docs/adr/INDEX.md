@@ -28,7 +28,7 @@
 | [014](ADR-IMP-014.md) | 视觉质量归属         | **Proposed** | —          | D2         | 否         | 不决议；归 M5 判据 / M7 实现；禁止用 determinism 冒充视觉证据                                                           |
 | [015](ADR-IMP-015.md) | Preset 8 vs 60       | **Proposed** | —          | D2         | 否         | 不决议；实测冻结为 60（差额 52）；归 M6，前置依赖 014                                                                   |
 | [016](ADR-IMP-016.md) | Scene 承载绘制命令   | Accepted     | 进行中     | D1         | 否         | M2 转正：Option B 过渡 → Option A 终态；命令权威落 `renderer.RenderScene`；批末移除公共 `Scene.drawCommands`（GAP-003） |
-| [017](ADR-IMP-017.md) | 单包 vs Monorepo     | **Proposed** | —          | D2         | 否         | 不决议；倾向单包 + 子路径；归 M6/M8；`dependencies={}` 不得退化                                                         |
+| [017](ADR-IMP-017.md) | 单包 vs Monorepo     | **Accepted** | 沿用现状   | D2         | 否         | M8 裁定单包 + 子路径导出，不迁 Monorepo；`dependencies={}` 不退化；`sideEffects` 隐患核实为非活动缺陷           |
 | [018](ADR-IMP-018.md) | 规范命名与索引       | **Proposed** | **部分**   | D2         | 否         | M0 只建索引（已交付）；重命名 + GAQ-10-05 去重归 M8                                                                     |
 | [019](ADR-IMP-019.md) | 规范冻结批次         | **Proposed** | —          | D1         | 否         | 不执行冻结；第一批枚举合计 **23** vs 计划称 **22**（差额待 G-2 裁定）                                                   |
 | [020](ADR-IMP-020.md) | M0 WP 编号冲突       | Accepted     | 未         | D1         | 是（治理） | 执行 ID = PLAN §6.3 的 M0-01～14；GAQ-12-01 §5.2 **增映射列不改号**                                                     |
@@ -37,8 +37,8 @@
 | [023](ADR-IMP-023.md) | `./styles.css` 处置  | Accepted     | **已实施** | D1         | 是         | 移除幽灵导出；论证**不构成破坏性变更**（从未可解析）                                                                    |
 | [024](ADR-IMP-024.md) | M0 代码改动边界      | Accepted     | **含修正** | **D0**     | 是         | 双层边界（可观察性判据 + 白名单）+ **§6.5 追溯性修正条款**                                                              |
 
-**统计**：`Accepted` 10 份（其中 **已实施** 2 份：022、023；含修正条款 1 份：024）；
-`Proposed` 6 份（014～019）。阻塞 M1 的 009～012 全部 `Accepted` ✓（计划 §6.7 出口条件）。
+**统计**：`Accepted` 11 份（其中 **已实施** 2 份：022、023；含修正条款 1 份：024；017 M8 裁定 Accepted-沿用现状）；
+`Proposed` 5 份（014、015、018、019 + 016 已转 Accepted）。阻塞 M1 的 009～012 全部 `Accepted` ✓（计划 §6.7 出口条件）。
 
 ## 2. 结构约定与可复核性
 

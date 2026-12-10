@@ -1,9 +1,9 @@
-# ADR-IMP-017: 单包 vs Monorepo（Proposed —— 不在 M0 决议，归 M8）
+# ADR-IMP-017: 单包 vs Monorepo（Accepted —— M8 产品化准备批次裁定：单包 + 子路径导出）
 
 ## Metadata
 
-- Status: **Proposed**（M0 仅登记，不作决议）
-- Date: 2026-12-10
+- Status: **Accepted**（M8 裁定：沿用单包 + `exports` 子路径，**不迁 Monorepo**；见 §6）
+- Date: 2026-12-10（Accepted 追记：M8-01 产品化准备批次）
 - Decision Owner: 包发布负责人
 - Reviewers: 架构负责人、Extension 负责人
 - Decision Type: Architecture（仓库与发布形态）
@@ -66,8 +66,27 @@
    Adapter）开工前给出结论**——因为适配器形态是本议题的真实驱动力。
 2. **登记当前形态的量化优势**：`dependencies = {}`、`exports` 2 键、devDeps 9、产物 14 ——
    任何后续方案必须以"不使这些数字退化"为硬约束（C2）。
-3. **给出默认倾向（Option A）但不冻结**：子路径 + `peerDependencies` 是成本最低且与
+3. **给出默认倾向（Option A）但不冻结**：子路径 + `peerDependencies` 是成本最低 且与
    ADR-IMP-022/023 的既有实践一致的方向；正式裁定须待 ADR-IMP-012 的 `src/color/` 边界落地后作出。
+
+### M8 裁定（本批次 Accepted，2026-12 M8-01）
+
+**采用 Option A：沿用单包 + `exports` 子路径导出，不迁 Monorepo。** 依据与边界：
+
+- **驱动力已判定**：M6 已交付 react/vue/wce/auto 四宿主 Adapter，但全部以 `src/adapter/` 源码形态存在，
+  经 `src/index.ts` 出口且**零运行时框架依赖**（框架包由消费者自带）→ 当初设想「适配器塞进单包会强制
+  安装可选依赖」的前提**未成立**，无需以独立包隔离 → Option B（Monorepo）收益消失。
+- **硬约束 C2 保持**：`dependencies`/`peerDependencies`/`optionalDependencies` 仍 `undefined`
+  （`m6.conformance.test.ts:309-314` 锁定），devDeps 仍 9 项 → 单包形态即零依赖优势的最大化，迁 Monorepo
+  反使 GAQ-10-09 版本连续性与 14 产物基线作废（成本不可逆，Reversibility=Difficult）。
+- **子路径纪律**：新增公共子路径（如未来 `./react`）**必须先过 GAQ-10-10 §6.4 Public API Review +
+  ADR-IMP-023 §6**，且会触发 `check-exports-artifacts.mjs` 幽灵声明校验 → 本裁定**不授权**本轮新增子路径
+  （M8 内 `exports` 维持 `.` + `./auto` 两键）。
+- **`sideEffects` 隐患核实（§9 联动）**：`src/preset/registry.ts:65-68` 的 built-in 顶层注册是真实模块副作用；
+  实测 esbuild 严格摇树打包一个仅用 `listPresets` 的消费者，61 个内置 preset 仍完整存活——因 `sideEffects`
+  数组只决定「无导出被引用的整模块是否可丢」，而 `presetRegistry`/`listPresets` 导出在入口图中是活的，
+  顶层循环必被保留。故 **`sideEffects` 维持 ADR-IMP-023 V4 的 2 条目（`auto.*`）不改**，隐患判为**非活动缺陷**；
+  若未来出现「某入口仅 `import './dist/…'` 为副作用、不引用任何导出」的用法，须经 ADR 重审再议是否锚定入口。
 
 ## 7. Rationale
 
@@ -103,8 +122,8 @@
 ## 12. Verification Criteria
 
 - **V1**：M0 结束时 `dependencies` 仍为 `{}`、`exports` 仍为 2 键（可用 `node -e` 断言）。
-- **V2**：本文件 `Status: **Proposed**` 且 §6 指向 M6/M8。
-- **V3**：M1～M5 未出现任何 workspace 配置文件（`pnpm-workspace.yaml`、`packages/`）。
+- **V2**：本文件 `Status: **Accepted**` 且 §6 已给出单包裁定（M8 批次）；`exports` 仍为 `.` + `./auto` 两键、无 workspace 配置。
+- **V3**：M1～M8 未出现任何 workspace 配置文件（`pnpm-workspace.yaml`、`packages/`）。
 
 ## 13. Risks
 
@@ -115,7 +134,10 @@
 
 - 触发重审：① M6 开工；② ADR-IMP-012 的 `src/color/` 边界落地；③ 出现需要 peerDependencies 的需求。
 - 状态历史：`Proposed`（2026-12-10，M0 计划 F-6 建档，变更人：包发布负责人，
-  依据计划 §57「017 归 M8」）。**未批准，亦未实施。**
+  依据计划 §57「017 归 M8」）→ **`Accepted`**（M8-01 产品化准备批次，裁定 §6「单包 + 子路径导出，不迁
+  Monorepo」）。触发条件 ①②（M6 已交付四宿主、`src/color/` 已建）已满足；③（peerDependencies）经核实**未出现**
+  （Adapter 零框架依赖）→ 采 Option A。**决策已定，实施沿用现状（无需改 package.json / 构建）**；Monorepo 迁移
+  与新增子路径 = 只有维护者能批准的裁定级改动。
 
 ## 15. References
 
