@@ -29,8 +29,16 @@
 
 ## 快速开始
 
+> ⚠ **本包尚未发布到 npm**（`npm view @regalpine/generative-art versions` 返回 `E404`，取证见
+> `docs/baseline/2026-12-09/00-npm-publish-status.md`）。`npm install @regalpine/generative-art`
+> 现在会失败；发布属 M8-08。安装方式按下面两种之一。
+
 ```bash
-npm install @regalpine/generative-art
+# 方式一：从 GitHub 安装（当前唯一可用的远程安装路径）
+npm install github:RegalPine/generative-art
+
+# 方式二：本地构建后安装（需先 `npm ci && npm run build`）
+npm pack && npm install ./regalpine-generative-art-0.1.0.tgz
 ```
 
 ```typescript
@@ -162,7 +170,7 @@ canvas {
 | `./auto` 的 DOM 初始化行为未验证 | 导出已修复，端到端行为缺浏览器证据 | GAP-041 → M6-16 |
 | 无图像比较型视觉回归 | 原 `visual-regression.test.ts` 已更名，真实回归待建 | GAP-016 → M7-07 |
 | 无 CI/CD 与发布流水线 | 本地脚本齐备，远端门禁未建 | GAP-022 → G-1 / M8-07 |
-| 仓库缺 `LICENSE` 文件 | `package.json` 声明 MIT 但文件不存在（需主体决策） | GAP-018 → B-3 待决 |
+| `LICENSE` 已就位但包**从未发布** | MIT 全文（版权主体 `RegalPine`），`npm pack --dry-run` 的 17 个文件含 `LICENSE`；registry 侧仍返回 `E404` | GAP-018 / GAP-038 已闭合（B-3 提交2）→ 实际发布属 M8-08 |
 | 60 个 preset 中仅 9 个读取 `seed` | 其余确定性来自固定参数，与「Seed 体系」表述有差距 | GAP-040 → M1-16 |
 
 ## API 文档
@@ -215,4 +223,4 @@ src/
 
 ## License
 
-MIT
+MIT © RegalPine —— 全文见 [LICENSE](./LICENSE)（M0 / B-3 提交2 落地，此前该文件缺失，见 GAP-018）。

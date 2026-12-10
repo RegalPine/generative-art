@@ -5,9 +5,71 @@ All notable changes to `@regalpine/generative-art` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+> **版本口径声明**（2026-12-10，M0 / B-3 提交2；闭合 GAP-018、GAP-038）
+>
+> 本包**从未发布到 npm registry**：`npm view @regalpine/generative-art versions` 返回 `E404`
+> （取证 `docs/baseline/2026-12-09/00-npm-publish-status.md` §2）。因此本文下方的 `[2.0.0]` 与
+> `[1.0.0]` 两节记录的是**设计里程碑声明，不是发布历史** —— 其中列出的能力（WebGPU、Worker、
+> 后期处理、Marketplace 等）在 M0 期间**没有浏览器侧运行证据**，能力现状一律以
+> `docs/registers/capability-matrix.md` 的判定为准。首个真实版本号取 `0.1.0`，与 `package.json`
+> 一致。历史节原文保留不删，是为了不销毁既有开发记录；但任何人不得据此判断发布序列或成熟度。
+
 ---
 
-## [2.0.0] — 2026-10-07
+## [0.1.0] — 2026-12-10（M0 基线冻结点，尚未发布）
+
+M0 的目标是「可信基线 + 冻结决策」，**零运行时行为变更**（边界由 `docs/adr/ADR-IMP-024.md` 定义，
+等价性由 `docs/baseline/2026-12-09/evidence/tools/check-dist-ast-equivalence.mjs` 与
+`check-exports-artifacts.mjs` 证明；口径见 `docs/governance/wp-tracker.md` §5.12）。
+
+### Added
+
+- `LICENSE`：MIT 全文，版权主体 `RegalPine`（此前 `package.json` 声明 MIT 但文件不存在）
+- 治理基础设施：`docs/governance/wp-tracker.md`、`labels.md`、`.github/ISSUE_TEMPLATE/wp-task.md`、
+  7 个治理校验器（`tally-{gaps,debt,risks,capability,adrs}` 等）、本地等价 CI
+  `.github/workflows/ci.yml`（**未在远端运行过** → GAP-022）
+- 测试基线：导出面快照 `src/public-api.snapshot.test.ts`、`auto` 入口契约、preset 事实基线、
+  `tsconfig.test.json` + `npm run typecheck:test`、ESLint 依赖方向守卫、node 侧 stub-ctx 渲染路径
+  harness 与 4 场景性能基线 → `npm run test` 实测 9 files / 127 passed
+- 决议与台账：`docs/adr/ADR-IMP-009.md`～`024.md`（16 份）、`docs/registers/` 四册
+  （architecture-gaps 56 条 / risks / technical-debt / migration-backlog）、
+  `docs/gates/G0-decision-record.md`、`docs/baseline/2026-12-09/` 取证报告集
+- `.nvmrc`（Node 24.13.0）与 `.git-blame-ignore-revs`
+
+### Changed
+
+- `package.json`：`version` `0.0.0` → `0.1.0`；补 `repository.url` 与 `author`（取自 git 元数据）
+- `src/auto.ts`：由空实现改为 re-export `autoInit`（GAP-010，依据 ADR-IMP-022）
+- `src/visual-regression.test.ts` → `src/determinism.test.ts`：原名声称做图像比较而实际没有（GAP-016）
+- `src/core/runtime.ts`：删除 75 个未使用导入导致的 lint error（零行为变化）
+- 全量 Prettier 格式化，隔离为单个 `style:` 提交以免污染 blame
+
+### Removed
+
+- `package.json` 的 `./styles.css` 幽灵导出：该产物从未被构建出来（GAP-009，依据 ADR-IMP-023）
+
+### Fixed
+
+- `package-lock.json` 的 7 个残缺平台可选依赖条目 → `npm ci` 恢复可用（GAP-039；**根因未查明、
+  未跨平台验证**，仍保留观察）
+- README 的规模/能力数字全部替换为实测值并标注取证出处，新增「已知限制」章节（GAP-017）
+- `docs/API_REFERENCE.md` 被删除造成的 README 坏链与规范断链（GAP-035）
+
+### 已知限制（M0 明确不做）
+
+- 视觉回归（GAQ-09-07）= **Missing**，M7-07 交付；浏览器 / 集成层测试同样缺位
+- `npm run test` 仍包含墙钟敏感的 `perf.bench.test.ts`（GAP-028，计划 D-5 禁止改 `vitest.config.ts`）
+- **51/60 个 preset 与 `seed` 完全无关**（GAP-040，确定性声明名不副实）、
+  React / Vue Adapter 非组件实现（GAP-019）
+- 逐条待裁决见 `docs/gates/G0-decision-record.md` §13
+
+---
+
+## [2.0.0] — 2026-10-07 ｜ 历史声明（未发布，能力未验证）
+
+> 本节及下一节写于 npm 发布之前，记录的是当时的**计划里程碑**。其中 WebGPU / Worker /
+> `OffscreenRenderer` / 后期处理 / Marketplace 等条目的运行时行为在 M0 未取得浏览器侧证据
+> （见 `capability-matrix.md` 与 GAP-016、GAP-019、GAP-040）。不得据此判断本包曾发布过 2.0.0。
 
 ### Added
 
@@ -50,7 +112,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [1.0.0] — 2026-10-07
+## [1.0.0] — 2026-10-07 ｜ 历史声明（未发布，能力未验证）
+
+> 同上：本节是里程碑声明。其中「8 built-in presets」与实测的 60 个 preset 定义 / 8 个具名导出不等价
+> （`docs/baseline/2026-12-09/public-api-inventory.md`），且 `Renderer Layer` 条目的运行时行为未取证。
 
 ### Added
 
@@ -153,7 +218,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [0.0.0] — Project Initialization
+## [0.0.0] — Project Initialization（占位版本，从未发布）
+
+> `package.json` 长期停在脚手架默认值 `0.0.0`。M0 / B-3 提交2 起改为 `0.1.0`，本节保留为脚手架记录。
 
 - Project scaffold (tsup, vitest, eslint, TypeScript strict)
 - ESM + CJS dual format build

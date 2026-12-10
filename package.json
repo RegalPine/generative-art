@@ -1,6 +1,6 @@
 {
   "name": "@regalpine/generative-art",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "A Web-based generative geometric art visual engine",
   "type": "module",
   "main": "./dist/index.cjs",

@@ -1,0 +1,178 @@
+B-3 提交2 取证 (由 collect-b3-evidence.sh 生成, 勿手工编辑)
+HEAD=a7e3a45  branch=main  自基线起提交数=34
+node=v24.13.0  npm=11.6.2
+工作区未提交项 (采集时点):
+ M CHANGELOG.md
+ M package.json
+?? LICENSE
+?? docs/baseline/2026-12-09/evidence/B-3/
+
+### 1. 包元数据三要素
+version=0.1.0
+license 字段=MIT
+repository.url=https://github.com/RegalPine/generative-art.git
+author=Qingsong Wang <wangqingsong0624@gmail.com>
+files[]=dist,README.md,LICENSE
+LICENSE 文件存在=yes  行数=21  首行=MIT License  版权行=Copyright (c) 2026 RegalPine
+MIT 关键条款命中数 (授权段 / 保留声明段 / 免责段, 期望各 1):
+  grant=1  condition=1  as_is=1
+
+### 2. npm pack --dry-run (GAP-018 解除条件的直接证据)
+npm notice
+npm notice 📦  @regalpine/generative-art@0.1.0
+npm notice Tarball Contents
+npm notice 1.1kB LICENSE
+npm notice 10.8kB README.md
+npm notice 5.9kB dist/auto-T10vRhP0.d.cts
+npm notice 5.9kB dist/auto-T10vRhP0.d.ts
+npm notice 112.4kB dist/auto.cjs
+npm notice 309.2kB dist/auto.cjs.map
+npm notice 74B dist/auto.d.cts
+npm notice 73B dist/auto.d.ts
+npm notice 112.4kB dist/auto.js
+npm notice 309.2kB dist/auto.js.map
+npm notice 290.5kB dist/index.cjs
+npm notice 779.4kB dist/index.cjs.map
+npm notice 104.0kB dist/index.d.cts
+npm notice 104.0kB dist/index.d.ts
+npm notice 284.4kB dist/index.js
+npm notice 779.4kB dist/index.js.map
+npm notice 2.1kB package.json
+npm notice Tarball Details
+npm notice name: @regalpine/generative-art
+npm notice version: 0.1.0
+npm notice filename: regalpine-generative-art-0.1.0.tgz
+npm notice package size: 552.7 kB
+npm notice unpacked size: 3.2 MB
+npm notice shasum: 971c1de7b896f03898dd7723674d166abaf69124
+npm notice integrity: sha512-kvlQ/x29S1BqC[...]Lv9ewna9WuEjA==
+npm notice total files: 17
+npm notice
+regalpine-generative-art-0.1.0.tgz
+
+### 3. CHANGELOG 版本节与降级标注
+19:## [0.1.0] — 2026-12-10（M0 基线冻结点，尚未发布）
+68:## [2.0.0] — 2026-10-07 ｜ 历史声明（未发布，能力未验证）
+115:## [1.0.0] — 2026-10-07 ｜ 历史声明（未发布，能力未验证）
+221:## [0.0.0] — Project Initialization（占位版本，从未发布）
+标注「历史声明（未发布，能力未验证）」的节数=2
+「M0 基线冻结点」条目存在=yes
+
+### 4. README 的 LICENSE 链接是否仍为坏链
+6:[![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
+本地文件存在性: LICENSE 存在 → 相对链接可解析
+
+### 5. 五项基线复跑 (M0 零行为变更断言)
+--- npm run typecheck ---
+exit=0
+
+> @regalpine/generative-art@0.1.0 typecheck
+> tsc --noEmit
+
+--- npm run lint ---
+exit=0
+  77:7  warning  Unexpected console statement  no-console
+  78:7  warning  Unexpected console statement  no-console
+  80:7  warning  Unexpected console statement  no-console
+
+✖ 14 problems (0 errors, 14 warnings)
+
+--- npm run format:check ---
+exit=0
+
+> @regalpine/generative-art@0.1.0 format:check
+> prettier --check "src/**/*.ts"
+
+Checking formatting...
+All matched files use Prettier code style!
+--- npm run test ---
+exit=0
+
+ Test Files  9 passed (9)
+      Tests  127 passed (127)
+   Start at  10:44:11
+   Duration  2.19s (transform 2.86s, setup 0ms, collect 6.06s, tests 361ms, environment 2ms, prepare 679ms)
+
+--- npm run build ---
+exit=0
+DTS dist/index.d.ts          101.18 KB
+DTS dist/auto.d.ts           73.00 B
+DTS dist/auto-T10vRhP0.d.ts  4.92 KB
+DTS dist/index.d.cts         101.19 KB
+DTS dist/auto.d.cts          74.00 B
+DTS dist/auto-T10vRhP0.d.cts 4.92 KB
+--- npm run typecheck:test ---
+exit=0
+
+> @regalpine/generative-art@0.1.0 typecheck:test
+> tsc --noEmit -p tsconfig.test.json
+
+
+### 6. 产物与导出面核对
+14
+✓ .#import#default       ./dist/index.js         284401 B
+✓ .#import#types         ./dist/index.d.ts       104022 B
+✓ .#require#default      ./dist/index.cjs        290520 B
+✓ .#require#types        ./dist/index.d.cts      104024 B
+✓ ./auto#import#default  ./dist/auto.js          112382 B
+✓ ./auto#import#types    ./dist/auto.d.ts            73 B
+✓ ./auto#require#default ./dist/auto.cjs         112407 B
+✓ ./auto#require#types   ./dist/auto.d.cts           74 B
+✓ sideEffects      ./dist/auto.cjs
+✓ sideEffects      ./dist/auto.js
+ℹ dist/auto.js 112382 B 且含 autoInit（B-2 re-export 契约成立）
+
+exports 解析路径=8 条（subpath=2 个）｜dist 产物=14 个
+✓ exports × 产物一致性 PASS：声明与发布产物逐条对齐，无幽灵、无漏声明
+check-exports-artifacts exit=0
+
+### 7. 登记册联动 (改判后必须重跑)
+小节数=56 索引行数=56 evidenceIds行数=56
+ID 范围=1..56 缺号=无
+重复 ID=无
+严重性: {"Critical":5,"High":26,"Medium":23,"Low":2}
+优先级: {"P0":22,"P1":27,"P2":7}
+状态: {"deferred":4,"identified":37,"analyzing":1,"resolved":8,"planned":2,"in-progress":4}
+字段缺失小节数=0
+词表违规数=0
+✓ 自检通过
+tally-gaps exit=0
+rows=78 classified=78 unmatched=0
+Missing=18  Implemented=15  Partial=20  Broken=8  Integrated=13  Repaired-in-M0=3  In-progress=1
+✓ 全部行均已归类
+未接入目录=8 行=5019 占比=29.1%（当前 HEAD）｜A-6 基线 4985 / 16408 = 30.4%（锚 5b35032）
+tally-capability exit=0
+小节数=23 索引行数=23
+ID 范围=1..23 缺号=无
+重复 ID=无
+类别分布: {"architecture":6,"compatibility":3,"technical":1,"resource":1,"scope":4,"quality":5,"dependency":1,"delivery":2}
+声明等级分布: {"Critical":2,"High":14,"Medium":7}
+状态分布: {"assessed":2,"treating":9,"monitoring":4,"identified":6,"occurred":1,"closed":1}
+声明与推导等级不一致=5 处
+RSK-IMP-005 高/高=25 推导 Critical ≠ 声明 High
+RSK-IMP-006 高/中=15 推导 High ≠ 声明 Medium
+RSK-IMP-015 高/高=25 推导 Critical ≠ 声明 High
+RSK-IMP-022 高/中=15 推导 High ≠ 声明 Medium
+RSK-IMP-023 高/高=25 推导 Critical ≠ 声明 High
+字段缺失小节数=0
+✓ 自检通过
+tally-risks exit=0
+快照步骤数 = 39（源 sha256 前缀 a8612d73409d）
+§1 行数 = 14｜被引用步骤数 = 39｜无主步骤 = 0
+§2.1 T0 行数 = 18
+
+✓ check-tracker PASS：MR1 表头逐字合规，14 WP 行、39 步骤全覆盖、无幽灵/无主步骤
+check-tracker exit=0
+F-1 清单行数=15（期望 15）
+被禁实现关键词命中：生产路径=0 测量/快照=0
+已跳过的纯格式化 commit=1：113dc56 style: apply prettier (no logic change)（B-6 / PR-16b）
+引用的 GAP id 悬空数=0
+
+RESULT: PASS
+check-forbidden exit=0
+V1 §3 表行数=12 实测分布=Passed with Conditions 4｜Passed 6｜Blocked 2
+V2 实际提交=30 批次加总=30 批次=[3, 10, 2, 1, 11, 3] 引用 sha=30
+V3 §13 声明=21 实际=21
+
+RESULT: PASS —— 决策记录内部一致（§3 计数 / §11 提交对账 / §13 编号）
+check-record-consistency exit=0
