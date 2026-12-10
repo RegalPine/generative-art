@@ -307,6 +307,30 @@ export {
 export type { PerformanceProfile, PerformanceConstraints } from './preset/performance'
 export { negotiatePreset } from './preset/negotiation'
 export type { NegotiationResult } from './preset/negotiation'
+// M6-02 — preset grading by stability (ADR-IMP-015 mechanism only: `PresetSchema` gains no field and
+// `built-in.ts` is untouched, so GAP-007 stays open) plus the version-migration chain.
+export {
+  VERIFIED_PRESET_IDS,
+  BUILT_IN_PRESET_IDS,
+  EXPERIMENTAL_PRESET_IDS,
+  PRESET_STABILITY_SUMMARY,
+  classifyPresetStability,
+  isVerifiedPreset,
+  listPresetsByStability,
+  listPresetSchemasByStability,
+  presetStabilityTable,
+  isGradedPreset,
+} from './preset/stability'
+export {
+  PresetMigrationError,
+  presetMigrationErrorCode,
+  EMPTY_PRESET_MIGRATIONS,
+  createPresetMigrationCatalog,
+  clonePresetData,
+  planPresetMigrations,
+  canMigratePreset,
+  migratePreset,
+} from './preset/migration'
 
 // ─── CSS ─────────────────────────────────────────────────────────────────────
 export {
@@ -325,8 +349,118 @@ export type { ResponsiveBreakpoint, ResponsiveConfig } from './css/responsive'
 // ─── Plugin ──────────────────────────────────────────────────────────────────
 export type { Plugin, PluginMeta, PluginContext, PluginEntry, PluginState } from './plugin/types'
 export type { FieldFactory, MotionFactory, MaterialFactory } from './plugin/types'
-export { pluginRegistry, installPlugin, uninstallPlugin, listPlugins } from './plugin/registry'
+export {
+  pluginRegistry,
+  createPluginRegistry,
+  installPlugin,
+  uninstallPlugin,
+  listPlugins,
+} from './plugin/registry'
 export { registerCustomPreset } from './plugin/register'
+// M6-03 / M6-04 — manifest contract, error model and the rollback-capable lifecycle kernel.
+export {
+  DEFAULT_ENTRY_LIMIT,
+  MAX_ENTRY_LIMIT,
+  manifestFromPlugin,
+  assertPluginManifest,
+  entryLimitOf,
+  declaresPermission,
+  isEngineCompatible,
+  assertEngineCompatible,
+} from './plugin/manifest'
+export {
+  PluginError,
+  PluginInstallError,
+  PluginPermissionError,
+  PluginDependencyError,
+  pluginErrorCode,
+} from './plugin/errors'
+export {
+  PLUGIN_LIFECYCLE_STATES,
+  PLUGIN_LIFECYCLE_TRANSITIONS,
+  canTransitionPlugin,
+  assertPluginTransition,
+  createResourceLedger,
+  createPluginLifecycleManager,
+} from './plugin/lifecycle'
+export type { PluginManifest } from './plugin/manifest'
+
+// ─── Extension (M6-01 / M6-05 / M6-06) ───────────────────────────────────────
+// Curated public surface for the extension system, following the M1/M2 precedent
+// above: the contract types, the state machine, the registry/graph/semver kernels,
+// the permission guard and the diagnostic report are exported; per-index internals
+// (`RangeClause`, `DependencyNodeInput`, `LedgerEntry`, `GuardEvaluation`, …) and the
+// report-shape helpers that only exist to build `gaq.ext-metrics/1`
+// (`extensionEventMetrics`, `eventCountsByKind`) stay in the module barrels.
+// Deliberately type-only here: `Extension`, `ExtensionContext`, `ExtensionManifest`.
+export {
+  EXTENSION_KINDS,
+  STABILITIES,
+  EXTENSION_STATES,
+  SEMVER_EXACT,
+  isExtensionKind,
+  isStability,
+  isExtensionState,
+  isVersionRange,
+  assertManifest,
+  assertDescriptor,
+  descriptorToManifest,
+  copyManifest,
+  freezeManifest,
+  isManifestLike,
+} from './extension/types'
+export {
+  EXTENSION_TRANSITIONS,
+  ALL_EXTENSION_STATES,
+  INITIAL_EXTENSION_STATE,
+  TERMINAL_EXTENSION_STATES,
+  allowedTransitions,
+  canTransitionExtension,
+  isTerminalExtensionState,
+  extensionStateRank,
+  assertExtensionTransition,
+  createExtensionStateTracker,
+} from './extension/states'
+export { ExtensionError, isExtensionError, extensionErrorReason } from './extension/errors'
+export { createExtensionRegistry, assertRegistryResolvable } from './extension/registry'
+export {
+  createDependencyGraph,
+  edgesFromNodes,
+  topoSort,
+  detectCycles,
+  dependencyChainTo,
+  hasRequiredCycle,
+  isCyclicNode,
+} from './extension/graph'
+export {
+  parseSemver,
+  formatSemver,
+  compareSemver,
+  assertSemver,
+  compileRange,
+  satisfiesRange,
+  createRangeMatcher,
+} from './extension/semver'
+export {
+  FORBIDDEN_IMPLICIT_PERMISSIONS,
+  FORBIDDEN_IMPLICIT_DESCRIPTIONS,
+  isForbiddenImplicitPermission,
+  assertGrantable,
+  CONTEXT_PERMISSIONS,
+  GUARDED_MEMBERS,
+  normalizeGrants,
+  evaluatePermission,
+  createPermissionGate,
+  createGuardedContext,
+} from './extension/permissions'
+export {
+  EXTENSION_DIAGNOSTIC_CAPACITY,
+  EXTENSION_HONESTY_STATEMENT,
+  createExtensionDiagnosticSink,
+  buildExtensionDiagnosticReport,
+  extensionMetricViolations,
+} from './extension/diagnostics'
+export type { Extension, ExtensionContext, ExtensionManifest } from './extension/types'
 
 // ─── Adapter ────────────────────────────────────────────────────────────────
 export {
@@ -346,6 +480,106 @@ export {
   isWebComponentRegistered,
   WEB_COMPONENT_TAG,
 } from './adapter/web-component'
+// M6-10 — the upgrade path for custom tags: the lazy class factory and the idempotent define step.
+export {
+  OBSERVED_ATTRS,
+  createWebComponentElement,
+  defineWebComponent,
+} from './adapter/web-component'
+// M6-11 — the shared adapter kernel: 11-state controller, ownership, error contract (§15 verbatim).
+export {
+  ADAPTER_ERROR_CATEGORIES,
+  ADAPTER_ERROR_CODES,
+  AdapterError,
+  adapterErrorCode,
+} from './adapter/contract'
+export {
+  ADAPTER_LIFECYCLE_STATES,
+  ADAPTER_TRANSITIONS,
+  allowedAdapterTransitions,
+  canTransitionAdapter,
+  isTerminalAdapterState,
+  assertAdapterTransition,
+  createAdapterLifecycleController,
+} from './adapter/controller'
+export {
+  ENGINE_OWNERSHIPS,
+  SUPPORTED_ENGINE_OWNERSHIPS,
+  OWNERSHIP_RIGHTS,
+  canDisposeEngine,
+  assertSupportedOwnership,
+  CLEANUP_PHASES,
+  createCleanupLedger,
+  summarizeCleanup,
+} from './adapter/ownership'
+// M6-12 / M6-14 / M6-15 — size & DPR, the event model, the state bridge and the update scheduler.
+export {
+  validateSize,
+  toPhysicalSize,
+  toLogicalSize,
+  buildViewport,
+  DEFAULT_MAX_DPR,
+  readDpr,
+  resolvePixelRatio,
+  createDprProvider,
+  createSizeObserver,
+  withDpr,
+} from './adapter/size-observer'
+export {
+  EVENT_SCHEMA_VERSION,
+  ENGINE_EVENT_DOMAINS,
+  severityOf,
+  domainOf,
+  createEngineEventDispatcher,
+} from './adapter/events'
+export { createStateBridge } from './adapter/bridge'
+export {
+  NON_DISCARDABLE,
+  MERGEABLE,
+  SAMPLEABLE,
+  classOf,
+  NON_MERGEABLE_RESIZE_REASONS,
+  mergeSizeObservation,
+  createUpdateScheduler,
+} from './adapter/scheduling'
+export {
+  REBUILD_FIELDS,
+  LIFECYCLE_FIELDS,
+  semanticSignature,
+  configSignature,
+  mergeSemantic,
+  presetIdOf,
+  diffConfiguration,
+} from './adapter/config-diff'
+// M6-08 / M6-09 — injection-based host bindings. They take the host's own hook objects, so this
+// package still imports neither `react` nor `vue` (and never will via the public entry).
+export { createReactBinding, createRuntimeEngine } from './adapter/react/hooks'
+export { createVueBinding } from './adapter/vue/composables'
+// M6-13 — SSR / hydration minimum surface. `contract.ts`'s fifteen §15.2 codes are unchanged; the
+// SSR-specific failure lives in `AdapterSsrError`.
+export {
+  detectEnvironment,
+  isBrowserEnvironment,
+  isServerEnvironment,
+  assertImportSafe,
+  importLedger,
+  AdapterSsrError,
+  createDeferredSurface,
+  HYDRATION_SCHEMA_VERSION,
+  ADAPTER_STATE_VERSION,
+  ALLOWED_ENVIRONMENT_FIELDS,
+  serializeAdapterState,
+  encodeHydrationPayload,
+  decodeHydrationPayload,
+  hydrateFromSerialized,
+} from './adapter/ssr'
+// Type-only additions stop here: three for the adapter kernel is the whole budget a host binding
+// needs (`AdapterEngineConfig`, `HostHooks`, `HostRef`), plus `PluginManifest`, `PresetRepository`
+// and the three Extension contract types below. `EngineHydrationPayload`, `AdapterHost`,
+// `EnvironmentDescriptor` and every handle a factory returns stay inferable —
+// `ReturnType<typeof serializeAdapterState>`, `Parameters<typeof createAdapterLifecycleController>[0]`
+// — so the type-only gap does not grow beyond those eight.
+export type { AdapterEngineConfig, HostHooks, HostRef } from './adapter/contract'
 
 // ─── Performance ────────────────────────────────────────────────────────────
 export type { PerformanceTier, TierConfig } from './performance/tier'
@@ -433,6 +667,30 @@ export type {
   PresetCacheEntry,
   MarketplaceAPI,
 } from './marketplace'
+// M6-07 — repository abstraction plus the package codec. Importing either never writes the global
+// `presetRegistry`: adoption is only through the caller-triggered `adoptRecord` / `adoptInto`.
+// `PresetLoader` keeps its name, signature and TTL semantics; its cache is now bounded (§ D5).
+export {
+  PresetRepositoryError,
+  presetRepositoryErrorCode,
+  presetContentHash,
+  createInMemoryPresetRepository,
+  createRemotePresetRepository,
+  adoptRecord,
+} from './marketplace/repository'
+export {
+  PACKAGE_FORMAT_VERSION,
+  PACKAGE_LAYERS,
+  PresetPackageError,
+  presetPackageErrorCode,
+  DEFAULT_PACKAGE_LIMITS,
+  layerOfPath,
+  assertPackagePath,
+  packageChecksum,
+  encodePresetPackage,
+  decodePresetPackage,
+} from './marketplace/package'
+export type { PresetRepository } from './marketplace/repository'
 
 // ─── Semantic Pipeline (M1 core runtime / DAG) ───────────────────────────────
 // Minimal curated public surface for the Semantic Pipeline. Per-layer
