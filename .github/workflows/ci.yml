@@ -1,0 +1,164 @@
+# M0-13 / T0-17 —— 最小 CI（计划 G-1）
+#
+# 依据：GAQ-12-03 §6（门禁必须可复现）、计划 G-1 步骤表与「分离 job」要求。
+# 三条来自 M0 执行期的一手约束，全部体现在下面的步骤里：
+#   1. `format:check` 只能在 B-6 之后加入（计划 :152-157 的顺序要求）—— 本文件创建于 B-6 之后，
+#      `16-b6-format-report.md` §5 记录了为什么此前该步骤必红（prettier × no-extra-semi 互斥，GAP-055）。
+#   2. 治理校验器必须**真的有退出码**（`wp-tracker.md` §5.15：5 个脚本曾恒 `exit 0` = 假门禁，已修）。
+#   3. 派生证据必须**断言新鲜**（`wp-tracker.md` §5.16 / GAP-056：B-6 让 16,408 → 17,238 行这类
+#      口径漂移静默发生；重跑生成器后 `git diff` 不空即失败）。
+#
+# 已知阻塞（计划 G-1）：本仓库推送远端需 PAT/SSH，M0 期间 CI 未实际在 GitHub 运行过。
+# 因此本文件的状态记为「已落地未验证」，对应 GAP-022 保持 `blocked`（见 `17-g1-ci-report.md`），
+# 本地等价验证由 `evidence/G-1/` 的逐步实跑输出承担。
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # 安全说明：`${{ … }}` 仅在 GitHub 服务端求值用于分组键，**不进入任何 run: 步骤的 shell**。
+  # 本 workflow 全程未把 event 字段（ref/issue/comment 等）插入命令行，故无注入面；
+  # 后续若新增步骤，必须继续保持「event 字段只经 env: 传递并加引号」的写法。
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------- 阻塞门禁：A-3～A-6 五项 + 导出一致性 + 治理校验器 ----------
+  quality:
+    name: gates (typecheck / lint / format / test / build / governance)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install (npm ci)
+        run: npm ci
+
+      - name: typecheck
+        run: npm run typecheck
+
+      - name: lint
+        # 基线口径：0 error（14 条 warning 为 A-3～A-5 记录的既有项，M0 不擅自清零）
+        run: npm run lint
+
+      - name: format:check
+        run: npm run format:check
+
+      - name: test
+        # 注意：vitest `include` 未改（计划 D-5 禁止），故墙钟敏感的 perf.bench.test.ts
+        # 仍随本步骤运行 —— 这是 GAP-028 已登记的处置限制，环境差异可能导致偶发失败，
+        # 真因排查见下方 perf job 的独立可见性。
+        run: npm run test
+
+      - name: build
+        run: npm run build
+
+      - name: verify exports vs artifacts
+        # 计划 G-1 的「B-1 校验脚本」欠账，现落于 evidence/tools/（见文件头理由）
+        run: node docs/baseline/2026-12-09/evidence/tools/check-exports-artifacts.mjs
+
+      - name: governance validators
+        run: |
+          node docs/baseline/2026-12-09/evidence/tools/check-tracker.mjs
+          node docs/baseline/2026-12-09/evidence/tools/tally-gaps.mjs
+          node docs/baseline/2026-12-09/evidence/tools/tally-debt.mjs
+          node docs/baseline/2026-12-09/evidence/tools/tally-risks.mjs
+          node docs/baseline/2026-12-09/evidence/tools/tally-capability.mjs
+          node docs/baseline/2026-12-09/evidence/tools/tally-adrs.mjs
+          node docs/baseline/2026-12-09/evidence/E-6/check-forbidden.mjs
+
+      - name: derived evidence must be up to date
+        # 重跑全部派生脚本，然后要求工作树干净：证据过期（登记册与派生 JSON 脱节）即 CI 失败。
+        # `docs/specs/INDEX.md` 同属派生产物（KI-10），故一并纳入断言范围；
+        # 其生成链是 scan-spec-index.mjs → spec-index.json → gen-spec-index.py → prettier，
+        # 缺任何一环都会让下一次重跑产生纯排版 diff。
+        run: |
+          node docs/baseline/2026-12-09/evidence/tools/scan-dependencies.mjs
+          node docs/baseline/2026-12-09/evidence/tools/scan-public-api.mjs
+          node docs/baseline/2026-12-09/evidence/tools/scan-spec-index.mjs
+          python3 docs/baseline/2026-12-09/evidence/F-2/gen-spec-index.py
+          npx prettier --write docs/specs/INDEX.md
+          python3 docs/baseline/2026-12-09/evidence/E-6/gen-backlog.py
+          git diff --exit-code docs/baseline docs/registers docs/specs || {
+            echo '::error::派生证据已过期 —— 请提交上方脚本的重跑结果（GAP-056 / KI-10）'
+            git diff --stat docs/baseline docs/registers docs/specs
+            exit 1
+          }
+
+      - name: upload M0 baseline evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m0-baseline-evidence
+          path: docs/baseline/**
+          if-no-files-found: error
+          retention-days: 90
+
+  # ---------- 非阻塞：计划 C-4 明确 typecheck:test 为 non-blocking ----------
+  typecheck-test:
+    name: typecheck:test (observe-only, C-4)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck:test
+
+  # ---------- 非阻塞：计划 D-5 的墙钟基准，环境敏感，不得作为门禁 ----------
+  perf:
+    name: perf (vitest run src/benchmarks, NOT a gate)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # 报告注明：GitHub runner 的 CPU/内存与开发机不可比，本 job 的任何数字都不得写入基线结论
+      - name: run benchmarks (environment-sensitive, non-gating)
+        run: npx vitest run src/benchmarks
+
+  # ---------- 非阻塞：D-4 observe-only 指标留档 ----------
+  perf-baseline:
+    name: perf-baseline record (observe-only, D-4)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: regenerate structural baseline metrics
+        run: npx vitest run src/benchmarks/render-path.baseline.test.ts
+      - name: upload structural metrics (no wall-clock gating)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-baseline-json
+          path: |
+            docs/baseline/2026-12-09/perf-baseline.json
+            docs/baseline/2026-12-09/perf-environment.md
+          if-no-files-found: warn

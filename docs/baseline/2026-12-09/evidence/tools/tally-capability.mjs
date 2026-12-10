@@ -104,3 +104,7 @@ console.log(
     `A-6 基线 ${BASELINE.lines} / ${BASELINE.total} = ${BASELINE.pct}%（锚 5b35032）`,
 )
 if (missing.length) console.log(`✗ 行数无法从 E-1/E-2 派生 JSON 求得：${missing.join('、')}`)
+/* G-1 门禁：未归类行或派生 JSON 不可读都必须让 CI 变红（此前恒 exit 0，见 wp-tracker.md §5.15）。
+ * 注意「§4 的 30.4% 与当前重算值不同」**不是**失败——行数是格式化敏感口径（GAP-056），
+ * 已由本脚本同行打印两个值供人工判读。 */
+process.exit(sum === rows && missing.length === 0 ? 0 : 1)

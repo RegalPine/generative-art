@@ -6,7 +6,18 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
+import url from 'node:url'
 import crypto from 'node:crypto'
+
+// G-1：本脚本以「仓库根」为口径（`DOCS = 'docs'` 是相对路径），因此必须与调用方的 cwd 解耦。
+// 缺少守卫时的表现是静默产出 `total: 0` 的空索引 —— 比报错更危险，故显式校验并 exit 2。
+const HERE = path.dirname(url.fileURLToPath(import.meta.url))
+const ROOT = path.resolve(HERE, '../../../../..')
+process.chdir(ROOT)
+if (!fs.existsSync('docs') || !fs.existsSync('package.json')) {
+  console.error(`✗ cwd=${process.cwd()} 不是仓库根（缺 docs/ 或 package.json），拒绝写出空索引`)
+  process.exit(2)
+}
 
 const DOCS = 'docs'
 const rows = []

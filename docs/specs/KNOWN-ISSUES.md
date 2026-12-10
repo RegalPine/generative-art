@@ -1,7 +1,9 @@
 # 规范体系已知问题（M0 / F-2 / T0-13）
 
 > 本文件登记**规范文档自身**的缺陷。与代码缺陷无关（那些在 `docs/registers/architecture-gaps.md`）。
-> 数据源：`docs/baseline/2026-12-09/evidence/F-2/derived/spec-index.json`（110 行实测）。
+> 数据源：`docs/baseline/2026-12-09/evidence/F-2/derived/spec-index.json`（当前 **111 行**实测）。
+> F-2 落盘时为 110 行；G-1 重跑派生链后 +1（F-4 恢复的 `docs/API_REFERENCE.md`，`id: null`）。
+> 本文件的数量口径一律区分「全部行」与「带 GAQ 编号行（109）」，两者不可混用。
 > 索引主体见 `docs/specs/INDEX.md`。
 
 ## 0. 约定
@@ -27,7 +29,8 @@
 
 - 现象：`titleMismatch = true` 的 12 个文件，其 H1 与文档属性中的标题字段不相等。
   清单见 `INDEX.md` §4（逐文件列出 H1 与属性标题）。
-- 计数口径：`spec-index.json:1453` 起的 `titleMismatch` 数组长度 = **12**（非 109 − 已一致数）。
+- 计数口径：`spec-index.json` 的 `titleMismatch` 数组长度 = **12**（非 109 − 已一致数）。
+  原此处标注的 JSON 行号锚点已删除 —— 派生文件的行号随内容漂移，属 GAP-056 同类缺陷。
 - 影响：规范名称不可作为引用锚点；GAQ-10-10 的文档要求无法核对。
 - 关联：**PLAN 附录 A 待处理事项 2**（GAQ-13-02 §19「规范名称与实际文件标题不一致」）。
 - 处置：M8 第二批与重命名同批修正。
@@ -35,8 +38,11 @@
 
 ### KI-03 — 20 份规范缺 `状态` 字段
 
-- 现象：110 行中 `status = null` 者 **20** 份；`Proposed` 者 **90** 份；无第三态。
+- 现象：带 GAQ 编号的 109 行中 `status = null` 者 **20** 份；`Proposed` 者 **89** 份；无第三态，
   即 **没有任何一份规范处于 `Accepted` / `Implemented`**。
+  若按「全部 111 行」口径则为 `未标注 21 / Proposed 90`（差值来自 `docs/API_REFERENCE.md` 无状态、
+  `docs/IMPLEMENTATION_PLAN.md` 反被识别为 `Proposed`）。ADR-IMP-019 §2 引用的「90 / 20」混合了两套口径，
+  已列入 G-2 待复核清单。
 - 影响：GAQ-13-01 §5.2 的生命周期对这些文档不可判定，Gate 验收无法引用其"已批准"状态。
 - 处置：补状态字段属 **M1 前第一批冻结**的组成部分（ADR-IMP-019 §6 第 4 条三要素之一）。
 - 判据：`grep -L` 统计缺 `状态` 的 writing-block 文件数 → 应为 0。
@@ -92,7 +98,8 @@
 
 ### KI-09 — `src/css/` 在规范侧完全无条目
 
-- 现象：3 文件 / 228 行的 `src/css/` 目录在 109 份规范中找不到对应条目；
+- 现象：3 文件 / 230 行的 `src/css/` 目录（数字派生自 `E-1/derived/module-inventory.json`，
+  F-2 记录时为 228 行，B-6 格式化后漂移）在 109 份带编号规范中找不到对应条目；
   GAQ-00-01 §11 的 `CSS Variable Specification V1.8` 原文档已删除且无后继。
 - 影响：该目录的实现无规范约束（既无法判合规也无法判违规）。
 - 处置：归类随 ADR-IMP-009 在 **M1** 完成；代码侧缺口登记为 **GAP-051**。
@@ -101,9 +108,14 @@
 ### KI-10 — `docs/specs/INDEX.md` 是脚本产物，须与源数据同步
 
 - 现象：`INDEX.md` 的 §1～§4 全部由 `spec-index.json` 生成；`docs/` 内容变化后不会自动更新。
-- 影响：过期索引比无索引更危险（给出错误的权威源）。
+- 影响：过期索引比无索引更危险（给出错误的权威源）。**本 KI 已被实测兑现两次**：
+  F-2 生成后同批修改了 `docs/writing-block.md`（§11 重写）却未重跑，F-4 恢复
+  `docs/API_REFERENCE.md` 后也未重跑 —— 索引停在 110 行而实际 111 行，直到 G-1 的 CI
+  新鲜度断言首次运行才暴露（取证：`evidence/G-1/raw/quality-steps.txt`）。
 - 处置：任何规范增删后必须重跑生成流程；M8 重命名后**整表重建**。
-- 判据：`INDEX.md` §2 表体行数 = `spec-index.json` 的 `rows` 长度（当前 **110 = 110**）。
+  **G-1 起该处置由 CI 强制**：`derived evidence must be up to date` 步骤重跑
+  `scan-spec-index.mjs` + `gen-spec-index.py` + `prettier` 后要求 `git diff --exit-code docs/specs` 为空。
+- 判据：`INDEX.md` §2 表体行数 = `spec-index.json` 的 `rows` 长度（当前 **111 = 111**，实测通过）。
 
 ## 2. 本文件与 M0 交付物的关系
 

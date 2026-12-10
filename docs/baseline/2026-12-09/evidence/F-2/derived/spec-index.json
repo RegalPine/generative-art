@@ -1,6 +1,19 @@
 {
-  "total": 110,
+  "total": 111,
   "rows": [
+    {
+      "file": "API_REFERENCE.md",
+      "id": null,
+      "title": null,
+      "titleFromH1": null,
+      "titleFromAttr": null,
+      "titleMismatch": false,
+      "status": null,
+      "version": "2.0.0",
+      "bytes": 13634,
+      "sha256": "4c51a16e5ef083d3",
+      "lines": 471
+    },
     {
       "file": "IMPLEMENTATION_PLAN.md",
       "id": null,
@@ -1427,9 +1440,9 @@
       "titleMismatch": false,
       "status": "Proposed",
       "version": "V1.0",
-      "bytes": 13484,
-      "sha256": "40c8d7dad8386fd6",
-      "lines": 631
+      "bytes": 15312,
+      "sha256": "603c7db202d18aac",
+      "lines": 643
     }
   ],
   "duplicateIds": [

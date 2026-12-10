@@ -153,3 +153,6 @@ const ok =
   bad.length === 0 &&
   missField.length === 0
 console.log(ok ? '✓ 自检通过' : '✗ 自检未通过（见上）')
+/* G-1 门禁要求：自检结论必须反映到退出码。此前本脚本无论通过与否都返回 0，
+ * 打印 `✗ 自检未通过` 却对 CI 全绿 —— 属假门禁（wp-tracker.md §5.15 / GAP-056 同源问题）。 */
+process.exit(ok ? 0 : 1)

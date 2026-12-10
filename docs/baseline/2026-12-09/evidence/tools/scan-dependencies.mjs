@@ -21,9 +21,24 @@ import path from 'node:path'
 
 const SRC = 'src'
 const HERE = path.dirname(new URL(import.meta.url).pathname)
+const ROOT = path.resolve(HERE, '../../../../..')
 const EVIDENCE = path.resolve(HERE, '..')
 const OUT_E1 = path.join(EVIDENCE, 'E-1', 'derived')
 const OUT_E2 = path.join(EVIDENCE, 'E-2', 'derived')
+
+/* 本脚本内一切路径都是「仓库根相对」口径（`src/...` 直接作为 JSON 里的节点名），
+ * 因此必须与调用方的 cwd 解耦，否则在 CI 的其它工作目录里会静默扫到别的东西。 */
+process.chdir(ROOT)
+if (!fs.existsSync(SRC)) {
+  console.error(`✗ 未找到 ${SRC}/（cwd=${process.cwd()}），采集口径不成立`)
+  process.exit(2)
+}
+for (const d of [OUT_E1, OUT_E2]) {
+  if (!fs.existsSync(d)) {
+    console.error(`✗ 证据输出目录不存在：${d}`)
+    process.exit(2)
+  }
+}
 const isTest = (f) => /\.(test|spec)\.ts$/.test(f)
 
 /** 递归列出 src 下全部生产 .ts 文件（相对仓库根） */
