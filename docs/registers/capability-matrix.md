@@ -145,7 +145,7 @@
 | React Adapter | `adapter/react*`（canvas 适配函数，非 hooks/组件；M6-08 起另有注入式 hooks 绑定,见下行） | **Partial**                           | E1（旧薄壳）+ E2（`react/hooks.test.ts`） | **GAP-019** → in-progress（M6-08）                                    |
 | Vue Adapter   | 同上（M6-09 起另有注入式 composables,见下行）      | **Partial**                           | E1（旧薄壳）+ E2（`vue/composables.test.ts`） | **GAP-019** → in-progress（M6-09）                                    |
 | Web Component | `adapter/` 内 208 行 → M6-10 就地升级为委托 `adapter/controller.ts` + 调度器（`ensureSurface()` 幂等 + 同批属性只 init 一次 + RO 回调走合并） | **Partial**                           | E2（`contract-suite.test.ts` 替身路径） | GAP-019 邻域（真实 upgrade 时序 / Shadow DOM 待 M7-09 浏览器矩阵）    |
-| CSS 变量接入  | `css/` 3 文件 / 228 行                             | **Implemented（未接入）**             | E1                                | GAP-051（`css/` 在 109 份规范中**无对应条目**）                       |
+| CSS 变量接入  | `css/` 3 文件（行数以 E-1 派生为准，现 230）                             | **Implemented（未接入）**             | E1                                | GAP-051（`css/` 在 109 份规范中**无对应条目**）                       |
 | Adapter 统一生命周期控制器与所有权 (M6-11) | `adapter/{contract,controller,ownership}.ts`（`AdapterLifecycleState` **11 态**转移表 + 幂等 mount/destroy + `generation` 陈旧回调丢弃 + `EngineOwnership` owned/borrowed/shared + 清理器逆序/异常隔离 + `CleanupReport`） | **Implemented（node,三宿主共用一套底座）** | E2（`controller.test.ts` 11 态全覆盖） | GAP-019 邻域；§12.4「不复制 Core」由 `m6.conformance.test.ts` ③ 段源级锁定 |
 | 更新调度与事件合并 (M6-15) | `adapter/scheduling.ts`（`createUpdateScheduler` 三档 coalescing + `NON_DISCARDABLE` 永不过滤集 + `flushScheduled` 防重入 + `cancelGeneration` + `mergeSizeObservation`） | **Implemented（node,注入 clock/timer,零墙钟断言）** | E2（`scheduling.test.ts`：同帧同 semantic × 100 ⇒ `update()` 恰 1） | GAP-028 邻域（本切片一个墙钟阈值断言都不加） |
 | 尺寸观测与 DPR 抖动抑制 (M6-12) | `adapter/size-observer.ts`（`createSizeObserver` RO 缺失降级 + `readDpr(win, maxDpr)` + 合并窗口,observer 计数与 `disconnect` 恰一次可断言） | **Partial**（替身 RO 可证；真实 `contentRect` 属 Browser Test） | E2（`size-observer.test.ts`） | 无（M7-09 浏览器矩阵补 E5/E6） |
@@ -226,8 +226,8 @@
 
 | 状态                                            | 数量   |
 | ----------------------------------------------- | ------ |
-| Missing                                         | **16** |
-| Partial                                         | **27** |
+| Missing                                         | **14** |
+| Partial                                         | **29** |
 | Implemented（含未接入 / 不可独立测 / 零调用点） | **32** |
 | Broken                                          | **8**  |
 | Integrated                                      | **13** |
@@ -235,7 +235,7 @@
 | In-progress（治理类，E-4/E-5 自身）             | **1**  |
 | **合计能力项**                                  | **101** |
 
-→ **`Missing` + `Implemented` + `Broken` = 16 + 32 + 8 = 56 项，占 55.4%**；
+→ **`Missing` + `Implemented` + `Broken` = 14 + 32 + 8 = 54 项，占 53.5%**；
 即过半能力项「不存在 / 存在但未接线 / 声明与实现不符」。M6 追加的 15 行不改这一结论：
 新增 8 项 `Implemented` 全部落在 node 内核 / 注入契约层（控制器与调度器被三宿主共用,但没有浏览器与
 框架运行时证据）,新增 7 项 `Partial` 的缺口逐条写明在括号口径里。
@@ -250,6 +250,14 @@
 > 系 M5 追加行时只改了 GAQ-06 表格、未回填 §4（`tally-capability.mjs` 只校验「每行可归类」,
 > 不比对 §4 手写数字,故未拦截）。本轮按实测一次改正并留此归因,同 GAP-056 一类问题,
 > 不新增条目。复算命令：`node docs/baseline/2026-12-09/evidence/tools/tally-capability.mjs`。
+
+> **M7 收口后再校正（本轮文档一致性补齐）**：§4 手写 `Missing 16 / Partial 27` 与脚本实测
+> `Missing 14 / Partial 29` 差 2 行，系 M7 期间 `ffe76b5`（「浏览器 / E2E」`Missing → Partial`）、
+> `fb39619`（「视觉回归 GAQ-09-07」`Missing →` 已交付）两笔往 §2 加/改状态而未回填 §4——
+> 根因同上（`tally-capability.mjs` 此前只校验「每行可归类」、不比对 §4 手写数）。本轮按实测
+> 一次改正（`16 → 14`、`27 → 29`、`56 → 54`、`55.4% → 53.5%`，合计仍 101）并已在
+> `tally-capability.mjs` 新增「反向核对 §4 手写数字」校验项，纳入 `ci.yml` 阻塞门禁，杜绝再漂移。
+> 同 GAP-056 一类问题，**不新增条目**。
 
 > **B-3 提交2 的两处改行（本表随之刷新）**：① 「包元数据（version / LICENSE / repository）」
 > `Partial` → `Repaired-in-M0`（`LICENSE` 已建、`version` 取 `0.1.0`、`npm pack` 含 `LICENSE`）；

@@ -85,7 +85,7 @@
 | GAP-048 | 性能基线未在 `--expose-gc` 下采集，内存指标不可归因                                       | Verification Gap               | Medium   | P2     | defer              | M5-05（真实采集延后 M7-08） | in-progress                                                                                                                        | E2       |
 | GAP-049 | `core` 双角色 → `core ↔ geometry` **运行时**双向依赖 + `core ↔ scene` 模块图环路          | Dependency Violation           | High     | P0     | redesign           | M1（前置 ADR-IMP-009）    | identified                                                                                                                         | E2       |
 | GAP-050 | `marketplace/` 176 行仅由 `src/index.ts:247` re-export，零生产调用点                      | Missing Capability（对外承诺） | Medium   | P2     | accept-deviation   | M1-02 / M6-07             | in-progress（M6-07：Repository + 有界缓存交付,真实分发服务端仍缺）                                                                                                                         | E2       |
-| GAP-051 | `css/`（3 文件 / 228 行）在 109 份规范中无对应条目                                        | Documentation Drift            | Medium   | P1     | remediate          | M1（随 ADR-IMP-009 归类） | identified                                                                                                                         | E2       |
+| GAP-051 | `css/`（3 文件，行数以 E-1 派生为准，现 230）在 109 份规范中无对应条目                                        | Documentation Drift            | Medium   | P1     | remediate          | M1（随 ADR-IMP-009 归类） | identified                                                                                                                         | E2       |
 | GAP-052 | `composition→core/seed`、`field→core/math` 等 VALUE 级下层→主干依赖，部分目录不在守卫范围 | Dependency Violation           | Medium   | P1     | remediate          | M1（随六层定义补守卫）    | identified                                                                                                                         | E2       |
 | GAP-053 | 376 导出仅 4 处 `@experimental`、0 处 `@internal`/`@deprecated`（标注覆盖率 1.1%）        | Documentation Drift            | Medium   | P1     | remediate          | M1-01 / M1-02 前置        | identified                                                                                                                         | E3       |
 | GAP-054 | ADR-IMP-001～008 只有「标题 + 一句决定」，未按 GAQ-13-01 §4.3 十五段建档                  | Documentation Drift            | Medium   | P1     | remediate          | M8（与 018/019 同批）     | identified                                                                                                                         | E2       |
@@ -683,7 +683,7 @@
 
 - category: Documentation Drift｜severity: Medium｜priority: P1｜status: identified
 - targetElements: 每个生产目录可映射到至少一份规范（GAQ-13-02 §11.1）
-- actualElements: `css/` 3 文件 / 228 行（parser + responsive）在 `evidence/F-2/derived/spec-index.json` 的 109 个 GAQ 编号中**找不到对应条目**
+- actualElements: `css/` 3 文件（行数以 E-1 派生为准，现 230；parser + responsive）在 `evidence/F-2/derived/spec-index.json` 的 109 个 GAQ  编号中**找不到对应条目**
 - affectedPackages: `src/css`｜affectedSpecifications: 无（缺口本身）；邻近 GAQ-01-04、GAQ-08-14｜owner: 文档负责人
 - evidenceIds: `module-inventory.md` §GAP-051（含逐目录 GAQ 映射表）；`evidence/F-2/derived/spec-index.json`｜等级 **E2**
 - description: 属「未被规范覆盖的实现自由区」——改它不会违反任何规范，也不会被任何规范约束。｜rootCause: 实现先于规范补齐｜impact: M1 的 CSS 变量接入点（M1-11 要求预留）缺少契约依据｜resolutionStrategy: remediate｜workPackageIds: **ADR-IMP-009 → M1-11**

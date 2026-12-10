@@ -150,7 +150,7 @@ canvas {
 > ⚠ 变量解析器（`parseCSSVariables` / `createCSSObserver`）已实现并导出，但**只有
 > `src/adapter/auto` 会调用它**（`src/adapter/auto/index.ts:17`）——通过
 > `createGenerativeArt()` 创建的实例不会读取 `--ga-*`。且由于语义参数本身尚未进入
-> Scene 构建（GAP-001），当前设置这些变量不会改变画面。另外 `src/css/`（3 文件 / 228 行）
+> Scene 构建（GAP-001），当前设置这些变量不会改变画面。另外 `src/css/`（3 文件，行数以 E-1 派生为准，现 230）
 > 在 109 份规范中无对应条目，登记为 GAP-051。
 
 ## 已知限制（M0 基线，2026-12-10 实测）

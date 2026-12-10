@@ -1,7 +1,7 @@
 # GAQ-02-03：Layout Layer 领域语义模型与空间布局规范
 
 - **规范编号**：GAQ-02-03
-- **规范名称**：Layout Layer Domain Semantic Model and Spatial Layout Specification
+- **规范名称**：Layout Layer 领域语义模型与空间布局规范
 - **所属项目**：Generative Geometric Art Engine
 - **NPM Package**：`@regalpine/generative-art`
 - **规范版本**：V1.0

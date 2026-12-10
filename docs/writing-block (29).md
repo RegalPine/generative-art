@@ -1,7 +1,7 @@
 # GAQ-04-10：Renderer 诊断、性能分析与可视化调试规范
 
 - **规范编号**：GAQ-04-10
-- **规范名称**：Renderer Diagnostics, Performance Profiling and Visual Debugging Specification
+- **规范名称**：Renderer 诊断、性能分析与可视化调试规范
 - **所属产品**：Generative Geometric Art Engine
 - **所属系列**：GAQ-04 Renderer 治理
 - **版本**：V1.0

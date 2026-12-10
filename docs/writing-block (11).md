@@ -1,7 +1,7 @@
 # GAQ-02-04：Motion Layer 领域语义模型与时间驱动运动规范
 
 - **规范编号**：GAQ-02-04
-- **规范名称**：Motion Layer Domain Semantic Model and Time-driven Motion Specification
+- **规范名称**：Motion Layer 领域语义模型与时间驱动运动规范
 - **所属项目**：Generative Geometric Art Engine
 - **NPM Package**：`@regalpine/generative-art`
 - **规范版本**：V1.0

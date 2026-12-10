@@ -25,6 +25,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **文档一致性补齐批次（仅 docs/，零代码/导出改动）**：① `capability-matrix.md` §4 手写口径对齐脚本
+  实测（`Missing 16→14`、`Partial 27→29`、`56→54 项 / 55.4%→53.5%`），并在 `tally-capability.mjs` 新增
+  「反向核对 §4」校验项（照 `tally-gaps.mjs` 校验项 7 写法）纳入 `ci.yml` 阻塞门禁，杜绝再漂移；
+  ② 修复 `scan-spec-index.mjs` status 采集器覆盖缺陷——20 份「缺状态」经核为正文已写 `Proposed`、
+  仅标签形态不被识别（KNOWN-ISSUES KI-03 重定性为采集器缺陷），带编号 `未标注 20→0`；③ KI-02 的 12 个
+  `writing-block` 属性区 `规范名称` 同值对齐 H1（`titleMismatch 12→0`）；④ GAP-051/TD-016/README 的
+  `css/` 行数去硬编码（改「以 E-1 派生为准，现 230」）；⑤ KI-05/06 待修订标记落 `docs/adr/INDEX.md §4`、
+  risks/technical-debt/ADR 的 `90/20` 旧口径同步为 `109/0` 并加校正括注。规范批准（`Proposed→Accepted`）、
+  `(76)/(77)` 删除、`src/css/` 归属仍为人工/M8 阻塞项（见 `docs/specs/KNOWN-ISSUES.md` §5）。
+
 - **M8-03 / GAP-043（P0）**：发布的 `dist/index.d.ts` 不再引用 `@webgpu/types` 全局 ——
   `requestWebGPUDevice`（`src/renderer/webgpu/pipeline.ts`）与公共类型 `WebGPUBlendParams`
   （`src/renderer/webgpu/material.ts`）改用**不导出的**结构性类型收敛（字面量联合 + `as unknown as`，

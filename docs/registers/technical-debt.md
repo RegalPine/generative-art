@@ -263,8 +263,8 @@
 - Category: Documentation Debt｜Severity: Medium｜Affected Modules: `docs/` 110 个 md
 - Root Cause: 规范以 `writing-block (N).md` 形式导出，编号与文件名无映射；历史删除留下断链。
 - Impact: 实测（`evidence/F-2/derived/spec-index.json`）：109 个带 GAQ id、
-  **90 个 `Proposed`**、20 个未标注状态、`GAQ-10-05` 重复 1 组（`(76)`/`(77)` 字节相同）、
-  12 处「文件名 ≠ 文内标题」；`docs/writing-block.md:615-627`（GAQ-00-01 §11）
+  **109 个 `Proposed`**、0 个未标注状态（2026-12-11 采集器口径补齐，原 90/20 为判定快照）、`GAQ-10-05` 重复 1 组（`(76)`/`(77)` 字节相同）、
+  标题不一致 0 处（本批修 `titleMismatch` 数组 12→0，见 KNOWN-ISSUES KI-02）；`docs/writing-block.md:615-627`（GAQ-00-01 §11）
   指向 **11 份已删除**规范的断链。
 - Workaround: E-5 起所有引用同时给出 GAQ 编号**与**实际文件路径。
 - Remediation Plan: **M0-09（F-2）** 建 `docs/specs/INDEX.md` + `KNOWN-ISSUES.md`，
@@ -362,7 +362,7 @@
 
 #### TD-016 — `css/` 无规范条目、`marketplace/` 无实现支撑
 
-- Category: Documentation Debt｜Severity: Medium｜Affected Modules: `css/` 3 文件 228 行、
+- Category: Documentation Debt｜Severity: Medium｜Affected Modules: `css/` 3 文件（行数以 E-1 派生为准，现 230）、
   `marketplace/` 176 行
 - Root Cause: 代码先于规范产生；`marketplace/` 仅由 `src/index.ts:247` re-export。
 - Impact: `css/` 在 109 份规范中**找不到对应条目**（GAP-051）；

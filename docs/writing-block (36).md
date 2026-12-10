@@ -1,7 +1,7 @@
 # GAQ-05-06：OffscreenCanvas 与 Worker 渲染执行集成规范
 
 - **规范编号**：GAQ-05-06
-- **规范名称**：OffscreenCanvas and Worker Rendering Integration Specification
+- **规范名称**：OffscreenCanvas 与 Worker 渲染执行集成规范
 - **所属产品**：Generative Geometric Art Engine
 - **所属系列**：GAQ-05 Worker 与并行计算治理
 - **版本**：V1.0

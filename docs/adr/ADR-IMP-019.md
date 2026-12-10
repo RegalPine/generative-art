@@ -130,6 +130,9 @@ M0 的 F-2 索引给出决定性事实（`docs/baseline/2026-12-09/evidence/F-2/
 
 无代码改动、无导出变化；不触碰任何 `docs/writing-block*.md` 的正文（C1 / ADR-IMP-018 C1），
 因此 `spec-index.json` 的 110/109/90/20 等实测值在本 ADR 后仍成立。基线四项不变。
+> **口径校正括注（2026-12-11）**：本 ADR 引用时的 `90/20` 混合了两套口径且含采集器覆盖缺陷；本批补齐采集器后
+> 带编号实测为 `Proposed 109 / 未标注 0`。此变化**不削弱**本 ADR 的核心结论——所有规范仍 `0 份 Accepted`，
+> 「以未批准规范作依据」的结构性矛盾（KI-04）依旧成立。详见 KNOWN-ISSUES KI-03 / §5。
 
 ## 10. Migration Requirements
 

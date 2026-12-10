@@ -324,10 +324,9 @@ PLAN §16 的「等级」列并非全部可由 概率×影响 推出。按 §0.2
 - category: scope｜probability: 高(5)｜impact: 中(3)｜inherentRiskScore: 15｜声明 High｜status: monitoring
 - phaseIds: 全程｜workPackageIds: M0-09（F-2）、M8-06｜affectedComponents: `docs/`（110 个 md / 109 个带 GAQ id）
 - responseStrategy: mitigate｜mitigationActions: 范围控制与变更治理；非关键规范延后冻结｜contingencyActions: 采用分批冻结，缩小首版范围
-- triggerConditions: 规范数量继续增长而实现未跟进；或索引缺失导致引用断链｜monitoringIndicators: `Proposed` 占比（实测 **90/109**）、未标注状态 **20**、重复 GAQ 编号 **1**（`GAQ-10-05` = `(76)`/`(77)`）、标题不一致 **12** 处
+- triggerConditions: 规范数量继续增长而实现未跟进；或索引缺失导致引用断链｜monitoringIndicators: `Proposed` 占比（实测 **109/109** 带编号行，采集器口径补齐后；原 90/109 为 F-2 判定快照）、未标注状态 **0**、重复 GAQ 编号 **1**（`GAQ-10-05` = `(76)`/`(77)`，只标记未删除）、标题不一致 **0** 处（本批修 `titleMismatch` 数组 12→0；§2 逐行「（H1≠属性）」属 `gen-spec-index.py` 分立口径，见 KNOWN-ISSUES KI-02）
 - evidenceIds: `evidence/F-2/derived/spec-index.json`；`evidence/tools/scan-spec-index.mjs`；GAP-021、GAP-035、GAP-051｜owner: 规范负责人
-- description: 一手数据支持本风险：109 份规范中 **90 份状态为 `Proposed`**（未冻结），
-  且存在 1 组字节级重复文件、12 处「文件名 ≠ 文内标题」。F-2 采用「只建索引、不改名」正是为此。
+- description: 一手数据支持本风险：109 份带编号规范状态**全部为 `Proposed`（未冻结，0 份 `Accepted`）**——「以未批准规范作依据」的结构性矛盾不因口径校正而缓解（数量反而从误判的 90 修正为 109）。另存在 1 组字节级重复文件（`(76)`/`(77)`）；「文件名 ≠ 文内标题」已在本批归零。F-2 采用「只建索引、不改名」正是为此。
 
 #### RSK-IMP-016 — 阶段并行导致契约漂移
 

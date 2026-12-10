@@ -1,7 +1,7 @@
 # GAQ-02-05：Color Layer 领域语义模型与生成式色彩规范
 
 - **规范编号**：GAQ-02-05
-- **规范名称**：Color Layer Domain Semantic Model and Generative Color Specification
+- **规范名称**：Color Layer 领域语义模型与生成式色彩规范
 - **所属项目**：Generative Geometric Art Engine
 - **NPM Package**：`@regalpine/generative-art`
 - **规范版本**：V1.0

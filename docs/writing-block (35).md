@@ -1,7 +1,7 @@
 # GAQ-05-05：Worker 与 Semantic Pipeline 集成及计算任务分解规范
 
 - **规范编号**：GAQ-05-05
-- **规范名称**：Worker Integration with Semantic Pipeline and Task Decomposition Specification
+- **规范名称**：Worker 与 Semantic Pipeline 集成及计算任务分解规范
 - **所属产品**：Generative Geometric Art Engine
 - **所属系列**：GAQ-05 Worker 与并行计算治理
 - **版本**：V1.0

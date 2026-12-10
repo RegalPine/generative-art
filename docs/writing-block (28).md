@@ -1,7 +1,7 @@
 # GAQ-04-09：Renderer 输出、色彩空间与像素一致性规范
 
 - **规范编号**：GAQ-04-09
-- **规范名称**：Renderer Output, Color Space and Pixel Consistency Specification
+- **规范名称**：Renderer 输出、色彩空间与像素一致性规范
 - **所属产品**：Generative Geometric Art Engine
 - **所属系列**：GAQ-04 Renderer 治理
 - **版本**：V1.0

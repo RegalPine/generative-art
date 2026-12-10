@@ -1,7 +1,7 @@
 # GAQ-05-04：Worker Cancellation、Timeout、Retry 与 Recovery 规范
 
 - **规范编号**：GAQ-05-04
-- **规范名称**：Worker Cancellation, Timeout, Retry and Recovery Specification
+- **规范名称**：Worker Cancellation、Timeout、Retry 与 Recovery 规范
 - **所属产品**：Generative Geometric Art Engine
 - **所属系列**：GAQ-05 Worker 与并行计算治理
 - **版本**：V1.0

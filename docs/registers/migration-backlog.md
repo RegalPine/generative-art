@@ -188,7 +188,7 @@ RESULT: PASS
 | GAP-042 | tsup dts 拆分使发布产物数（14）多于 files 预期且名称不稳定。 | Medium / P1 | M1-02、M8-02。 | — | npm pack --dry-run 清单与 exports 一致且无未声明文件。 | M |
 | GAP-044 | Preset 注册链从不调用校验 + 白名单 12 项 vs 60 preset（52 warning）。 | Medium / P1 | M1-16。 | — | 注册链调用校验且 60/60 无 warning；计划原预期「会报 error」已被实测证伪（0 error / 52 warning）。 | M |
 | GAP-047 | 场景构建函数全为 runtime.ts 私有，无单元级可测入口。 | High / P1 | M1-15。 | — | builder 提为可导出（或内部可注入）单元，并有独立基准指标。 | M |
-| GAP-051 | css/（3 文件 / 228 行）在 109 份规范中无对应条目。 | Medium / P1 | ADR-IMP-009 → M1-11。 | — | 为 CSS 变量能力补规范条目，或在 ADR 中确认其归属并写入 docs/specs/KNOWN-ISSUES.md。 | M |
+| GAP-051 | css/（3 文件，行数以 E-1 派生为准，现 230）在 109 份规范中无对应条目。 | Medium / P1 | ADR-IMP-009 → M1-11。 | — | 为 CSS 变量能力补规范条目，或在 ADR 中确认其归属并写入 docs/specs/KNOWN-ISSUES.md。 | M |
 | GAP-052 | composition→core/seed、field→core/math 等 VALUE 级下层→主干依赖，部分目录不在守卫范围。 | Medium / P1 | M1-01（随六层定义补守卫）。 | — | 守卫覆盖全部目录且首次运行为 0 error（当前为基线豁免态）。 | M |
 | GAP-053 | 376 导出仅 4 处 @experimental、0 处 @internal/@deprecated（标注覆盖率 1.1%）。 | Medium / P1 | M1-01、M1-02 前置。 | — | api-audit.md §2 分级表的每一级在代码注释中可枚举（脚本可校验数量）。 | M |
 | GAP-050 | marketplace/ 176 行仅由 src/index.ts:247 re-export，零生产调用点。 | Medium / P2 | M1-02、M6-07。 | — | 给出 @internal 标注 / 移除 / 真实实现三选一的 ADR 或 WP 结论。 | S |

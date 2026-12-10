@@ -1,7 +1,7 @@
 # GAQ-05-02：Worker Message Protocol 与 Serialization Contract 规范
 
 - **规范编号**：GAQ-05-02
-- **规范名称**：Worker Message Protocol and Serialization Contract Specification
+- **规范名称**：Worker Message Protocol 与 Serialization Contract 规范
 - **所属产品**：Generative Geometric Art Engine
 - **所属系列**：GAQ-05 Worker 与并行计算治理
 - **版本**：V1.0

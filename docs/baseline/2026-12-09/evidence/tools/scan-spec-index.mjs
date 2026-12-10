@@ -30,7 +30,8 @@ for (const name of fs.readdirSync(DOCS).sort()) {
   const titleAttr = text.match(/(?:规范名称)[:*\s|｜]*?([^\n|]+?)\s*(?:\||$)/m)
   const status =
     text.match(/\*\*Status:\*\*\s*([A-Za-z]+)/)?.[1] ??
-    text.match(/^\|\s*(?:规范)?状态\s*\|\s*([A-Za-z]+)/m)?.[1] ??
+    text.match(/^\|\s*(?:规范|文档)?状态\s*\|\s*([A-Za-z]+)/m)?.[1] ??
+    text.match(/^\s*-\s*\*\*(?:规范|文档)?状态\*\*\s*[:：]\s*([A-Za-z]+)/m)?.[1] ??
     null
   const version =
     text.match(/\*\*Version:\*\*\s*(\S+)/)?.[1] ??
