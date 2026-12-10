@@ -15,6 +15,20 @@
     "importedByFiles": 7
   },
   {
+    "dir": "performance",
+    "files": 16,
+    "lines": 2936,
+    "exportedSymbolNames": 143,
+    "deps": [
+      "core",
+      "scene"
+    ],
+    "barrels": [
+      "src/performance/index.ts"
+    ],
+    "importedByFiles": 3
+  },
+  {
     "dir": "geometry",
     "files": 13,
     "lines": 2456,
@@ -45,7 +59,7 @@
       "renderer"
     ],
     "barrels": [],
-    "importedByFiles": 4
+    "importedByFiles": 6
   },
   {
     "dir": "worker",
@@ -106,7 +120,7 @@
     "barrels": [
       "src/core/index.ts"
     ],
-    "importedByFiles": 21
+    "importedByFiles": 23
   },
   {
     "dir": "composition",
@@ -123,6 +137,19 @@
       "src/composition/index.ts"
     ],
     "importedByFiles": 3
+  },
+  {
+    "dir": "benchmarks",
+    "files": 3,
+    "lines": 1002,
+    "exportedSymbolNames": 27,
+    "deps": [
+      "core",
+      "performance",
+      "renderer"
+    ],
+    "barrels": [],
+    "importedByFiles": 0
   },
   {
     "dir": "render-graph",
@@ -153,16 +180,17 @@
     "barrels": [
       "src/material/index.ts"
     ],
-    "importedByFiles": 10
+    "importedByFiles": 11
   },
   {
-    "dir": "benchmarks",
-    "files": 2,
-    "lines": 801,
-    "exportedSymbolNames": 20,
+    "dir": "evaluation",
+    "files": 3,
+    "lines": 743,
+    "exportedSymbolNames": 32,
     "deps": [
       "core",
-      "renderer"
+      "material",
+      "scene"
     ],
     "barrels": [],
     "importedByFiles": 0
@@ -181,17 +209,6 @@
       "src/motion/index.ts"
     ],
     "importedByFiles": 3
-  },
-  {
-    "dir": "performance",
-    "files": 6,
-    "lines": 522,
-    "exportedSymbolNames": 36,
-    "deps": [],
-    "barrels": [
-      "src/performance/index.ts"
-    ],
-    "importedByFiles": 2
   },
   {
     "dir": ".",

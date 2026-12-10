@@ -1,10 +1,10 @@
 {
   "generatedBy": "docs/baseline/2026-12-09/evidence/tools/scan-dependencies.mjs",
   "method": "静态解析 src/ 下全部非测试 .ts 的相对 from/import 说明符，解析到文件后归并为 src/<top-dir> 节点级有向图",
-  "productionFileCount": 154,
-  "productionLineCount": 23122,
-  "nodeCount": 19,
-  "edgeCount": 74,
+  "productionFileCount": 168,
+  "productionLineCount": 26480,
+  "nodeCount": 21,
+  "edgeCount": 80,
   "edges": [
     {
       "from": ".",
@@ -297,6 +297,14 @@
     },
     {
       "from": "benchmarks",
+      "to": "performance",
+      "occurrences": 1,
+      "evidence": [
+        "src/benchmarks/m5-scenarios.ts:19"
+      ]
+    },
+    {
+      "from": "benchmarks",
       "to": "renderer",
       "occurrences": 2,
       "evidence": [
@@ -441,6 +449,30 @@
       ]
     },
     {
+      "from": "evaluation",
+      "to": "core",
+      "occurrences": 1,
+      "evidence": [
+        "src/evaluation/types.ts:20"
+      ]
+    },
+    {
+      "from": "evaluation",
+      "to": "material",
+      "occurrences": 1,
+      "evidence": [
+        "src/evaluation/dimensions.ts:19"
+      ]
+    },
+    {
+      "from": "evaluation",
+      "to": "scene",
+      "occurrences": 1,
+      "evidence": [
+        "src/evaluation/types.ts:19"
+      ]
+    },
+    {
       "from": "field",
       "to": "core",
       "occurrences": 3,
@@ -564,6 +596,22 @@
         "src/motion/additional.ts:14",
         "src/motion/motions.ts:14",
         "src/motion/types.ts:8"
+      ]
+    },
+    {
+      "from": "performance",
+      "to": "core",
+      "occurrences": 1,
+      "evidence": [
+        "src/performance/metrics.ts:23"
+      ]
+    },
+    {
+      "from": "performance",
+      "to": "scene",
+      "occurrences": 1,
+      "evidence": [
+        "src/performance/cache.ts:19"
       ]
     },
     {

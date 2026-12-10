@@ -135,6 +135,12 @@
   分量 ①（`sample(300)` 缓存）、②（`points.map` 缩放 hoist）及 typed 缓冲 / 合批 / `OffscreenCanvas`
   **显式推迟 M5**：node 环境无法诚实度量帧收益（RSK-IMP-022），且 `check-forbidden.mjs` 无阶段感知
   禁入这些构造（用户已选「不改门禁、暂缓优化」）。偿还阶段维持 **M3** 不变（仅分量③已偿还）。
+- **M5 复核结论（阶段 token 维持 M3 不动）**：分量 ①② 与 typed 缓冲 / 合批 / `OffscreenCanvas` 的
+  **阻断条件未解除**——`check-forbidden.mjs:71` 无阶段感知（`batchDraw|drawInstanced|instancing|instanceCount`
+  仍硬禁生产新增行）；node 无 GPU 计时/无浏览器帧路径 → 无法诚实度量帧收益（RSK-IMP-022）。
+  M5 已交付其**前置输入**：M5-01 预算模型（`performance/budget.ts`）、M5-02 指标采集（`performance/{perf-clock,metrics,frame-stats,diagnostics}.ts`）、
+  M5-07 固定场景（`benchmarks/m5-scenarios.ts`,10 场景 C0–C5,schema `gaq.perf-baseline/2`,8 collectable / 2 not-verifiable）。
+  解禁需显式决策（门禁阶段化或改口径），不得静默绕过；真实 CPU/GPU 热点消除属 M5-03/04 延后项，登记于 `M5_DEFERRED_WP`。
 
 #### TD-003 — 场景构建器与 preset 数据脱钩（52 个 builder 无随机源）
 
@@ -212,6 +218,7 @@
   不允许第三态「存在但无人调用」。
 - 关联：GAP-013、GAP-014、GAP-050｜RSK-IMP-001、RSK-IMP-007
 - M0 禁止改动依据：F-1「Worker 卸载 `buildScene`」「`performance/adaptive` + `tier` 接入」条目。
+- **M5 进度（阶段 token M2～M5 不动）**：`performance` → M5-01/02/05/06 **决策内核已建**（8 新文件：`budget.ts` / `perf-clock.ts` / `metrics.ts` / `frame-stats.ts` / `diagnostics.ts` / `quality-policy.ts` / `degradation.ts` / `memory.ts` + `cache.ts` + `conformance/types.ts`；10 测试文件含 3 characterization 锚 + 端到端 conformance + stress）；`runtime.ts:207` 接线延后至有真实质量消费者 + 浏览器 E4 → 本目录仍属 `Implemented`（**非 `Integrated`**）。既有 6 文件 `performance/{index,tier,detect,monitor,adaptive,quality}.ts` **逐字未动**，167 快照不变；新符号不出口 `src/index.ts`。双路径待收敛：既有 `AdaptivePerformance`（公共出口,粗状态机 FPS 阈值→tier 加减）与新 `AdaptiveGovernor`（内部决策表,GAQ-06-06 §4.1 五档 priority + user-lock + Hysteresis + 单步 ±1）在 M5-06 接线时收敛为单一入口；本批不替换以保持 167 与 characterization 锚。
 
 #### TD-007 — 测试仅 node 环境，无浏览器 / 契约 / 集成层
 
@@ -340,6 +347,7 @@
 - Target Milestone: M5 → M7
 - Acceptance Criteria: 存在客观指标定义 + 可重复运行脚本 + 至少 2 位评审的标注一致性数据。
 - 关联：GAP-020、GAP-016、GAP-040｜RSK-IMP-011
+- **M5 进度（阶段 token M5 / M7 不动）**：M5-08/09 已交付 **5 维 objective/E1 内核 + 三重分离评分**——`src/evaluation/{types,dimensions,scoring}.ts` 依 GAP-020 `resolutionStrategy: new` 授权新建;`dimensions.ts` 覆盖 VQ-01 Geometric Form / VQ-02 Pattern Structure / VQ-03 Spatial Composition / VQ-04 Visual Hierarchy / VQ-05 Color Expression,全 `evidenceClass:'E1'`（不吹 E2/E3）;VQ-06/07/08/09/10 显式 `not-verified` + `blocker` 指向 M7-05（多帧快照）/M7-10（专家评审+参考数据集）。`scoring.ts` 落实 GAQ-11-09 §6.5 Score/Confidence/Coverage 三重分离（confidence 绝不乘入 score）、§6.6 coverage、§11.4 严重缺陷门禁不被综合分替代（critical → `gate:'fail'` 但 score 保留不归零）;`calibration:'uncalibrated'` 写死进类型（编译期阻止当已校准结论消费）。基准集与专家评审仍待 M7-10;`tools/perf-panel` DOM 接入待 M7-09/M7-11。
 
 #### TD-016 — `css/` 无规范条目、`marketplace/` 无实现支撑
 

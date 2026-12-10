@@ -33,7 +33,9 @@ describe('FPSMonitor — GAP-032 current state (mean FPS only)', () => {
     m.start()
     m.tick(16)
     const keys = Object.keys(m.getState()).sort()
-    expect(keys).toEqual(['averageFps', 'frameCount', 'fps', 'isRunning', 'maxFps', 'minFps'].sort())
+    expect(keys).toEqual(
+      ['averageFps', 'frameCount', 'fps', 'isRunning', 'maxFps', 'minFps'].sort(),
+    )
     expect(keys).not.toContain('p50')
     expect(keys).not.toContain('p95')
     expect(keys).not.toContain('p99')

@@ -208,6 +208,7 @@ PLAN §16 的「等级」列并非全部可由 概率×影响 推出。按 §0.2
   测得耗时与浏览器不可比 —— 这是**方法学缺陷**而非实现缺陷，故缓解手段只能是「显式声明边界」。
 - 额外披露：D-1 的 ctx 方法清单是能力**超集**，4 个基准场景仅触达 10/14（GAP-045）；
   内存指标未在 `--expose-gc` 下采集，不可归因（GAP-048）。
+- **M5 进度注（状态 treating 不变）**：M5-05/M5-07 已把该风险**落实为数据**——`src/benchmarks/m5-scenarios.ts` 中 worker-intensive / gpu-intensive 两场景显式 `measurable:'not-verifiable'` + `blockedReason: 'node 无 Worker/GPU 上下文;光栅化成本不可测(RSK-IMP-022 / GAQ-06-01 §5.3)'` → node 下**不产数字、不假测**;`M5_CONFORMANCE_REGISTRY` 内 AC-003（GPU 基准）/ AC-004（内存,`--expose-gc` 待接入）保持 `not-verified` / `partial` 并引本 RSK;`m5.baseline.test.ts` 集成 `probeGcCapability(globalThis)` 结果到 JSON 的 `honesty.gc` 字段,GC 不可用时 `memory.liveBytes='Unavailable'` + `state:'not-verified'`,不提供误导性 `totalUsedBytes()` 聚合。
 
 #### RSK-IMP-023 — 过早优化 `sample(300)` / shadowBlur / layer sort
 
@@ -292,6 +293,7 @@ PLAN §16 的「等级」列并非全部可由 概率×影响 推出。按 §0.2
 - description: B-4 已把名为 `visual-regression.test.ts` 的文件更名（它只做确定性断言，
   无视觉比较）→ GAP-016 闭合。但更名只是消除误导，**真实视觉回归仍是 Missing**，
   且这 51 个 preset 因无随机源使既有确定性断言**恒真、不具区分力**（GAP-040）。
+- **M5 进度注（状态 `identified` 不变,仍待 M7 专家评审解锁）**：M5-06 `createAdaptiveGovernor` 已内建 `LockSet` + `NON_DEGRADABLE_PARAMETERS` + Hysteresis 分离阈值 + 单步 ±1 约束 + `DecisionEvent` 可观测 → Runtime 接线时须复用（不重新发明阈值,不越过用户锁定）。M5-08/09 `src/evaluation/` 已交付 **5 维 objective/E1 内核 + Score/Confidence/Coverage 三重分离**——`calibration:'uncalibrated'` 写死进类型（编译期阻止任何代码把它当已校准结论消费）;`critical` finding → `gate:'fail'` 但 `score` 保留（§11.4 门禁不被综合分替代,反向亦然）;缺维**不补 0**、`score=null` + `gate:'inconclusive'`;VQ-06/07/08/09/10 显式 `not-verified` + `blocker` 指向 M7-05/M7-10。本批不引入主观结论,评价不单独作为优化依据的缓解措施继续生效;基准集与 ≥2 位评审的标注一致性数据仍待 M7-10。
 
 #### RSK-IMP-012 — 规范体系过度扩展导致交付延迟
 

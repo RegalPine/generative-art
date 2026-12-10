@@ -113,6 +113,11 @@
 | FPS 监控                   | `performance/monitor`（只算平均 FPS）                                              | **Partial**                         | E2                          | **GAP-032**（违反 GAQ-06-01 §7.3 的 P50/P95/P99/丢帧率要求）                                      |
 | 真实渲染路径性能基线       | `benchmarks/` + `perf-baseline.json`（4 场景 / seed 20261209 / M1 / node 24.13.0） | **Integrated**（M0 新建，D-1～D-6） | E4（node-only，见 §1 边界） | **GAP-029**（已闭合）、GAP-045、GAP-048                                                           |
 | 资源治理（缓存/句柄/释放） | 不存在                                                                             | **Missing**                         | E2                          | GAP-014 邻域（M4/M5）                                                                             |
+| 性能预算体系 (M5-01)          | `performance/budget.ts`（`PerformanceBudget`/`budgetsForTier` 派生自 `getTierConfig`/`evaluateBudget` 五态） | **Implemented（node,provisional/uncalibrated）** | E2（`budget.test.ts`） | GAP-013 邻域（`PROVISIONAL_FRAME_BUDGETS` 全 `provenance:'estimated'`；一条 `'measured'` 都不发） |
+| 指标采集与采样 (M5-02)        | `performance/{perf-clock,metrics,diagnostics}.ts`（`M5_METRIC_CATALOGUE` + 有界 ring `createCollector` + 采样策略 always/probabilistic/rate-limited） | **Implemented（node 契约,未接入 rAF）** | E2（`metrics.test.ts`/`diagnostics.test.ts`） | GAP-032 邻域；`gaq.performance.*` 词表与 `render-path.bench.ts:40-54` 对齐 |
+| 帧时统计 P50/P95/P99/Dropped/Long (M5-02) | `performance/frame-stats.ts`（`computeFrameStats`/`percentile` 纯函数,空样本返 `NaN` 不返 0） | **Implemented（node 内核,未回流 `FPSMonitor`）** | E2（`frame-stats.test.ts` 反例 `[16.67×99,500]`） | **GAP-032**（kernel 已交付,回流公共出口属 M5-06 接线窗口） |
+| 内存预算 / Resource Cache / GcProbe (M5-05) | `performance/{memory,cache}.ts`（`probeGcCapability` 注入接缝 + `PressureLevel` 六档 + `Reservation` 幂等 + `contentHashOf` FNV-1a + LRU/cost-aware `BoundedCache`） | **Implemented（node 契约,`--expose-gc` 未接入）** | E2（`memory.test.ts`/`cache.test.ts`/`stress.test.ts`） | **GAP-048**（真实采集延后 M7-08） |
+| 自适应质量决策内核 (M5-06)    | `performance/{quality-policy,degradation}.ts`（`M5_DEGRADATION_TABLE` 决策表化 + Hysteresis 分离阈值 + user-lock `LockSet`/`NON_DEGRADABLE_PARAMETERS` + 单步 ±1 + 五态 `PerfCondition` + `DecisionEvent` 可观测） | **Implemented（node 决策表,未接入 Runtime）** | E2（`quality-policy.test.ts`/`degradation.test.ts`/`runtime.characterization.test.ts`） | **GAP-013**（`runtime.ts:207` 硬编码 tier 0 现态由 characterization 锁定,接线延后 M7） |
 
 ### GAQ-07 Extension（Preset / Plugin / Marketplace）
 
@@ -169,6 +174,8 @@
 | ----------------------------------------------------------------- | ----------- | ---------------------------------------------------- |
 | Evaluation Profile / Evaluators / Findings / Recommendations 全链 | **Missing** | GAQ-11 系列 10 份规范全部未实现（M5 起步 / M7 收口） |
 | 视觉回归比对                                                      | **Missing** | 见 GAQ-09 行                                         |
+| 视觉评价最小引擎 (M5-08, VQ-01/02/03/04/05 objective/E1)          | **Implemented（node,5/10 维;VQ-06/07/08/09/10 `not-verified`）** | `src/evaluation/{types,dimensions,scoring}.ts` 依 GAP-020 `resolutionStrategy: new` 授权新建;5 维全 `evidenceClass:'E1'`（不吹 E2/E3）,不建 `index.ts` barrel,不出口 `src/index.ts` → 167 不变;其余 5 维显式 `not-verified` 指向 M7-10 专家评审。**GAP-020** |
+| 综合评分内核 (M5-09, Score/Confidence/Coverage 三重分离)          | **Implemented（node,uncalibrated）** | `src/evaluation/scoring.ts` 落实 GAQ-11-09 §6.2 权重来自 `EvaluationProfile`、§6.5 三重分离（confidence 绝不乘入 score）、§6.6 coverage、§11.4 严重缺陷门禁不被综合分替代（critical → `gate:'fail'` 但 score 保留不归零）;`calibration:'uncalibrated'` 写死进类型。**GAP-020** |
 
 ### GAQ-12 交付治理
 

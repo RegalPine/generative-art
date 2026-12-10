@@ -181,7 +181,7 @@ export function createCollector(
   let windowCount = 0
   const sessionStart = clock.now()
 
-  function accept(sample: MetricSample): boolean {
+  function accept(_sample: MetricSample): boolean {
     // Session cap: past maxSessionDurationMs, stop collecting (drop silently is
     // wrong, so we count it) — GAQ-06-02 §7.4.
     if (

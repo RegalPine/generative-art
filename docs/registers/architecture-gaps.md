@@ -47,14 +47,14 @@
 | GAP-010 | `./auto` 入口为空实现                                                                     | Missing Capability             | High     | P0     | remediate          | M0                        | **resolved**                                                                                                                       | E3+E4    |
 | GAP-011 | `PresetRegistry.getAll()` 声明未实现                                                      | Contract Drift                 | Medium   | P1     | remediate          | M1-16                     | planned                                                                                                                            | E3       |
 | GAP-012 | 领域模型重复定义（两处 `PresetConfig`）                                                   | Boundary Violation             | Medium   | P1     | refactor           | M1-01                     | **resolved**（M1-01 单一来源）                                                                                                     | E2       |
-| GAP-013 | 性能系统未接入 Runtime（硬编码 tier 0）                                                   | Runtime Integration Gap        | High     | P1     | integrate          | M5-06                     | identified                                                                                                                         | E2       |
+| GAP-013 | 性能系统未接入 Runtime（硬编码 tier 0）                                                   | Runtime Integration Gap        | High     | P1     | integrate          | M5-06（前置 M5-01、M5-02;接线延后 M7） | in-progress                                                                                                                        | E2       |
 | GAP-014 | Worker / OffscreenCanvas 未接入执行链                                                     | Runtime Integration Gap        | High     | P1     | integrate          | M4                        | **in-progress**（node 内核层已交付:任务模型/协议/调度/取消/恢复/隔离;真实浏览器 Worker/OffscreenCanvas 卸载仍延后 M4-05/06/07/09） | E2       |
 | GAP-015 | 测试体系仅 node 环境，无浏览器/契约/集成层                                                | Verification Gap               | High     | P0     | remediate          | M0 起步 / M7 收口         | in-progress                                                                                                                        | E4       |
 | GAP-016 | `visual-regression.test.ts` 命名与能力不符                                                | Documentation Drift            | Medium   | P1     | remediate          | M0                        | **resolved**                                                                                                                       | E2       |
 | GAP-017 | README 指标与实际不符                                                                     | Documentation Drift            | Medium   | P1     | remediate          | M0-10（F-3）              | **resolved**（M0 / F-3）                                                                                                           | E2       |
 | GAP-018 | 版本不一致、缺 LICENSE、repository 为空                                                   | Contract Drift                 | High     | P1     | remediate          | M0-04                     | **resolved**（M0 / B-3 提交2）                                                                                                     | E3       |
 | GAP-019 | React / Vue Adapter 非 hooks/组件实现                                                     | Incomplete Implementation      | Medium   | P1     | refactor           | M6-08/09                  | identified                                                                                                                         | E1       |
-| GAP-020 | 视觉质量评价体系完全缺失                                                                  | Missing Capability             | Medium   | P2     | new                | M5 起步 / M7 收口         | identified                                                                                                                         | E2       |
+| GAP-020 | 视觉质量评价体系完全缺失                                                                  | Missing Capability             | Medium   | P2     | new                | M5-08、M5-09（前置 M2-03 快照;完整 10 维 + 专家评审延后 M7-10） | in-progress                                                                                                                        | E2       |
 | GAP-021 | 规范文件命名混乱、重复、无索引 + `@/*` 死别名                                             | Documentation Drift            | Medium   | P1     | remediate          | M0-09（F-2）/ M1          | in-progress                                                                                                                        | E2       |
 | GAP-022 | 无 CI/CD、无发布流水线、无依赖安全审计                                                    | Verification Gap               | High     | P1     | new                | M0-13（G-1）/ M8 收口     | **deferred**（blocked-on 推送凭证）                                                                                                | E2       |
 | GAP-023 | `canvas2d.ts:85` 读未声明的 `Scene.background`（全仓唯一 `any`）                          | Boundary Violation             | High     | P1     | remediate          | M3                        | **resolved**（M3-02:`RenderScene.background` 已声明,canvas2d 去 `as any`,全仓 `any` 1→0）                                          | E2       |
@@ -66,7 +66,7 @@
 | GAP-029 | 真实渲染路径无任何性能测量                                                                | Missing Capability             | High     | P0     | new                | M0（D-1～D-4）            | **resolved**                                                                                                                       | E4(node) |
 | GAP-030 | `Scene`/`ArtCurve` 含闭包，不可结构化克隆 → 阻断 Worker 化                                | Boundary Violation             | High     | P0     | redesign           | M2-09                     | identified                                                                                                                         | E2       |
 | GAP-031 | `DrawCommand` 全 `unknown`/`string`，无批处理信息                                         | Boundary Violation             | High     | P0     | redesign           | M2/M3                     | in-progress（M3-02:canvas2d 现按 plan 序消费 RenderScene,`ordered` 门去每帧 sort;typed 批处理信息待后端接线）                      | E2       |
-| GAP-032 | `FPSMonitor` 只算平均 FPS（违反 GAQ-06-01 §7.3）                                          | Incomplete Implementation      | Medium   | P1     | remediate          | M5-02                     | identified                                                                                                                         | E2       |
+| GAP-032 | `FPSMonitor` 只算平均 FPS（违反 GAQ-06-01 §7.3）                                          | Incomplete Implementation      | Medium   | P1     | remediate          | M5-02（回流 monitor 公共出口延后 M5-06 接线） | in-progress                                                                                                                        | E2       |
 | GAP-033 | `seed` 默认 `Date.now()`，默认路径不可复现                                                | Contract Drift                 | High     | P0     | remediate          | M1-01                     | identified                                                                                                                         | E2       |
 | GAP-034 | `stop()` 后 `start()` 静默失败，无重启能力                                                | Lifecycle Gap                  | Medium   | P1     | remediate          | M1-10                     | identified                                                                                                                         | E4       |
 | GAP-035 | `docs/API_REFERENCE.md` 被删除致 README 坏链 + §11 断链                                   | Documentation Drift            | Medium   | P1     | remediate          | M0-10（F-2/F-4）          | **resolved**（M0 / F-4）                                                                                                           | E2       |
@@ -82,7 +82,7 @@
 | GAP-045 | D-1 ctx 方法清单为能力超集，4 场景仅触达 10/14                                            | Verification Gap               | Medium   | P2     | defer              | M3                        | identified                                                                                                                         | E2       |
 | GAP-046 | `vitest.config.ts:12` 排除 `src/**/index.ts` 致覆盖率虚高                                 | Verification Gap               | Medium   | P2     | remediate          | M7-01                     | identified                                                                                                                         | E2       |
 | GAP-047 | 场景构建函数全为 `runtime.ts` 私有，无单元级可测入口                                      | Incomplete Implementation      | High     | P1     | refactor           | M1-15                     | identified                                                                                                                         | E2       |
-| GAP-048 | 性能基线未在 `--expose-gc` 下采集，内存指标不可归因                                       | Verification Gap               | Medium   | P2     | defer              | M5-05                     | identified                                                                                                                         | E2       |
+| GAP-048 | 性能基线未在 `--expose-gc` 下采集，内存指标不可归因                                       | Verification Gap               | Medium   | P2     | defer              | M5-05（真实采集延后 M7-08） | in-progress                                                                                                                        | E2       |
 | GAP-049 | `core` 双角色 → `core ↔ geometry` **运行时**双向依赖 + `core ↔ scene` 模块图环路          | Dependency Violation           | High     | P0     | redesign           | M1（前置 ADR-IMP-009）    | identified                                                                                                                         | E2       |
 | GAP-050 | `marketplace/` 176 行仅由 `src/index.ts:247` re-export，零生产调用点                      | Missing Capability（对外承诺） | Medium   | P2     | accept-deviation   | M1-02 / M6-07             | identified                                                                                                                         | E2       |
 | GAP-051 | `css/`（3 文件 / 228 行）在 109 份规范中无对应条目                                        | Documentation Drift            | Medium   | P1     | remediate          | M1（随 ADR-IMP-009 归类） | identified                                                                                                                         | E2       |
@@ -95,7 +95,7 @@
 
 **分布**（脚本 `docs/baseline/2026-12-09/evidence/tools/tally-gaps.mjs` 实测，非手写估算）：
 严重性 **Critical 5｜High 26｜Medium 24｜Low 2**；优先级 **P0 22｜P1 28｜P2 7**；
-状态 **identified 28｜resolved 15｜deferred 1｜in-progress 11｜planned 2**。
+状态 **identified 24｜resolved 15｜deferred 1｜in-progress 15｜planned 2**。
 合计 57 条，与 §2 小节数、`evidenceIds` 行数三者一致。
 
 > ⚠ **本行的历史与锚点（GAP-056 同类，B-3 提交2 复核时发现）**：上面这组数字此前停在
@@ -243,13 +243,14 @@
 
 #### GAP-013 — 性能系统未接入 Runtime（硬编码 tier 0）
 
-- category: Runtime Integration Gap｜severity: High｜priority: P1｜status: identified
+- category: Runtime Integration Gap｜severity: High｜priority: P1｜status: **in-progress**（implemented (kernel, not wired):M5-06 决策内核已建 `performance/quality-policy.ts` + `performance/degradation.ts`（决策表化 `M5_DEGRADATION_TABLE` + Hysteresis 分离阈值 + user-lock `LockSet`/`NON_DEGRADABLE_PARAMETERS` + 单步 ±1 约束 + 五态 `PerfCondition` + `DecisionEvent` 可观测）；真实 Runtime 接线延后）
 - targetElements: `performance/{detect,tier,adaptive,quality,monitor}` 驱动运行时质量
 - actualElements: `runtime.ts:121` 固定 `{ tier: 0, dpr, maxGeometryCount: 1000 }`；而 `tier.ts:37` tier0=**50**、`:67` tier2=1000 → **传入值与档位定义互相矛盾**
 - affectedPackages: `src/performance`（6 文件 / 516 行）、`src/core`｜affectedSpecifications: GAQ-06-06｜owner: 性能负责人
 - evidenceIds: `api-audit.md` §1 #5；`capability-matrix.md` §2 GAQ-06 表｜等级 **E2**
-- description: 18 个公开导出零调用点。｜rootCause: 性能层独立开发未接线｜impact: 低端设备无降级；且档位常量误导（1000 出现在 tier 0）｜resolutionStrategy: integrate｜workPackageIds: **M5-06**（依赖 M5-01、M5-02）
+- description: 18 个公开导出零调用点。｜rootCause: 性能层独立开发未接线｜impact: 低端设备无降级；且档位常量误导（1000 出现在 tier 0）｜resolutionStrategy: integrate｜workPackageIds: **M5-06**（前置 M5-01、M5-02;接线延后 M7）
 - 解除条件：`tier` 由检测得出且 `maxGeometryCount` 取自 `getTierConfig(tier)`，并有 M5-07 固定场景基准对比。
+- M5 进度（kernel, not wired）：`runtime.ts:207` 硬编码 `{ tier: 0, maxGeometryCount: 1000 }` 现态由 `src/performance/runtime.characterization.test.ts` 锁定（接线即红 → 强制显式评审）；`budgetsForTier` 派生自 `getTierConfig`，把「1000 属 tier2 不在 tier0」的矛盾固化为断言（`budget.test.ts`）。后端目前**零读取** `quality.tier`（`grep quality\.(tier|maxGeometryCount|dpr) src` 仅 `plan-adapter.ts:161` 一处透传），node SSR 兜底 `detectInitialTier` 得 tier 1 会破坏 `runtime.ts` byte-for-byte M1 等价不变量 → 接线待有真实后端消费者 + 浏览器 E4（延后至 M7）。
 
 #### GAP-014 — Worker / OffscreenCanvas 未接入执行链
 
@@ -317,13 +318,14 @@
 
 #### GAP-020 — 视觉质量评价体系完全缺失
 
-- category: Missing Capability｜severity: Medium｜priority: P2｜status: identified
+- category: Missing Capability｜severity: Medium｜priority: P2｜status: **in-progress**（implemented (kernel):M5-08/09 已新建 `src/evaluation/` 最小可用引擎,VQ-01/02/03/04/05 objective/E1 五维可算,VQ-06/07/08/09/10 显式 `not-verified` 指向 M7-10;完整 10 维 + 专家评审延后）
 - targetElements: `Snapshot → Evaluation Profile → Evaluators → Findings → Recommendations`
-- actualElements: 无任何实现目录（GAQ-11 系列 **10 份规范**全部无对应模块）
+- actualElements: M5-08 前无实现目录;现 `src/evaluation/{types,dimensions,scoring}.ts` 已交付 5/10 维 objective/E1 内核（GAQ-11 系列其余 5 份规范对应维度显式 `not-verified`）
 - affectedPackages: 待新建｜affectedSpecifications: GAQ-11-01～11-10｜owner: 质量负责人
 - evidenceIds: `capability-matrix.md` §2 GAQ-11 表、§3 质量评价链断点；`evidence/F-2/derived/spec-index.json`（series 11 = 10 份）｜等级 **E2**
-- description: 属整链缺失而非部分实现。｜rootCause: 未开工｜impact: 无法客观比较 preset 与架构改动效果｜resolutionStrategy: new｜workPackageIds: **M5-08、M5-09**、M7-10
+- description: 属整链缺失而非部分实现。｜rootCause: 未开工｜impact: 无法客观比较 preset 与架构改动效果｜resolutionStrategy: new｜workPackageIds: **M5-08、M5-09**（前置 M2-03 快照;完整 10 维 + 专家评审延后 M7-10）
 - 解除条件：M5-08 最小可用引擎 + M7-10 基准与专家评审。
+- M5 进度（kernel）：`src/evaluation/` 依 GAP-020 `resolutionStrategy: new` 授权新建（不建 `index.ts` barrel,不出口 `src/index.ts` → 167 不变）；`dimensions.ts` 5 维全 `evidenceClass: 'E1'`（不吹 E2/E3）;`scoring.ts` 落实 GAQ-11-09 §6.2 权重来自 `EvaluationProfile`、§6.5 Score/Confidence/Coverage 三重分离（confidence 绝不乘入 score）、§6.6 coverage、§11.4 严重缺陷门禁不被综合分替代（critical → `gate:'fail'` 但 score 保留不归零）、`calibration:'uncalibrated'` 写死进类型。缺数据集事实记入 `M5_DEFERRED_WP`（GAQ-11-10 专家评审延后 M7-10）。
 
 #### GAP-021 — 规范文件命名混乱、重复、无索引；`@/*` 别名死配置
 
@@ -415,6 +417,7 @@
 - evidenceIds: `11-d-phase-perf-baseline-report.md` §D-5；`perf-baseline.json`｜等级 **E4**
 - description: 硬约束禁止改 perf 阈值 → M0 只做处置建议与 CI 分离设计。｜rootCause: 基准与回归测试同文件｜impact: CI 上随机红（噪声）→ 团队会开始忽略红灯｜resolutionStrategy: remediate｜workPackageIds: **M0-13（G-1）**、M7-08
 - 解除条件：`perf` 标签独立（`continue-on-error` / observe-only），功能测试仍为 blocking。
+- M5 进度注（状态不变,仍 in-progress）：M5 **未新增任何墙钟断言**；新增基准全部 observe-only（`src/benchmarks/m5.baseline.test.ts` 与 `src/performance/m5.conformance.test.ts` 均无 `toBeLessThan(耗时阈值)`,只做「样本数>0/分位单调/结构齐全」类断言）；`perf.bench.test.ts:396-416` 两条与 `render-path.baseline.test.ts:150 results.length===4` 硬锚逐字未动；`fixtures.ts:BENCH_SCENARIOS` 未追加（M5-07 场景另立 `benchmarks/m5-scenarios.ts` + `gaq.perf-baseline/2` schema 并存）；分离处置仍属 M7-08。
 
 #### GAP-029 — 真实渲染路径无任何性能测量
 
@@ -425,6 +428,7 @@
 - evidenceIds: `11-d-phase-perf-baseline-report.md`；`perf-baseline.json`（flow 12L cpu .577ms p95 .967ms draw25 alloc7200；mesh 20L .741/1.103/41/12000；orbital 5L .059/.072/145/72/**Unavailable**；synthetic-60L 2.02/2.404/121/180000）｜等级 **E4（node-only，见 RSK-IMP-022）**
 - description: 历史 bench 只覆盖**未接入运行时**的模块（GAP-013/014），等于测了不存在的路径。｜rootCause: harness 与真实调用链脱节｜impact: 已消除；同时暴露 **GAP-040**（51/60 preset 与 seed 无关）｜resolutionStrategy: new｜workPackageIds: **M0-06（D-1～D-4）**
 - §8.3 达成度：①③④ ✅，② 部分（真实浏览器侧仍未测）→ 严格说这是**「建立了基线」的 resolved，不是「性能达标」的 resolved**；G-2 判定须按此措辞。
+- M5 进度注（状态不变,仍 resolved）：M5-07 场景表扩至 **10 类**（`src/benchmarks/m5-scenarios.ts` schema `gaq.perf-baseline/2`,C0–C5 六档齐全,8 场景 collectable / 2 场景 worker/gpu 显式 `measurable:'not-verifiable'` + `blockedReason` 引 RSK-IMP-022）；既有 `fixtures.ts:BENCH_SCENARIOS.length===4` 硬锚逐字未动（`src/benchmarks/m5-scenarios.test.ts` 显式断言防漂移,`render-path.baseline.test.ts:150 results.length===4` 仍 PASS）；`m5.baseline.test.ts` 全部 observe-only,不追加墙钟断言,不给 GAP-028 添新债。
 
 #### GAP-030 — `Scene` / `ArtCurve` 含闭包，不可结构化克隆 → Worker 化被架构阻断
 
@@ -450,13 +454,14 @@
 
 #### GAP-032 — `FPSMonitor` 只算平均 FPS
 
-- category: Incomplete Implementation｜severity: Medium｜priority: P1｜status: identified
+- category: Incomplete Implementation｜severity: Medium｜priority: P1｜status: **in-progress**（implemented (kernel, not wired):M5-02 `performance/frame-stats.ts` 已交付 P50/P95/P99 + `droppedRatio` + `longFrameCount` 纯函数内核;`monitor.ts` 公共出口 `FPSMonitorState` 回流延后 M5-06 接线窗口）
 - targetElements: P50 / P95 / P99 帧时、丢帧率（GAQ-06-01 §7.3）
 - actualElements: 仅有平均 FPS 计算；D 阶段已能在 harness 中算 p95（说明可实现但未回流生产代码）
 - affectedPackages: `src/performance/monitor.ts`｜affectedSpecifications: GAQ-06-01 §7.3｜owner: 性能负责人
 - evidenceIds: `perf-baseline.json`（含 `p95` 字段）；`11-d-phase-perf-baseline-report.md`；`capability-matrix.md` §2 GAQ-06 表｜等级 **E2**
-- description: 平均 FPS 掩盖卡顿。｜rootCause: 监控层未与规范要求对齐｜impact: 自适应降级决策依据不足｜resolutionStrategy: remediate｜workPackageIds: **M5-02**
+- description: 平均 FPS 掩盖卡顿。｜rootCause: 监控层未与规范要求对齐｜impact: 自适应降级决策依据不足｜resolutionStrategy: remediate｜workPackageIds: **M5-02**（回流 monitor 公共出口延后 M5-06 接线）
 - 解除条件：指标集与 GAQ-06-01 §7.3 一致且 M5-01 预算体系可消费。
+- M5 进度（kernel, not wired）：`frame-stats.ts` 提供 `computeFrameStats`/`percentile`（GAQ-06-01 §7.3 六项齐全,空样本返回全 `NaN` 不用 0,避免「完美 0 卡顿」假象）;`frame-stats.test.ts` 用 `[16.67×99, 500]` 反例证明「平均 FPS 掩盖卡顿」即 GAP-032 修复证据本体。`monitor.ts` **一行未改**（现态由 `src/performance/monitor.characterization.test.ts` 锁定:公共 `FPSMonitorState` 无 `p50/p95/p99` 字段）——回流至 `FPSMonitorState` 属 M5-06 接线窗口,触碰即动 `perf.bench.test.ts:353` 墙钟靶点。
 
 #### GAP-033 — `seed` 默认 `Date.now()`，默认路径不可复现
 
@@ -619,13 +624,14 @@
 
 #### GAP-048 — 性能基线未在 `--expose-gc` 下采集
 
-- category: Verification Gap｜severity: Medium｜priority: P2｜status: identified（defer → M5-05）
+- category: Verification Gap｜severity: Medium｜priority: P2｜status: **in-progress**（implemented (kernel, not wired):M5-05 `performance/memory.ts` 已建 `probeGcCapability` 注入接缝 + `PressureLevel` 六档 + `Reservation` 幂等;真实 `--expose-gc` 采集延后 M7-08）
 - targetElements: 内存指标可归因（分配量 vs 存活堆）
 - actualElements: `perf-baseline.json` 的 `alloc` 字段来自 `performance.measureUserAgentSpecificMemory`/`heapSize` 差值，**GC 时机不可控**
 - affectedPackages: `src/benchmarks/`｜affectedSpecifications: GAQ-06-02、GAQ-09-08｜owner: 性能负责人
 - evidenceIds: `11-d-phase-perf-baseline-report.md` §D-3（「记入 GAP-048」）；`perf-environment.md`（node v24.13.0，未加 `--expose-gc`）｜等级 **E4（node-only）**
-- description: 分配量趋势可信，绝对值不可作门禁阈值。｜rootCause: 可控 GC 属 benchmark 框架职责｜impact: 若被误当阈值会产生随机红｜resolutionStrategy: defer｜workPackageIds: **M5-05、M7-08**
+- description: 分配量趋势可信，绝对值不可作门禁阈值。｜rootCause: 可控 GC 属 benchmark 框架职责｜impact: 若被误当阈值会产生随机红｜resolutionStrategy: defer｜workPackageIds: **M5-05**（真实采集延后 M7-08）
 - 解除条件：`--expose-gc` 下的分配/存活双指标 + 至少 5 次重复的离散度。
+- M5 进度（kernel, not wired）：`memory.ts` 提供 `probeGcCapability(host)`（只显式探测 `host.gc`,**不 fallback** `process.memoryUsage`——仓库无 `@types/node`）;`buildMemoryReport` 在无 gc 时**强制** `state:'not-verified'` + `liveBytes:'Unavailable'`（不假 PASS,不提供误导性 `totalUsedBytes` 聚合 GAQ-06-05 §9.1）。当前 node 默认环境 `globalThis.gc===undefined` → `exposeGcAvailable===false`,`memory.test.ts`/`stress.test.ts` 锁定该诚实态。真实 `--expose-gc` 采集与 ≥5 次重复离散度延后至 M7-08 CI 容器化。
 
 #### GAP-049 — `core` 双角色导致唯一真实运行时环路
 

@@ -16,6 +16,234 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased] — M5 性能与质量控制（端到端最小垂直切片 · node 内核层，尚未发布）
+
+> 本切片在 M4 已交付的 Worker 内核层之上,为 M5「性能与质量控制」补上「**性能预算模型、指标采集与帧时间
+> 分位统计、内存预算与 Resource Cache、自适应质量决策内核、固定基准场景集、视觉评价最小引擎、综合评分内核、
+> M5 conformance registry**」的可运行 node 内核层——以**注入时钟 + 注入 seed + 注入 gc 探针**承载全部语义,
+> 使预算/采集/判定/降级/评价在纯 node 逻辑下可单测/契约测。**零触碰**既有公共导出面
+> （`src/index.ts` / `runtime.ts` / `protocol.ts` / `performance/{monitor,tier,quality,adaptive,detect,index}.ts` /
+> `benchmarks/{fixtures,render-path.bench,render-path.baseline.test,perf.bench.test}.ts`）与 CI 门禁;全部新增
+> 文件落既有 `src/performance/`（含新子目录 `src/performance/conformance/`）、既有 `src/benchmarks/`,新建
+> `src/evaluation/`（依 GAP-020 `resolutionStrategy: new` 授权,不建 `index.ts` barrel）,167 快照天然不变。
+> M5-03（CPU 热点消除）、M5-04（GPU 优化,依 `check-forbidden.mjs:71` 硬禁 + node 无 GPU 计时 RSK-IMP-022）、
+> M5-06 Runtime 接线（改 `runtime.ts:207` 会破坏 byte-for-byte M1 等价不变量,且后端目前**零读取** `quality.tier`,
+> 仅 `plan-adapter.ts:161` 一处透传）、M5-08 完整 10 维与专家评审（GAQ-11-10 M7-10）、M5-09 权重校准（依真实
+> 基准数据 M7-08）、`tools/perf-panel` DOM 接入（M7-09/M7-11）、`--expose-gc` 真实采集（GAP-048 解除条件,M7-08）
+> **明确延后**,逐条登记 `M5_DEFERRED_WP`（7 项）。GAP-013/020/032/048 仅 `identified → in-progress`,不 resolved。
+
+### Added
+
+- **M5-01** 性能预算数据模型 `src/performance/budget.ts`：`PerformanceBudget`（不可变,`target`/
+  `warningThreshold`/`hardLimit` 三值全可选,未实测即「不写」GAQ-12-03 §8.7）、`BudgetScope` 8 值 /
+  `BudgetWindowType` 3 值 / `BudgetPriority` 4 值 / `BudgetAction` 5 值 / `BudgetProvenance` 4 值
+  （与 `render-path.bench.ts:37` 同名同集,注释登记「避免 `src/performance/` 引用 `src/benchmarks/` 白名单」）;
+  `budgetsForTier(tier)` **派生自** `getTierConfig`——不新增第 5 套常量表;`SceneComplexityProfile` 12 字段 +
+  `ComplexityGrade` C0–C5 + `M5_COMPLEXITY_BANDS` 三维边界（节点/drawCall/estimatedBytes,§8.3「不得单用节点数」）+
+  `gradeComplexity` 纯函数;`evaluateBudget(b, observed)` 五态,`'Unavailable'` 强制 `not-measured` +
+  `action:'observe'`（GAQ-06-06 §5.2「Unknown 不得解释为零」直接落地）;`PROVISIONAL_FRAME_BUDGETS` 6 条全
+  `provenance:'estimated'`,本批一个 `'measured'` 都不发,并提供 `budgetIsCalibrated` 辅助;
+  `assertBudgetInheritance` §6.4 子预算不得突破父预算;`GAQ_METRIC_IDS` 9 项逐字取自 `render-path.bench.ts:40-54`,
+  防词表漂移。测试 `budget.test.ts`。
+- **M5-02** 注入时钟接缝 `src/performance/perf-clock.ts`：`PerfClock { now(): number }` +
+  `createManualClock(initial)` 手写手动时钟（仿 M4 `WorkerTimers`,不用 `vi.useFakeTimers`,不引浏览器全局）。
+- **M5-02** 指标目录与采集 `src/performance/metrics.ts`：`MetricType` 4 值 / `MetricDomain` 6 值 /
+  `AggregationKind` 9 值 / `MetricDefinition` / `M5_METRIC_CATALOGUE`（⊇ `GAQ_METRIC_IDS` 9 项 + 本批新增
+  `gaq.performance.frame.{p50,p95,p99,dropped_ratio,long_count}` 等）/ `MetricSample`（`value: number | 'Unavailable'`
+  + `provenance` + 可选 `critical`）/ `SamplingPolicy` 三模式（always/probabilistic/rate-limited,`maxBufferSize`
+  + `maxSessionDurationMs`）/ `createCollector(policy, clock, seed)` **有界 ring buffer**,溢出 `droppedCount++`
+  且优先保留 `critical=true` 样本（GAQ-06-02 §7.4「丢弃必须记录计数」）。测试 `metrics.test.ts`。
+- **M5-02** 帧时统计内核 `src/performance/frame-stats.ts`（GAP-032 修复证据本体,不改 `monitor.ts`）：
+  `FrameStats`（`sampleCount`/`average`/`p50`/`p95`/`p99`/`maxInterval`/`droppedRatio`/`longFrameCount`,
+  GAQ-06-01 §7.3 六项齐全）/ `EMPTY_FRAME_STATS` 全 `NaN`（不用 0,避免「完美 0 卡顿」假象）/ `percentile` 线性
+  插值纯函数（越界 q clamp 0..100,空数组返 `NaN` 不返 0）/ `computeFrameStats(intervalsMs, opts)`
+  `droppedRatio = 计数(interval > 2 × targetInterval) / length`,`longFrameCount` 支持自定义 factor /
+  `frameStatsFromMonitor` 允许调用方把 `monitor.ts` 窗口数组搬过来算,不做接线（不 import `monitor.ts`）。
+  测试 `frame-stats.test.ts` 反例 `[16.67×99, 500]` → `p50≈16.67`、`p99≥500 附近`、`longFrameCount===1`、
+  `droppedRatio>0`,同时 `averageFps > 50`——**这条断言即「平均 FPS 掩盖卡顿」的修复证据**。
+- **M5-02** 诊断导出 `src/performance/diagnostics.ts`：`DiagnosticReport` schema `gaq.perf-metrics/1`
+  （形状与 `render-path.baseline.test.ts:156-173` 已发射的 `gaq.perf-baseline/1` 对齐——同 honesty 段、
+  同 `'Unavailable'` 纪律）/ `serializeDiagnosticReport` 键序稳定可 diff / `unavailableMetricsOf` /
+  `assertNoZeroForUnknown` 拒绝把 `Unavailable` 写成 0。测试 `diagnostics.test.ts`。
+- **M5-05** 内存预算与 GcProbe `src/performance/memory.ts`（GAP-048 内核）：`MemoryDomain` 6 值 /
+  `ResourceScope` 7 值 / `MemoryReading` / `GcHost` 宿主注入接口（生产代码不引用全局 `gc` / `process.memoryUsage`,
+  仓库无 `@types/node`）/ `probeGcCapability(host)` 显式探测,不存在即 `exposeGc:false`,**不 fallback** /
+  `ResourceBudget`（`estimated ≠ 物理内存`,注释明述）/ `PressureLevel` §9.4 六档（normal / near-soft /
+  over-soft / near-hard / over-hard / unrecoverable,不折叠）/ `Reservation` §9.5 幂等释放（二次 `release`
+  不产生负 `reservedBytes`,`commit(小于预留)` 回落差额）/ `checkAllocation` 超 hard → `admit:false`,**不静默
+  失败** / `createMemoryBudget` 不可变返回新值 / `buildMemoryReport` 无 `gc` 时**强制** `state:'not-verified'` +
+  `liveBytes:'Unavailable'`（不假 PASS）。**不提供 `totalUsedBytes()` 误导聚合**（GAQ-06-05 §9.1 原文明确
+  「各层预算可能共享底层内存,不得简单累加」）。测试 `memory.test.ts`。
+- **M5-05** Resource Cache `src/performance/cache.ts`：`ResourceType` 8 值 / `CachePolicy` 6 值（**只实现
+  `lru` + `cost-aware`,其余 4 值抛 `UnsupportedCachePolicy`**,GAQ-06-05 §8.4 `:558` 明示「默认 LRU 与 Cost-aware
+  相结合」;其余策略待有真实消费者）/ `CacheKey`（namespace + resourceType + contentHash + version + 可选 backend/capabilityProfile,
+  §8.2「不得仅用随机 ID 作缓存键」）/ `CacheEntry<T>`（含 `estimatedBytes` / `pinned` / `dependencies` / 单调 `seq`）/
+  `BoundedCache`（`get/set/has/evict/beginCreate/endCreate/invalidate/stats/totalBytes`）/ `getOrCreate` **同步
+  factory** 并发去重（同 key 二次调用 factory 计数 === 1;factory 抛错后 pending 清空、可重试;§8.6 末行;注释登记
+  「规范示例是 `Promise<T>`,本批同步化因 node 无异步资源」）/ `contentHashOf(parts)` **FNV-1a 32bit 十六进制**
+  自实现（offset 0x811c9dc5,prime 0x01000193,分隔符 0x1f,8hex,零依赖,不 `import 'node:crypto'`）/
+  `cacheKeyOf` / `sceneInvalidationKey` 用 `SceneSnapshot.sceneVersion/revision/contentHash`（`import type`
+  from `scene/scene-snapshot`,不引值）+ `backendId` + `budgetTier`;淘汰排序键 `(pinned, cost desc, lastAccessSeq asc)`
+  走模块级 `nextSeq()` 单调计数器（仿 M4 `task.ts`,不用时基）。测试 `cache.test.ts`。
+- **M5-06** 自适应质量决策 `src/performance/quality-policy.ts` + `src/performance/degradation.ts`
+  （GAP-013 内核层）：`QualityParameterPriority` 5 档（前 3 档禁止自动调整,GAQ-06-06 §4.1）/ `PerfCondition`
+  5 态（healthy / degraded / critical / recovering / **unknown**,§5.3,§5.2「Unknown 不得判为 healthy 或 critical」）/
+  `QualitySignalConfidence` 3 值 / `QualitySignal` 6 kind（frame-interval / dropped-ratio / long-frame-count /
+  memory-pressure / worker-queue-depth / renderer-error）/ `QualityState` 8 态 + `QUALITY_TRANSITIONS` 转移表
+  （仿 `core/lifecycle.ts:20-35`）+ `assertQualityTransition` 非法抛错 / `QualityPolicy` §9.1 +
+  `DEFAULT_QUALITY_POLICY`（数值锚 `adaptive.ts:25-32` 现有 `DEFAULT_ADAPTIVE_CONFIG`,downgrade 24fps / 60 帧,
+  upgrade 55fps / 120 帧,**不新造第 2 组阈值词汇**）/ `classifyCondition(signals, policy, stats, clock)` 全部
+  `Unavailable` / `confidence:'unknown'` → `'unknown'`（**不得判为 healthy 或 critical**,§5.2）;吃 `FrameStats`
+  （p95 + droppedRatio + 连续超预算时长）,**不吃瞬时 FPS**（§5.4 `:300-312`）。
+  `M5_DEGRADATION_TABLE` §9.3「决策规则必须表化」数据表,穷举 `PerfCondition × tier`,单步 `step∈{-1,0,1}`
+  （§7.3 `:415-419` 禁止 Ultra→Minimal 跳档）;`NON_DEGRADABLE_PARAMETERS` 语义锁定白名单（§11.2 核心构图/图案规则参数）;
+  `LockSet` 用户锁定接缝 / `QualityAdjustment` §7.2 / `DecisionEvent` §17.2 可观测（含 `ruleId`、`fromTier`、
+  `toTier`、`inputs`、`skippedLocked`、`skippedNonDegradable`、`reason∈{budget-over-window, recover-observed,
+  locked-by-user, at-bound, insufficient-signal, cooldown}`）;`createAdaptiveGovernor` **与既有 `AdaptivePerformance`
+  并存不替换**,文件头注 `Kept INTERNAL — not wired; replacement point is runtime.ts:207`（仿 `worker/pool.ts:26`）;
+  §8.3 Hysteresis 落实（降级阈值与恢复阈值双分离,阈值来自 `policy.degradationDurationMs` vs `recoveryDurationMs`,
+  窗口来自 `downgradeFrames` vs `upgradeFrames`,同一 FPS 值不可能同时触发降级与恢复）;§8.1 + §11.4 用户锁定
+  （`locks.isLocked(...)` → 记入 `skippedLocked`,`toTier===fromTier` 时 `reason:'locked-by-user'`,**恢复不得越过
+  用户锁定**）;§9.3 所有 tier 变化通过查表得出,不散在 if-else。测试 `quality-policy.test.ts` / `degradation.test.ts`
+  + characterization 三锚 `runtime.characterization.test.ts`（锁 `runtime.ts:207` 硬编码 `{tier:0, maxGeometryCount:1000}`
+  现态,接线即红 → 强制显式评审）/ `monitor.characterization.test.ts`（锁 `FPSMonitor` 现态:公共 `FPSMonitorState` 6 keys
+  **无 `p50/p95/p99` 字段**）/ `adaptive.characterization.test.ts`（锁 `DEFAULT_ADAPTIVE_CONFIG` 五值 + `update()`
+  60/120 帧阈值语义 + `setTier` 回调）。
+- **M5-07** 固定基准场景集 `src/benchmarks/m5-scenarios.ts` + `src/benchmarks/m5.baseline.test.ts`：
+  `M5PerfScenario`（含 `measurable:'node-cpu'|'node-structural'|'not-verifiable'` + `blockedReason`
+  measurement boundary 显式化,G5 通过条件「CPU/GPU/内存指标具有明确测量边界」）/ `StressDimension` 8 类
+  （layer-count / geometry / pattern-density / material / motion / composition-depth / worker / gpu）/
+  `M5_ENV_CONTRACT` 复用 `fixtures.ts` 既有常量（`FIXED_SEED=20261209` / `BENCH_VIEWPORT` / `BENCH_FRAMES=30`,
+  `rasterizationIncluded:false`——**不新增第 2 套固定环境** PGOV-022）/ `M5_SCENARIO_SET` **10 场景**逐条对齐
+  §11.3 点名清单（small C0 / high-motion C1 / medium C2 / high-pattern C3 / high-material C3 / multi-layer C3 /
+  high-geometry C4 / large C4 / worker-intensive C5 / gpu-intensive C5）;C0–C5 六档齐全;worker-intensive 与
+  gpu-intensive 显式 `measurable:'not-verifiable'` + `blockedReason` 引 RSK-IMP-022 → node 下**不产数字,不假测**;
+  `scenariosByGrade` / `collectableScenarios`（8 项）。`m5.baseline.test.ts` 发射 schema `gaq.perf-baseline/2`
+  （与既有 `/1` 并存不冲突）,集成 `probeGcCapability(globalThis)` 结果到 `honesty.gc`,GC 不可用时
+  `memory.liveBytes='Unavailable'` + `state:'not-verified'`;**全部 observe-only**,不加任何 `toBeLessThan(墙钟)`,
+  避免给 GAP-028 添新债。测试 `m5-scenarios.test.ts`（19 例,含既有 `fixtures.ts:BENCH_SCENARIOS.length===4`
+  硬锚保护）。**不追加 `BENCH_SCENARIOS`**,保 `render-path.baseline.test.ts:150` 硬锚不受影响。
+- **M5-08** 视觉评价最小引擎 `src/evaluation/{types,dimensions,scoring}.ts`（依 GAP-020 授权,新建目录）：
+  `DimensionId` 10 维枚举齐全（VQ-01～VQ-10,GAQ-11-01 §6.1;枚举齐全 ≠ 全实现）/ `DimensionOutcome` 三态
+  类型化（`scored` / `not-applicable` / `not-verified`,§6.3「Not Applicable 不记零分」直接落地）/ `TargetKind`
+  5 级 L0–L4 / `MetricDirection` 5 向 / `EvidenceClass` E0–E4 5 级 / `EvaluationProfile` 权重显式（§6.2「权重
+  必须来自明确 Profile,不得隐藏在评价器实现中」）/ `DEFAULT_EVALUATION_PROFILE` `enabled` **恰 5 维**（VQ-01/
+  02/03/04/05,不含 VQ-06/07/08/09/10）+ `weights` 各 0.2 和为 1 / `EvaluationInput`（含 `SceneSnapshot` 与注入 `Seed`）
+  / `DimensionEvaluator` 唯一「可插」接缝（**数组注入,非 plugin loader**）。5 个纯函数 objective evaluator,
+  全 `evidenceClass:'E1'`,不吹 E2/E3:VQ-01 Geometric Form（基于 `controlPoints` + `localBounds`）、VQ-02 Pattern
+  Structure（`influence` 分布离散度 `Math.tanh(cv*1.5)`,n<2 → not-applicable）、VQ-03 Spatial Composition（质心
+  偏移 + 象限覆盖,`score=100*(0.6*(1-offsetRatio)+0.4*quadrantRatio)`）、VQ-04 Visual Hierarchy（`zIndex` distinct
+  + `weightSpan`）、VQ-05 Color Expression（复用 `parseHexColor` 亮度跨度 + distinct）。浮点归约一律先按 node id
+  字典序排序再累加（仿 `pipeline/hashOf` canonical 纪律）。其余 5 维由 `notVerifiedResult` 工厂显式产出,指向 M7-05
+  多帧快照 / M7-10 专家评审——**这是「最小可用」的诚实边界,不是漏做**。
+- **M5-09** 综合评分内核 `src/evaluation/scoring.ts`：`EvaluationCoverage` §6.6 逐字 / `QualityGate` 4 值 /
+  `Band` 5 档（≥90 excellent / ≥75 good / ≥60 acceptable / ≥40 needs-improvement / else poor,注释显式声明
+  「本批 0–100 数字未经校准,不视为已验证的通用审美标准」§6.3 `:387-401`）/ `QualityAssessment` /
+  `compositeScore` §6.2 加权平均（分母只含 `enabled ∩ scored`,缺维**不计入并重新归一,绝不补 0**）/
+  `aggregateFindings` 去重身份 = `(code, dimension, sortedTargetIds)` / `assessQuality` §6.5 **三重分离**
+  （`score` / `confidence` / `coverage` 独立导出,`confidence` **绝不参与** `score` 乘法——单独立测守住这条最
+  易写错的规范）/ §7.4 门禁与评分分离（存在 `critical` finding → `gate:'fail'` 但 `score` 保留原值、**不归零**——
+  §11.4「综合评分不替代严重缺陷门禁」的反向语义:门禁也不该吞掉分数）/ `calibration:'uncalibrated'` 写死进类型
+  （§6.3 的 0–100 五档永不伪装成已验证审美标准,编译期阻止任何代码把它当已校准结论消费）/ `evaluationId='eval:${contentHash}:${profileId}'`
+  不用 `Date.now()` / 覆盖度不足 → `score:null` + `gate:'inconclusive'` + `limitations`（§6.6「可输出部分结果
+  但必须明确限制」）。测试 `dimensions.test.ts` / `scoring.test.ts` / `evaluation.characterization.test.ts`。
+  **`src/evaluation/` 不建 `index.ts` barrel,不出口 `src/index.ts`** → 167 快照不变,规避 TD-005 零引用 barrel 陷阱。
+- **M5-10** Conformance Registry `src/performance/conformance/types.ts`（纯数据 registry,同构 M3 `renderer/conformance`
+  + M4 `worker/conformance`）：`M5AC` 10 项 / `M5ConformanceStatus` 3 值（`verified` / `partial` / `not-verified`）/
+  `M5Scope` 5 值（node-logic / node-render-path / browser / gpu / expert-review）/ `M5ACRecord` 含
+  `measurementBoundary` 显式字段（呼应 G5 通过条件）+ `blockedBy`;`M5_CONFORMANCE_REGISTRY` 判定基线
+  （诚实性即交付）：**verified 4**（AC-001 指标可采集 node-logic / AC-005 Adaptive 决策边界,not wired / AC-006
+  评价维度可执行,5/10 objective / AC-009 评分/置信/覆盖三分离 + 门禁不替代）;**partial 3**（AC-002 CPU 基准,
+  8 场景 node 侧,无光栅化 / AC-004 内存预算抽象在,`--expose-gc` 未接入 / AC-007 构图可验,色彩需专家评审 M7-10）;
+  **not-verified 3**（AC-003 GPU 基准,blocker:`check-forbidden.mjs:71` 无阶段感知 + node 无 GPU 上下文 +
+  `technical-debt.md` 已记用户决策 / AC-008 Motion 时序评价,blocker:多帧快照需 M7-05/M7-10 / AC-010 代表性作品
+  基准,blocker:参考数据集待 M7-10）;`M5_DEFERRED_WP` 7 项逐条登记（M5-03 需 M5-02 数据 / M5-04 禁串撞 +
+  后端未接线 M3-03/04 / M5-05 真实 `--expose-gc` 采集 M7-08 / M5-06 Runtime 接线 公共出口变更 + characterization
+  锚 / M5-08 完整 10 维 GAQ-11-10 M7 / M5-09 权重校准基准数据 M7-08 / `tools/perf-panel` DOM 接入 M7-09/M7-11）。
+  测试 `m5.conformance.test.ts`（38 例 9 段：① 闭环串联 budget → stats → classify → governor,② 反向自洽 targetFps
+  30/60 droppedRatio 不同,③ assessQuality 全链字段齐 + 三重分离,④ 词表对账 `GAQ_METRIC_IDS` ⊆ `M5_METRIC_NAMES`,
+  ⑤ Registry 诚实性 verified=4/partial=3/not-verified=3 合计 10,`verified` evidence 用 `readFileSync` 探测真实
+  存在测试文件路径,⑥ 源级 boundary（13 新文件 stripComments 后不含 `../core/runtime` / `../renderer/` /
+  `../scene/scene-graph` / `../render-graph/` / `../worker/`;evaluation 对 scene 仅 `import type`;
+  `src/performance/index.ts` 逐字未变;`src/index.ts` 无 evaluation / 新 performance 出口）,⑦ 禁串源级自证
+  （stripComments 后 8 正则 `/i` 双层门禁）,⑧ 回归 observe-only（分位单调可计算,不断言任何耗时阈值）,
+  ⑨ 全流程确定性）+ `stress.test.ts`（8 例：10 万帧注入 → collector 缓冲有界 + droppedCount 单调 + critical 保留;
+  100× 突发下 `accepted ≤ maxSamplesPerSecond × 窗口秒数`;同 seed 概率采样两次全等;1 万帧交替 starving/headroom
+  → tier 变化次数被 hysteresis + cooldown 抑制在常数内;cache 1 万 entry / maxBytes 上限 → `totalBytes ≤ maxBytes`,
+  `pinned` 永不出,并发去重 factory 调用 ≤ 1 per key;预算 soft/hard 精确等值不误判,`'Unavailable'` 100 次 →
+  `not-measured` 100 次不假 PASS;`contentHashOf` 100 组单字符改动 → ≥99 组 hash 变化）。
+
+### Changed
+
+- **GAP-013** `identified → in-progress`（**implemented (kernel, not wired)**:M5-06 决策内核已建
+  `quality-policy.ts` + `degradation.ts` 决策表化 + Hysteresis 分离阈值 + user-lock `LockSet` /
+  `NON_DEGRADABLE_PARAMETERS` + 单步 ±1 约束 + 五态 `PerfCondition` + `DecisionEvent` 可观测;`runtime.ts:207`
+  硬编码 `{tier:0, maxGeometryCount:1000}` 现态由 `runtime.characterization.test.ts` 锁定,接线即红 → 强制显式
+  评审;`budgetsForTier` 派生自 `getTierConfig`,把「1000 属 tier2 不在 tier0」的矛盾固化为断言。后端目前**零读取**
+  `quality.tier`（`grep quality\.(tier|maxGeometryCount|dpr) src` 仅 `plan-adapter.ts:161` 一处透传）,接线待
+  有真实后端消费者 + 浏览器 E4）。`workPackageIds: M5-06（前置 M5-01、M5-02;接线延后 M7）`,**M5-06 前置**
+  以避 `gen-backlog.py:107-110` 归因陷阱。
+- **GAP-020** `identified → in-progress`（**implemented (kernel)**:M5-08/09 已交付 `src/evaluation/`
+  最小可用引擎;VQ-01/02/03/04/05 objective/E1 五维可算;VQ-06/07/08/09/10 显式 `not-verified` 指向 M7-10;
+  §6.5 Score/Confidence/Coverage 三重分离 + §11.4 严重缺陷门禁不被综合分替代 + 权重来自 `EvaluationProfile`
+  §6.2）。`workPackageIds: M5-08、M5-09（前置 M2-03 快照;完整 10 维 + 专家评审延后 M7-10）`,**M5-08 前置**。
+- **GAP-032** `identified → in-progress`（**implemented (kernel, not wired)**:M5-02 `frame-stats.ts` 已交付
+  P50/P95/P99 + `droppedRatio` + `longFrameCount` 纯函数内核（GAQ-06-01 §7.3 六项齐全）;`monitor.ts` 现态由
+  `monitor.characterization.test.ts` 锁定;回流至 `FPSMonitorState` 属 M5-06 接线窗口——触碰即动
+  `perf.bench.test.ts:353` 墙钟靶点）。`workPackageIds: M5-02（回流 monitor 公共出口延后 M5-06 接线）`,
+  **M5-02 前置**。
+- **GAP-048** `identified → in-progress`（**implemented (kernel, not wired)**:M5-05 `memory.ts` 已建
+  `probeGcCapability` 注入接缝 + `PressureLevel` 六档 + `Reservation` 幂等;当前 node 默认环境
+  `exposeGcAvailable===false`,内存指标诚实标 `not-verified`（不假 PASS）;真实 `--expose-gc` 采集与 ≥5 次
+  重复离散度延后至 M7-08 CI 容器化）。`workPackageIds: M5-05（真实采集延后 M7-08）`,**M5-05 前置**。
+- **GAP-028**（状态 `in-progress` 不变）：仅追加进度注——「M5 **未新增任何墙钟断言**;基准全部 observe-only;
+  `perf.bench.test.ts:396-416` 与 `results.length===4` 硬锚逐字未动;分离处置仍属 M7-08」。
+- **GAP-029**（状态 `resolved` 不变）：仅追加进度注——「M5-07 场景表扩至 **10 类**（`benchmarks/m5-scenarios.ts`
+  schema `gaq.perf-baseline/2`）;既有 `fixtures.ts:BENCH_SCENARIOS.length===4` 硬锚保护」。
+- `architecture-gaps.md` §1 底部分布同步（tally-gaps.mjs 实测回填,禁手推）：**identified 28→24｜in-progress 11→15**
+  （合计 57 不变）。
+- `capability-matrix.md` GAQ-06 追加 **5 行**（性能预算体系 / 指标采集与采样 / 帧时统计 P50/P95/P99/Dropped/Long /
+  内存预算 · Resource Cache · GcProbe / 自适应质量决策内核,均 `Implemented（node,未接入 / 未回流 / 未接线）`）;
+  GAQ-11 追加 **2 行**（视觉评价最小引擎 5/10 objective/E1 / 综合评分内核 Score/Confidence/Coverage 三重分离,
+  均 `Implemented（node,uncalibrated）`,关联 **GAP-020**）。既有行不删,`tally-capability` 全归类。
+- `technical-debt.md` TD-006（阶段 token **M2～M5 不动**）追加「`performance` → M5-01/02/05/06 决策内核已建,
+  `runtime.ts:207` 接线待有真实质量消费者 + 浏览器 E4,故本目录仍 `Implemented` 非 `Integrated`」注;TD-002
+  （阶段 token **必须留 M3**,改即破 `:445` 分布 `M3 1`）追加 M5 复核结论「分量 ①② 与 typed 缓冲 / 合批 /
+  OffscreenCanvas 阻断条件未解除:门禁无阶段感知 + node 无法诚实度量帧收益(RSK-IMP-022);M5 已交付其**前置输入**:
+  M5-01 预算模型、M5-02 指标采集、M5-07 固定场景;解禁需显式决策」;TD-015（阶段 **必须留 M5 / M7**）追加
+  「M5-08/09 已交付 5 维 E1 内核 + 三重分离评分;基准集与专家评审待 M7-10」进度注。**未新增 TD 行**（不衍生
+  新治理层）。
+- `risks.md` RSK-IMP-022（状态 `treating` 不变）追加「M5-05/M5-07 已把该风险落实为数据:场景
+  `measurable:'not-verifiable'` + `blockedReason` 引本 RSK;AC-003/AC-004 在 registry 内保持 `not-verified` /
+  `partial`;`m5.baseline.test.ts` 集成 `probeGcCapability` 到 `honesty.gc`,GC 不可用时强制 `not-verified`」注;
+  RSK-IMP-011（状态 `identified` 不变,仍待 M7 专家评审解锁）追加「M5-06 `createAdaptiveGovernor` 已内建
+  `LockSet` + `NON_DEGRADABLE_PARAMETERS` + Hysteresis 分离阈值 + 单步约束 + Decision Event 可观测,Runtime
+  接线时须复用;M5-08/09 `calibration:'uncalibrated'` 写死进类型,评价不单独作为优化依据」注。
+- **零回归**：`protocol.ts` / `manager.ts` / `runtime.ts` / `src/index.ts` /
+  `src/performance/{index,tier,detect,monitor,adaptive,quality}.ts` /
+  `src/benchmarks/{fixtures,render-path.bench,render-path.baseline.test,perf.bench.test}.ts` /
+  `vitest.config.ts` / `.eslintrc.json` / `wp-tracker.md` / 任何治理校验器 **一行不改**;新增落既有
+  `src/performance/` + `src/benchmarks/`,新建 `src/evaluation/`;`src/index.ts` 不出口任何新符号 ⇒
+  **167 快照不变**;`check-forbidden.mjs` 生产 0 命中（每含 src commit 后即时自证）。测试基线 **417 → 667**
+  全绿,无回归;`npx vitest run src/benchmarks` 全绿,含 `render-path.baseline.test.ts:150 results.length===4`
+  硬锚与既有 30+ `perf.bench.test.ts` 墙钟断言逐字保持。
+
+### 未纳入本切片（延后）
+
+- **M5-03**（CPU 优化真实热点消除,需 M5-02 采集数据先落地,登记 `M5_DEFERRED_WP` 第 1 项）;
+- **M5-04**（GPU 优化,依 GAP `check-forbidden.mjs:71` 硬禁 `instancing/batchDraw/drawInstanced/instanceCount`
+  + M3-03/04 后端 conformance 未交付 + node 无 GPU 计时 RSK-IMP-022 + `technical-debt.md` 已记「不改门禁、
+  暂缓优化」用户决策）;
+- **M5-06 Runtime 接线**（改 `runtime.ts:207` 会破坏 `render-path.baseline.test.ts` byte-for-byte M1 等价
+  不变量,且后端目前**零读取** `quality.tier` → 收益为零;接线待有真实后端消费者 + 浏览器 E4,M7）;
+- **M5-08** 完整 10 维与专家评审（GAQ-11-10 参考数据集与专家评审计划延后至 M7-10）;
+- **M5-09** 权重校准（依真实基准数据,延后至 M7-08）;
+- **`tools/perf-panel` DOM 接入**（node 无证据可产,延后至 M7-09/M7-11）;
+- **M5-05** `--expose-gc` 真实采集（GAP-048 解除条件,延后至 M7-08 CI 容器化）;
+- **AC-003 / AC-008 / AC-010** 在 conformance registry 内保持 `not-verified`,每个 `blockedBy` 非空可审。
+
+---
+
 ## [Unreleased] — M4 Worker 与资源治理（端到端最小垂直切片 · node 内核层，尚未发布）
 
 > 本切片为 GAP-014 补上「**Worker 任务模型、版本化协议、池化调度、取消/超时/重试/恢复语义、
