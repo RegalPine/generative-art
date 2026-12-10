@@ -21,7 +21,7 @@
   {
     "dir": "renderer",
     "files": 27,
-    "lines": 3934,
+    "lines": 3972,
     "exportedSymbolNames": 197,
     "deps": [
       "geometry",

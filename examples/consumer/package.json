@@ -1,0 +1,10 @@
+{
+  "name": "@regalpine/generative-art-consumer",
+  "version": "0.0.0",
+  "private": true,
+  "description": "GAP-043 取证用最小消费者：证明发布产物 dist/index.d.ts 无需安装 @webgpu/types 即可独立编译。刻意置于 src/ 之外，被 root tsconfig/lint/format/vitest 全部忽略，不进任何门禁。",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

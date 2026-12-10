@@ -16,6 +16,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased] — M8 产品化准备批次（单包 + 子路径导出；尚未发布）
+
+> M7 出口门禁（7 项断言）全绿后启动。用户决策：**沿用单包 + 子路径导出，不迁 Monorepo**；
+> M8-08 版本决策 / M8-09 registry 发布 / M8-10 架构冻结 **排除**（只有用户能推进）。
+> 全程守 root `devDependencies` 冻结、`dependencies`/`peerDependencies` 必须 `undefined`、
+> 175 type-only 快照 + 两张 inline snapshot 不滚动、byte-for-byte M1 AST 等价、`quality` 阻塞 job 一字不改。
+
+### Fixed
+
+- **M8-03 / GAP-043（P0）**：发布的 `dist/index.d.ts` 不再引用 `@webgpu/types` 全局 ——
+  `requestWebGPUDevice`（`src/renderer/webgpu/pipeline.ts`）与公共类型 `WebGPUBlendParams`
+  （`src/renderer/webgpu/material.ts`）改用**不导出的**结构性类型收敛（字面量联合 + `as unknown as`，
+  运行时擦除）。新增 `examples/consumer/` 最小消费者工程，`"types": []` + `"skipLibCheck": false`
+  下 `tsc --noEmit` **EXIT=0**（GAP-043 一手 E4 证据）。零导出变更（`src/index.ts` 零 diff）、
+  dist JS 逐字节相同、`check-exports-artifacts` PASS。registry 纯净 `npm i` 复核待发布 → GAP-043 记 `in-progress`。
+
+### Changed
+
+- **M8-01 / ADR-IMP-017**：`docs/adr/ADR-IMP-017.md` Status `Proposed → Accepted`（裁定单包 + 子路径，
+  不迁 Monorepo）；核实 `package.json:36-39` `sideEffects` 隐患 —— esbuild 严格摇树下 61 内置 preset
+  存活（`src/preset/registry.ts` 顶层循环 + 导出的 `listPresets`/`presetRegistry` 在入口图活跃），
+  判非活动缺陷、不改 `package.json`（维持 ADR-IMP-023 §V4 的 2 条目）。
+
+### Other
+
+- **M8-02 / GAP-042**：`npm pack --dry-run` 取证 17 files（dist 14 + LICENSE/README/package.json）。
+  tsup 8.5.1 在 `splitting: false` 下无 dts chunk 确定性命名选项，强改会重写 `index.d.ts` import 结构
+  撞 byte-for-byte 等价 → 本批不改 `tsup.config.ts`，GAP-042 记 `identified → in-progress`，
+  证据 `evidence/M8-02/`。
+
+---
+
 ## [Unreleased] — M7-02～12 功能测试补齐（M8 准入硬门禁，尚未发布）
 
 > M7「测试体系与视觉质量验证」的**第二轮（功能测试批次）**：在 M7-01 底座之上补齐 M7-02～12，

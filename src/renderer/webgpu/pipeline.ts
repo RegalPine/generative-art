@@ -89,11 +89,26 @@ export function isWebGPUAvailable(): boolean {
   return typeof navigator !== 'undefined' && !!navigator.gpu
 }
 
+/**
+ * 结构性 WebGPU 句柄视图（GAP-043）：**刻意不引用 `@webgpu/types` 的 `GPUAdapter`/`GPUDevice` 全局**，
+ * 使发布的 `index.d.ts` 无需消费者安装 `@webgpu/types` 即可独立编译。成员收敛为本库对外承诺的最小面；
+ * 需要精确类型的消费者可自行 `as import('@webgpu/types').GPUDevice`——本包**不代装**该依赖（零运行时依赖裁定）。
+ * 本类型**不导出**：只作 `requestWebGPUDevice` 的返回签名，故不进入公共导出名集合（175 快照不动）。
+ */
+interface WebGPUDeviceLike {
+  readonly features: Iterable<string>
+  destroy(): void
+}
+interface WebGPUAdapterLike {
+  requestDevice(options?: unknown): Promise<WebGPUDeviceLike>
+}
+interface WebGPUHandles {
+  adapter: WebGPUAdapterLike
+  device: WebGPUDeviceLike
+}
+
 /** Request a WebGPU adapter and device */
-export async function requestWebGPUDevice(): Promise<{
-  adapter: GPUAdapter
-  device: GPUDevice
-} | null> {
+export async function requestWebGPUDevice(): Promise<WebGPUHandles | null> {
   if (!isWebGPUAvailable()) return null
 
   try {
@@ -103,7 +118,8 @@ export async function requestWebGPUDevice(): Promise<{
     if (!adapter) return null
 
     const device = await adapter.requestDevice()
-    return { adapter, device }
+    // 真实 GPUAdapter/GPUDevice → 结构性句柄：仅在本模块内转换，不把 WebGPU 全局写进公共签名。
+    return { adapter, device } as unknown as WebGPUHandles
   } catch {
     return null
   }

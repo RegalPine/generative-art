@@ -4,11 +4,33 @@
 
 import type { BlendMode } from '../../material/types'
 
+/**
+ * WebGPU blend 参数字面量类型（GAP-043）：**内联字符串联合，不引用 `@webgpu/types` 的
+ * `GPUBlendFactor`/`GPUBlendOperation` 全局**，使公共 `WebGPUBlendParams` 进入 `dist/index.d.ts` 后
+ * 消费者无需安装 `@webgpu/types` 即可编译。字面量集合与 `@webgpu/types` 一致 → 作为其结构子类型，
+ * 仍可直接赋给 `createBlendState` 里的 `GPUBlendComponent`。
+ */
+type WebGPUBlendFactor =
+  | 'zero'
+  | 'one'
+  | 'src'
+  | 'src-alpha'
+  | 'dst'
+  | 'dst-alpha'
+  | 'src-alpha-saturated'
+  | 'constant'
+  | 'one-minus-src'
+  | 'one-minus-src-alpha'
+  | 'one-minus-dst'
+  | 'one-minus-dst-alpha'
+  | 'one-minus-constant'
+type WebGPUBlendOperation = 'add' | 'subtract' | 'reverse-subtract' | 'min' | 'max'
+
 /** WebGPU blend mode parameters */
 export interface WebGPUBlendParams {
-  srcFactor: GPUBlendFactor
-  dstFactor: GPUBlendFactor
-  operation: GPUBlendOperation
+  srcFactor: WebGPUBlendFactor
+  dstFactor: WebGPUBlendFactor
+  operation: WebGPUBlendOperation
 }
 
 /** Map blend mode to WebGPU blend state */

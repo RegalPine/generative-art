@@ -77,7 +77,7 @@
 | GAP-040 | 51/60 个 preset 与 `seed` 完全无关（确定性声明名不副实）                                  | Semantic Drift                 | High     | P0     | redesign           | M1-16 / M2                | identified                                                                                                                         | E4       |
 | GAP-041 | `autoInit()` 无实参调用抛 `ReferenceError`（默认参数在模块求值期之外才安全）              | Incomplete Implementation      | High     | P1     | remediate          | M6-16                     | **resolved**（M6-16：无实参调用在非浏览器环境安全降级,`auto.test.ts` 授权断言已翻转;真实浏览器 DOM 属 M7 E2E）                                                                                                                         | E4       |
 | GAP-042 | tsup dts 拆分使发布产物数（14）多于 `files` 预期且名称不稳定                              | Compatibility Gap              | Medium   | P1     | remediate          | M1 / M8-02                | identified                                                                                                                         | E3       |
-| GAP-043 | 发布的 `d.ts` 依赖 `@webgpu/types` 全局，消费者侧不可独立编译                             | Compatibility Gap              | High     | P0     | remediate          | M8-03                     | identified                                                                                                                         | E3       |
+| GAP-043 | 发布的 `d.ts` 依赖 `@webgpu/types` 全局，消费者侧不可独立编译                             | Compatibility Gap              | High     | P0     | remediate          | M8-03                     | **in-progress**（M8-03 代码修复落地:不导出结构性类型收敛,`examples/consumer` 无 `@webgpu/types` 本地 `tsc` E4 通过;registry 纯净 `npm i` 复核待发布） | E3+E4    |
 | GAP-044 | Preset 注册链从不调用校验 + 白名单 12 项 vs 60 preset（52 warning）                       | Verification Gap               | Medium   | P1     | remediate          | M1-16                     | in-progress（M6-05/06：注册链改为记录 validation 诊断,12 项白名单 vs 60 仍未收口,归因仍 M1-16）                                                                                                                         | E4       |
 | GAP-045 | D-1 ctx 方法清单为能力超集，4 场景仅触达 10/14                                            | Verification Gap               | Medium   | P2     | defer              | M3                        | identified                                                                                                                         | E2       |
 | GAP-046 | `vitest.config.ts:12` 排除 `src/**/index.ts` 致覆盖率虚高                                 | Verification Gap               | Medium   | P2     | remediate          | M7-01                     | identified                                                                                                                         | E2       |
@@ -95,7 +95,7 @@
 
 **分布**（脚本 `docs/baseline/2026-12-09/evidence/tools/tally-gaps.mjs` 实测，非手写估算）：
 严重性 **Critical 5｜High 26｜Medium 24｜Low 2**；优先级 **P0 22｜P1 28｜P2 7**；
-状态 **identified 20｜resolved 16｜deferred 1｜in-progress 18｜planned 2**。
+状态 **identified 19｜resolved 16｜deferred 1｜in-progress 19｜planned 2**。
 合计 57 条，与 §2 小节数、`evidenceIds` 行数三者一致。
 
 > ⚠ **本行的历史与锚点（GAP-056 同类，B-3 提交2 复核时发现）**：上面这组数字此前停在
@@ -602,6 +602,7 @@
 - evidenceIds: `08-b2-c2-auto-entry-report.md` §5 邻域（High 定级说明）；`src/public-api.snapshot.test.ts:45` 注释（「本测试只关心有哪些导出名，不关心跨包全局是否可解析（见 GAP-043）」）｜等级 **E3**
 - description: 这是**发布阻断级**问题，但需 M8-03 的 consumer test 才能给出 E4 证据。｜rootCause: 无独立消费者验证环节｜impact: 用户 `tsc` 报「找不到 GPUDevice」｜resolutionStrategy: remediate｜workPackageIds: **M8-03**（+ M0 只登记）
 - 解除条件：`examples/` 消费者工程在纯净 `npm i @regalpine/generative-art` 下 `tsc` 通过。
+- M8-03 进度注（状态 identified → **in-progress**）：`examples/consumer`（`"types": []` + `"skipLibCheck": false`）实测泄漏面**大于**原预估两名字——除 `requestWebGPUDevice` 返回签名（根源 `src/renderer/webgpu/pipeline.ts`）外，公共导出类型 `WebGPUBlendParams`（根源 `src/renderer/webgpu/material.ts`）亦引用 `GPUBlendFactor`/`GPUBlendOperation`。两处均以**不导出的**结构性类型收敛（字面量联合 + `as unknown as` 透传，运行时擦除）：`src/index.ts`/`src/renderer/index.ts` 零 diff、175 快照 + 两张 inline 未滚动、dist JS 逐字节相同（`check-dist-ast-equivalence.mjs` PRE..POST）、root `tsc` 0 error、consumer `tsc` **EXIT=0**。证据 `evidence/M8-03/`。**唯一未闭合项**：解除条件要求的 registry 纯净 `npm i` 依赖 M8-09 发布（只有用户能推进）→ 暂留 `in-progress` 不虚报 `resolved`。
 
 #### GAP-044 — Preset 注册链从不调用校验 + 白名单滞后
 
