@@ -46,6 +46,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   「API 变更必须显式滚动 175 type-only 快照 + 两张 inline snapshot = 强制评审」条款。零导出变更：
   `git diff --exit-code src/index.ts src/public-api.snapshot.test.ts` 为空（**API Diff = 空集**即本批成果）。
   同步修正 `Entry Points` 表 —— 删除并不存在的 `./styles.css` 行（现 `exports` 仅 `.` + `./auto`）。
+- **M8-06 / 文档体系与示例**：`README.md` 已知限制表下新增「M7/M8 批次后的实况更新」节
+  （视觉回归 无→partial、GAP-043 类型收敛 in-progress、CI 非阻塞 job partial，均带诚实状态；**保留 M0
+  基线快照不删**），并新增 `示例` 节复用 `examples/consumer/` 作为消费者示例工程。`:32-34` 及上表「未发布」
+  措辞按裁定**原样保留**（发布属 M8-08）。`docs/API_REFERENCE.md` 一致性修正在 M8-04 完成。
+  `writing-block(1..109).md → GAQ 命名`重命名（GAP-021 / ADR-IMP-018，109 文件 git mv）按裁定**推迟**为
+  需用户单独批准的独立批次。
 - **M8-05 / 依赖安全与 SBOM**：`evidence/M8-05/` 取证 —— 运行时 `dependencies`/`peerDependencies`/
   `optionalDependencies` 全 `undefined`（`npm ls --prod` = `(empty)`），`npm audit --omit=dev` **0 漏洞**，
   CycloneDX SBOM **components=0** → 发布产物不含第三方运行时代码，许可证 = 本包 MIT。完整 dev 审计受

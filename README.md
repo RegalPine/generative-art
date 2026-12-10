@@ -174,6 +174,18 @@ canvas {
 | `LICENSE` 已就位但包**从未发布** | MIT 全文（版权主体 `RegalPine`），`npm pack --dry-run` 的 17 个文件含 `LICENSE`；registry 侧仍返回 `E404` | GAP-018 / GAP-038 已闭合（B-3 提交2）→ 实际发布属 M8-08 |
 | 60 个 preset 中仅 9 个读取 `seed` | 其余确定性来自固定参数，与「Seed 体系」表述有差距 | GAP-040 → M1-16 |
 
+### M7/M8 批次后的实况更新（2026-12，尚未发布）
+
+上表是 M0 基线快照，保留不删；以下为**已推进项**的最新口径（详细证据见对应 `evidence/` 目录）：
+
+| 条目 | 最新现状 | 状态 |
+|------|----------|------|
+| 图像比较型视觉回归（旧行「真实回归待建」） | M7-07 落地 Playwright 原生 `toHaveScreenshot`，`tests/visual/` 首批 golden（`chromium + canvas2d + dpr1`，3–5 代表 fixture）；跨平台/WebGL/WebGPU golden 记 `not-verifiable`（无 GPU runner） | 由「无」→ **partial / landed-unverified**（GAQ-09-07） |
+| 发布的 `d.ts` 依赖 `@webgpu/types` 全局 | M8-03 以不导出的结构性类型收敛，`dist/index.d.ts` 不再引用 WebGPU 全局；`examples/consumer`（`types:[]` + `skipLibCheck:false`）本地 `tsc` 通过 | **in-progress**（registry 纯净 `npm i` 复核待 M8-09 发布）· GAP-043 |
+| CI/CD 与发布流水线 | M7-11 / M8-07 追加浏览器 lane 与产品化准备 **非阻塞** job（`continue-on-error`）；远端首绿 + 正式阻塞门禁需用户推送授权 | **partial**（阻塞发布流水线仍未建）· GAP-022 |
+
+> **未发布措辞保留**：本包仍未发布到 npm registry（见上文 `E404` 声明），发布属 **M8-08（只有用户能推进）**。
+
 ## API 文档
 
 完整 API 文档见 [docs/API_REFERENCE.md](./docs/API_REFERENCE.md)
@@ -182,6 +194,18 @@ canvas {
 > 其中的 `renderer` 配置、`setPreset()`、语义参数等描述**与当前实现不一致**。
 > 权威 API 清单是 `docs/baseline/2026-12-09/public-api-inventory.md`（376 个导出符号），
 > 并由 `src/public-api.snapshot.test.ts` 锁定。
+
+## 示例
+
+[`examples/consumer/`](./examples/consumer) 是一个**最小消费者工程**：以 `"types": []` +
+`"skipLibCheck": false` 引入 `@regalpine/generative-art` 的**发布产物** `dist/index.d.ts`，演示公共
+API（`createGenerativeArt` / `requestWebGPUDevice`）在**不安装 `@webgpu/types`** 的前提下即可 `tsc` 编译
+（GAP-043 的一手验证）。运行：
+
+```bash
+npm run build                                              # 先产出 dist
+npx tsc --noEmit -p examples/consumer/tsconfig.json        # 消费者类型自洽性 → 0 error
+```
 
 ## 项目规模
 
