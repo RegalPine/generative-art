@@ -41,6 +41,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Other
 
+- **M8-07 / CI/CD 产品化准备 job（非阻塞）**：`.github/workflows/ci.yml` 末尾追加 observe-only
+  `productization-prep` job（`npm ci` → `npm run build` → consumer `tsc` → `npm pack --dry-run` 清单 →
+  `npm audit --omit=dev` → 上传证据），严格 `continue-on-error: true`，与 M7-11 `browser-tests`/`compat-matrix`
+  同构。阻塞门禁 `quality` job（`:34-110`）**零 hunk**、`permissions: contents: read` 未放宽、缓存分层复用
+  `setup-node cache:npm`。GAP-022 保持 `deferred`（远端首绿需用户推送授权）。GAQ-10-08 / M8-AC-006。
 - **M8-04 / 公共 API 与兼容性治理**：`docs/API_REFERENCE.md` 新增「Public API & Compatibility Governance」
   节 —— SemVer 变更→快照影响对照表、弃用四步流程（标记→过渡期→MAJOR 移除→双登记留痕），并重述
   「API 变更必须显式滚动 175 type-only 快照 + 两张 inline snapshot = 强制评审」条款。零导出变更：

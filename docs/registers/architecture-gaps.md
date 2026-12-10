@@ -372,6 +372,7 @@
   这里改用合法的 `deferred` 并以 `blocked-on` 字段承载阻塞原因，同时把该词表缺口登记进
   `docs/specs/KNOWN-ISSUES.md`（F-2），避免后续工具按 §8.2 校验时失败。
 - 解除条件：G-1 workflow 在远端首次绿跑（且 `format:check` 必须在 B-6 之后加入）。
+- M8-07 进度注（状态仍 **deferred**，blocked-on 未变）：M8 在产品化方向**只追加非阻塞 observe-only job**（`.github/workflows/ci.yml` 末尾 `productization-prep`：consumer tsc + `npm pack --dry-run` 清单 + `npm audit --omit=dev`，全部 `continue-on-error:true`），与 M7-11 的 `browser-tests` / `compat-matrix` 同构；**阻塞门禁 `quality` job（:34-110）一字未动**、`permissions` 沿用顶层 `contents: read` 未放宽。远端首次绿跑仍受推送凭证阻塞（只有用户能推进）→ 本条不转正式门禁、不虚报 `resolved`。对应 GAQ-10-08。
 
 ### 2.3 M0 计划点名新增（GAP-023 ～ GAP-037）
 

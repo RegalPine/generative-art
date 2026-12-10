@@ -248,3 +248,42 @@ jobs:
           path: tests/playwright-report
           if-no-files-found: warn
           retention-days: 14
+
+  # ---------- 非阻塞：M8-07 产品化准备（consumer tsc / pack 清单 / audit，NOT a gate）----------
+  # 严格 observe-only：continue-on-error，绝不影响上面 quality 阻塞门禁（:34-110 一字未动）。
+  # 三条产品化断言在此**采集证据**而非**判定通过**：
+  #   1) examples/consumer 在 types:[] + skipLibCheck:false 下 tsc（GAP-043 消费者侧回归）；
+  #   2) npm pack --dry-run 产物清单（M8-02 口径，防 dist 产物数漂移）；
+  #   3) npm audit --omit=dev（运行时零依赖 → 期望 0 漏洞；镜像/网络抖动不染门禁）。
+  # permissions 沿用顶层 contents: read（:22-23），未放宽；缓存分层复用 setup-node cache:npm。
+  productization-prep:
+    name: productization prep (consumer tsc + pack list + audit, NOT a gate, M8-07)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: install
+        run: npm ci
+      - name: build dist
+        run: npm run build
+      - name: consumer typecheck (no @webgpu/types)
+        run: npx tsc --noEmit -p examples/consumer/tsconfig.json
+      - name: npm pack dry-run (artifact manifest)
+        run: npm pack --dry-run 2>&1 | tee pack-listing.txt
+      - name: dependency audit (runtime only)
+        run: npm audit --omit=dev --json > npm-audit-prod.json
+      - name: upload productization evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: productization-prep-evidence
+          path: |
+            pack-listing.txt
+            npm-audit-prod.json
+          if-no-files-found: warn
+          retention-days: 14
