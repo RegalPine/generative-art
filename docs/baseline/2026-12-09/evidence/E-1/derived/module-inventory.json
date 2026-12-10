@@ -65,6 +65,17 @@
     "importedByFiles": 8
   },
   {
+    "dir": "worker",
+    "files": 10,
+    "lines": 1652,
+    "exportedSymbolNames": 85,
+    "deps": [],
+    "barrels": [
+      "src/worker/index.ts"
+    ],
+    "importedByFiles": 1
+  },
+  {
     "dir": "field",
     "files": 8,
     "lines": 1552,
@@ -112,17 +123,6 @@
       "src/composition/index.ts"
     ],
     "importedByFiles": 3
-  },
-  {
-    "dir": "worker",
-    "files": 8,
-    "lines": 1118,
-    "exportedSymbolNames": 75,
-    "deps": [],
-    "barrels": [
-      "src/worker/index.ts"
-    ],
-    "importedByFiles": 1
   },
   {
     "dir": "render-graph",
