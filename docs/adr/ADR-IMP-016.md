@@ -1,8 +1,8 @@
-# ADR-IMP-016: `Scene` 是否承载绘制命令（Proposed —— 不在 M0 决议，归 M2）
+# ADR-IMP-016: `Scene` 是否承载绘制命令（Accepted —— M2 开工前转正，裁定见 §6）
 
 ## Metadata
 
-- Status: **Proposed**（M0 仅登记，不作决议）
+- Status: **Accepted**（M2 开工前由 `Proposed` 转正，满足 §10 MR1；裁定 = Option B 过渡 → Option A 终态，实施随 M2 垂直切片推进）
 - Date: 2026-12-10
 - Decision Owner: 架构负责人
 - Reviewers: Rendering 负责人、Runtime 负责人
@@ -67,14 +67,25 @@ ADR-IMP-009 已把 `Renderer` 从六层语义中移出（归 GAQ-00-01 §4.6 Ren
 
 ## 6. Decision
 
-**M0 不作决议。** 本 ADR 完成四项登记：
+**裁定：Option B（过渡）→ Option A（终态），命令权威落 `renderer/types.RenderScene`。**
 
-1. **确认前置判据已就位**：ADR-IMP-009 已把 Renderer 移出语义层，因此"Scene 携带绘制指令"
-   可被客观判为**边界违规**而非设计选择。这是 M0 必须交付的唯一实质结论。
-2. **锁定归属阶段 = M2**（Scene Model 与 Render Graph 贯通，GAQ-12-03 §8 的 G2）。
-3. **登记双真相源事实**：`drawCommands` 与 `canvas2d.ts` 的每帧重推导并存且不一致（§1 实测行号）。
-4. **给出候选方向（A/B/C）但不预选**：最终裁定须以 M2 的 Render Graph 契约形状为输入；
-   此刻预选会重复 ADR-IMP-009 §5 否决 Option B 时所批评的错误。
+M2 垂直切片以「flow 一条链路端到端」为边界，据此裁决：
+
+1. **命令权威 = `renderer/types.ts` 的 `RenderScene`/`RenderLayer`/`DrawCommand`（已类型化）**。
+   实测：`src/renderer/canvas2d.ts:119-153` 消费的是 renderer 的 `RenderScene`，
+   而非公共 `core/types.ts` 的 `Scene`；`runtime.ts` 以 `currentScene as unknown as RenderScene` 缝合。
+   故「移除公共 `Scene.drawCommands`」不等于「断 Canvas2D」——命令载荷合法存活于 renderer 层。
+2. **过渡期（Option B）**：新增类型化 `SceneModel`（`src/scene/scene-model.ts`，无 `drawCommands`、纯数据）
+   与 Render Graph 编译链，并用 `src/scene/render-bridge.ts` 单向派生 renderer `RenderScene`；
+   既有公共 `Scene.drawCommands` 暂留，保证 Canvas2D 逐字节不动、默认 flow 输出 == M1。
+3. **终态（Option A）**：切片收口批（M2 Step10）从公共 `core/types.ts` 的 `Scene`/`SceneLayer`
+   **移除 `drawCommands: unknown[]`**，把 legacy 命令构造点重指向 renderer `RenderScene`。
+   至此满足 GAP-003 字面解除条件「`drawCommands` 从公共 `Scene` 移除」+ GAQ-00-01 §5.1，
+   GAP-003 转 `resolved`。
+4. **否决 Option C（纯 `@deprecated` 缓冲）**：`Scene` 已 `@experimental`，再挂弃用期不减结构性风险，
+   且会让「双真相源」跨越 M2 边界存续；本切片一步到位收口更可控。
+5. **前置判据仍成立**（原 M0 结论保留）：ADR-IMP-009 已把 Renderer 移出语义层，
+   因此「Scene 携带绘制指令」是**边界违规**（GAP-003 Critical/P0）而非设计选择——本 ADR 据此裁定而非维持悬置。
 
 ## 7. Rationale
 
@@ -94,23 +105,27 @@ M2 之前删除 `drawCommands` 等于在没有替代承载物时销毁现有字�
 
 ## 10. Migration Requirements
 
-- **MR1**：M2 开工前必须先出具本 ADR 的 Accepted 版本（含 A/B/C 的裁定与理由）。
+- **MR1**（已满足）：M2 开工前必须先出具本 ADR 的 Accepted 版本（含 A/B/C 的裁定与理由）→ 本文件即 M2 Step0 转正版。
 - **MR2**：任何删字段的方案必须附带 GAQ-13-09 的兼容性处置（垫片 + 消费者测试 + Change Record）。
-- **MR3**：M2 之前 `docs/specs/KNOWN-ISSUES.md` 保留 GAP-003 的未关闭声明。
+  实施：M2 Step10 移除公共字段时,先 `grep -rn "drawCommands" src` 清零生产消费者,`semantic-e2e` (d) 锁默认等价,`CHANGELOG [Unreleased]` 记 GAQ-13-09 豁免（`Scene` 原已 `@experimental`）。
+- **MR3**（已随 M2 开工更新）：M2 之前保留 GAP-003 的未关闭声明;M2 切片处理中,`docs/registers/architecture-gaps.md` 的 GAP-003 状态由 `identified` 于切片收口批（Step10）转 `resolved`（同批刷新 §1 分布保 `tally-gaps` PASS）。
 
 ## 11. Implementation Plan
 
-| 步骤 | 动作                  | 阶段      |
-| ---- | --------------------- | --------- |
-| 1    | 登记为 Proposed stub  | M0 已完成 |
-| 2    | Render Graph 契约设计 | M2        |
-| 3    | 本 ADR 裁定 + 实施    | M2        |
+| 步骤 | 动作                                                         | 阶段                              |
+| ---- | ------------------------------------------------------------ | --------------------------------- |
+| 1    | 登记为 Proposed stub                                         | M0 已完成                         |
+| 2    | Render Graph 契约设计                                        | M2 Step6–7（`src/render-graph/`） |
+| 3    | 本 ADR 裁定（转正 Accepted）                                 | M2 Step0 已完成                   |
+| 4    | 类型化 SceneModel + Scene Graph/Snapshot/Transform/ChangeSet | M2 Step1–5（`src/scene/`）        |
+| 5    | 过渡桥接 `render-bridge` 打通 flow（Option B）               | M2 Step8                          |
+| 6    | 从公共 `Scene` 移除 `drawCommands`（Option A）+ GAP-003 收口 | M2 Step10                         |
 
 ## 12. Verification Criteria
 
-- **V1**：本文件 `Status: **Proposed**` 且 §6 明确指向 M2。
-- **V2**：M1 全程 `git diff` 中 `src/core/types.ts` 的 `SceneLayer` 定义**无字段增删**。
-- **V3**：GAP-003 在 M2 之前不得被标为 `resolved`。
+- **V1**：本文件 `Status: **Accepted**` 且 §6 给出 A/B/C 裁定（Option B 过渡 → Option A 终态）。
+- **V2**：M1 全程 `git diff` 中 `src/core/types.ts` 的 `SceneLayer` 定义**无字段增删**（M1 冻结约束，已达成）。
+- **V3**：GAP-003 在 M2 收口批之前不得被标为 `resolved`；M2 Step10 移除公共 `Scene.drawCommands` + grep 消费者清零 + `semantic-e2e` (d) 默认等价护栏后，同批转 `resolved`。
 
 ## 13. Risks
 
@@ -119,9 +134,10 @@ M2 之前删除 `drawCommands` 等于在没有替代承载物时销毁现有字�
 
 ## 14. Review Conditions
 
-- 触发重审：① M2 开工；② GAQ-03-01 / GAQ-04-01 修订；③ 出现第二个 Renderer 后端接入需求。
+- 触发重审：① M2 开工（已发生，触发本转正）；② GAQ-03-01 / GAQ-04-01 修订；③ 出现第二个 Renderer 后端接入需求。
 - 状态历史：`Proposed`（2026-12-10，M0 计划 F-6 建档，变更人：架构负责人，
-  依据计划 §57「016 归 M2」）。**未批准，亦未实施。**
+  依据计划 §57「016 归 M2」）→ **`Accepted`**（M2 Step0 开工前转正，满足 MR1，变更人：架构负责人，
+  裁定 Option B 过渡 → Option A 终态，命令权威落 `renderer/types.RenderScene`）。**已批准，实施随 M2 垂直切片推进。**
 
 ## 15. References
 
