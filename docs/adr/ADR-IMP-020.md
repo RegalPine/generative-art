@@ -22,7 +22,7 @@ M0 的任务标识当前并存**四个 ID 空间**，且其中两个**同名不�
 | `M0-01`…`M0-08` | GAQ-12-01 §5.2（`writing-block (93).md:340-347`）       | 8 个  | 只有 WP 名 + 规范关联，**无依赖/优先级/规模/状态** |
 | `M0-01`…`M0-14` | GAQ-12-PLAN-01 §6.3（`IMPLEMENTATION_PLAN.md:328-348`） | 14 个 | 含依赖、优先级、规模、状态四列                     |
 | `T0-01`…`T0-18` | GAQ-12-PLAN-01 §19 任务表                               | 18 个 | 任务级（M0 计划又追加 T0-00、T0-19～T0-25）        |
-| `A-1`…`G-2`     | 本 M0 执行计划（37 项）                                 | 37 项 | 任务级可执行精度                                   |
+| `A-0`…`G-2`     | 本 M0 执行计划（实测 **39 项**，原判 37 项系笔误）      | 39 项 | 任务级可执行精度（见 §12 V1 实测）                 |
 
 **关键冲突（逐行实测，非推测）**：GAQ-12-01 §5.2 与 PLAN §6.3 在 **M0-04 / M0-05 上语义互换**：
 
@@ -157,22 +157,27 @@ M0-14（E-6 Backlog）按阶段归类 GAP 时会出现同一 GAP 被两个不同
 
 ## 11. Implementation Plan
 
-| 步骤 | 动作                                        | 阶段      |
-| ---- | ------------------------------------------- | --------- |
-| 1    | 本 ADR 定稿（F-6）                          | M0 已完成 |
-| 2    | `KNOWN-ISSUES.md` 登记编号冲突 + 待增映射列 | M0（F-2） |
-| 3    | `wp-tracker.md` 按 MR1 列结构落地           | M0（F-5） |
-| 4    | `migration-backlog.md` 按 MR4 重述范围      | M0（E-6） |
-| 5    | GAP-037 状态 `analyzing` → `planned`        | M0（E-6） |
-| 6    | GAQ-12-01 §5.2 增「PLAN WP ID 映射」列      | M8        |
+| 步骤 | 动作                                        | 阶段                                       |
+| ---- | ------------------------------------------- | ------------------------------------------ |
+| 1    | 本 ADR 定稿（F-6）                          | M0 已完成                                  |
+| 2    | `KNOWN-ISSUES.md` 登记编号冲突 + 待增映射列 | M0（F-2）                                  |
+| 3    | `wp-tracker.md` 按 MR1 列结构落地           | **M0 已完成（F-5）**                       |
+| 4    | `migration-backlog.md` 按 MR4 重述范围      | M0（E-6）                                  |
+| 5    | GAP-037 状态 `analyzing` → `planned`        | **M0 已完成（F-5 补做；原标 E-6 未执行）** |
+| 6    | GAQ-12-01 §5.2 增「PLAN WP ID 映射」列      | M8                                         |
 
 ## 12. Verification Criteria
 
 - **V1**：`docs/governance/wp-tracker.md` 恰好含 **14 行** `M0-01`…`M0-14`，每行的
-  「M0 计划步骤」列非空（即 37 项全部被覆盖，无孤儿步骤）。
+  「M0 计划步骤」列非空（即 39 项全部被覆盖，无孤儿步骤）。
+  **M0 / F-5 实测：PASS** —— 由 `node docs/baseline/2026-12-09/evidence/tools/check-tracker.mjs` 校验
+  （§1 = 14 行、引用步骤 39 个、无主步骤 0、幽灵步骤 0；步骤权威源为
+  `evidence/F-5/derived/m0-plan-steps.json`，因执行计划本身不在仓库内，见 `wp-tracker.md` §5.9）。
 - **V2**：本 ADR §6 第 4 条映射表的 8 行与 `grep -n "M0-0[1-8]" "docs/writing-block (93).md"` 的
   实际条目逐一对应（行数 = 8）。
 - **V3**：GAP-037 在 `architecture-gaps.md` 中引用本 ADR 且状态不为 `analyzing`。
+  **M0 / F-5 实测：PASS** —— `architecture-gaps.md` §1 索引行与 §2.3 小节的 `workPackageIds` 均引用
+  ADR-IMP-020，状态已迁为 `planned`（`analyzing` 计数 2 → 1）。
 - **V4**：`tally-gaps.mjs` 与 `tally-debt.mjs` 重跑后仍 ✓ 通过（证明编号决议未破坏既有词表校验）。
 - **V5**：M8 后 GAQ-12-01 §5.2 含映射列且原编号未变（`M0-01`…`M0-08` 仍是 8 行）。
 

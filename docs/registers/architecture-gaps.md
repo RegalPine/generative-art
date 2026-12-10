@@ -71,7 +71,7 @@
 | GAP-034 | `stop()` 后 `start()` 静默失败，无重启能力                                                | Lifecycle Gap                  | Medium   | P1     | remediate          | M1-10                     | identified                          | E4       |
 | GAP-035 | `docs/API_REFERENCE.md` 被删除致 README 坏链 + §11 断链                                   | Documentation Drift            | Medium   | P1     | remediate          | M0-10（F-2/F-4）          | **resolved**（M0 / F-4）  | E2       |
 | GAP-036 | 4 条依赖方向违规（scene/css→`core/types`；canvas2d→`material/resolver`）                  | Dependency Violation           | High     | P0     | remediate          | M1/M2/M3                  | identified                          | E2       |
-| GAP-037 | M0 WP 编号在 GAQ-12-01 §5.2 与 PLAN §6.3 间冲突                                           | Documentation Drift            | Medium   | P1     | accept-deviation   | M0-08（ADR-IMP-020）      | analyzing                           | E1       |
+| GAP-037 | M0 WP 编号在 GAQ-12-01 §5.2 与 PLAN §6.3 间冲突                                           | Documentation Drift            | Medium   | P1     | accept-deviation   | M0-08（ADR-IMP-020）      | **planned**（M0 / F-5）           | E1       |
 | GAP-038 | `CHANGELOG` 声明 `[2.0.0]` 与 registry 实际状态不一致                                     | Contract Drift                 | High     | P1     | remediate          | M0-04 / M8-08             | identified                          | E2       |
 | GAP-039 | `package-lock.json` 数据损坏，阻断 `npm ci`                                               | Verification Gap               | Critical | P0     | remediate          | M0-04（A-2）              | **resolved**（根因未查明）          | E3       |
 | GAP-040 | 51/60 个 preset 与 `seed` 完全无关（确定性声明名不副实）                                  | Semantic Drift                 | High     | P0     | redesign           | M1-16 / M2                | identified                          | E4       |
@@ -477,13 +477,15 @@
 
 #### GAP-037 — M0 WP 编号在 GAQ-12-01 §5.2 与 PLAN §6.3 间冲突
 
-- category: Documentation Drift｜severity: Medium｜priority: P1｜status: **analyzing**（ADR-IMP-020 决议）
+- category: Documentation Drift｜severity: Medium｜priority: P1｜status: **planned**（M0 / F-5 —— ADR-IMP-020 §11 步骤 5 补做）
 - targetElements: 同一 WP 在规范与计划中编号一致
 - actualElements: 两套编号并存，M0 引用时需双写
 - affectedPackages: `docs/`｜affectedSpecifications: GAQ-12-01 §5.2、PLAN §6.3｜owner: 治理负责人
 - evidenceIds: 计划 E-4 点名；`docs/IMPLEMENTATION_PLAN.md:345`（M0-14 行）｜等级 **E1**
 - description: 属规范侧不一致，代码零影响。｜rootCause: 计划制定早于 GAQ-12 系列定稿｜impact: Backlog / ADR / CI 引用可能错位｜resolutionStrategy: accept-deviation（在 ADR-IMP-020 中正式选定权威编号源）｜workPackageIds: **M0-08（F-6 / ADR-IMP-020）**
 - 解除条件：ADR 定稿并在 `docs/specs/INDEX.md` 标注权威源。
+- §8.3 达成度：**5/6 已达成** —— (a) 权威源已选定并 Accepted（`ADR-IMP-020` Metadata `Status: Accepted`，`045bd70`）；(b) 冲突已在 `docs/specs/KNOWN-ISSUES.md:68` 登记（KI-06 类，MR3）；(c) tracker 已按 **MR1** 固定 8 列落地（`docs/governance/wp-tracker.md` §1，M0 / F-5）；(d) Issue 模板已按 **MR2** 提供 `M0-01..M0-14` 勾选清单；(e) 全部登记册/报告的 WP 引用可反查该表。
+- 残余偏差（如实登记）：**① 本条解除条件的字面要求「在 `docs/specs/INDEX.md` 标注权威源」由 M0 / F-5 补做（见该文件头部引用块），但 GAQ-12-01 §5.2 侧的「PLAN WP ID 映射」列仍未加 —— 属 ADR §11 步骤 6，明确排到 M8**（ADR 定稿时即为 M8，非本次遗漏）；**② ADR-IMP-020 §11 步骤 5（本条状态迁移）与步骤 3（tracker 落地）在 E-6/F-2 两批均未执行**，本批 F-5 才补做，故本条从 `analyzing` 直接跳至 `planned`，中间无 `in-progress` 记录 —— 已写入 `15-f5-governance-report.md` §5；**③ ADR `:25` / `:172` 自述计划含 37 项步骤，实测计划 `### [A-G]-N` 标题共 39 个（无重号）→ 数字偏差，已在 ADR 内就地标注**。
 
 ### 2.4 M0 执行期间一手实测新增（GAP-038 ～ GAP-053）
 
@@ -684,7 +686,7 @@ ID 范围=1..54 缺号=无
 重复 ID=无
 严重性: {"Critical":5,"High":26,"Medium":23}
 优先级: {"P0":22,"P1":27,"P2":5}
-状态: {"deferred":4,"identified":35,"analyzing":2,"resolved":8,"planned":1,"in-progress":4}
+状态: {"deferred":4,"identified":35,"analyzing":1,"resolved":8,"planned":2,"in-progress":4}
 字段缺失小节数=0
 词表违规数=0
 ✓ 自检通过
@@ -692,7 +694,8 @@ ID 范围=1..54 缺号=无
 
 > ⚠ **本代码块曾在 F-3 漏更**：GAP-017 置 `resolved` 时只同步了 §1 索引行，此处仍停留在
 > F-6 定稿时的 `resolved:6 / planned:3`。F-4 修正 GAP-035 时一并重跑并刷新为
-> `resolved:8 / planned:1`（GAP-017 + GAP-035 两次转移）。**教训：登记册内的「实测输出」快照
+> `resolved:8 / planned:1`；**F-5 补做 ADR-IMP-020 §11 步骤 5**（GAP-037 `analyzing` → `planned`）后再次刷新为
+> `analyzing:1 / planned:2`。**教训：登记册内的「实测输出」快照
 > 本身也是易漂移的第二份事实**，`tally-gaps.mjs` 不校验它 —— G-1 的 CI 若要覆盖，需把该块
 > 改为脚本生成或加入比对（本批不擅自改脚本口径）。
 

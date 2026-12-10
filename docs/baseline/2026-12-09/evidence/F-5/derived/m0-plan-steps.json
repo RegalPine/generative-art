@@ -1,0 +1,207 @@
+{
+  "generatedBy": "docs/baseline/2026-12-09/evidence/tools/gen-plan-steps.mjs",
+  "generatedAt": "2026-12-10",
+  "sourcePath": "/Users/wangqingsong/Library/Application Support/Qoder/SharedClientCache/cache/plans/M0_基线与治理落地_ddc79c38.md",
+  "sourceInRepository": false,
+  "sourceSha256": "a8612d73409d0950b26ae4b0016f959d92cff2b699361cb1a6361c021271eccf",
+  "sourceLineCount": 557,
+  "stepCount": 39,
+  "steps": [
+    {
+      "id": "A-0",
+      "planLine": 65,
+      "title": "核实 npm 发布状态 —— 只读，**前置于一切 API 决策**"
+    },
+    {
+      "id": "A-1",
+      "planLine": 71,
+      "title": "环境冻结 + 计划纳入版本管理"
+    },
+    {
+      "id": "A-2",
+      "planLine": 76,
+      "title": "安装依赖"
+    },
+    {
+      "id": "A-3",
+      "planLine": 80,
+      "title": "typecheck 基线"
+    },
+    {
+      "id": "A-4",
+      "planLine": 85,
+      "title": "lint + format:check 基线"
+    },
+    {
+      "id": "A-5",
+      "planLine": 90,
+      "title": "test 基线"
+    },
+    {
+      "id": "A-6",
+      "planLine": 95,
+      "title": "build 基线 + 产物/导出契约差异表"
+    },
+    {
+      "id": "B-1",
+      "planLine": 105,
+      "title": "移除幽灵 `./styles.css` 导出"
+    },
+    {
+      "id": "B-2",
+      "planLine": 112,
+      "title": "`src/auto.ts` 改为 re-export `autoInit`"
+    },
+    {
+      "id": "B-3",
+      "planLine": 132,
+      "title": "包元数据修正 —— **拆两个提交**"
+    },
+    {
+      "id": "B-4",
+      "planLine": 138,
+      "title": "`visual-regression.test.ts` 重命名"
+    },
+    {
+      "id": "B-5",
+      "planLine": 145,
+      "title": "修 lint 未使用导入 —— **仅在 A-4 确认失败后执行**"
+    },
+    {
+      "id": "B-6",
+      "planLine": 152,
+      "title": "格式化 —— **仅在 A-4 确认失败后执行，且必须隔离**"
+    },
+    {
+      "id": "B-7",
+      "planLine": 159,
+      "title": "runtime 能力声明校正 —— **纯 JSDoc，零逻辑**"
+    },
+    {
+      "id": "C-1",
+      "planLine": 170,
+      "title": "导出面快照测试 —— **M0 最高价值的新增项**"
+    },
+    {
+      "id": "C-2",
+      "planLine": 178,
+      "title": "`auto` 入口契约测试"
+    },
+    {
+      "id": "C-3",
+      "planLine": 183,
+      "title": "preset 事实基线测试"
+    },
+    {
+      "id": "C-4",
+      "planLine": 190,
+      "title": "`typecheck:test` 独立配置 —— **绝不修改现有 `tsconfig.json`**"
+    },
+    {
+      "id": "C-5",
+      "planLine": 205,
+      "title": "ESLint 依赖方向守卫 —— **初始 `warn`**"
+    },
+    {
+      "id": "D-1",
+      "planLine": 227,
+      "title": "node 侧 stub-ctx 渲染路径 harness"
+    },
+    {
+      "id": "D-2",
+      "planLine": 248,
+      "title": "固定基准场景集"
+    },
+    {
+      "id": "D-3",
+      "planLine": 254,
+      "title": "分配/调用计数 + 环境记录 + 指标字典"
+    },
+    {
+      "id": "D-4",
+      "planLine": 259,
+      "title": "性能回归护栏 —— **observe-only**"
+    },
+    {
+      "id": "D-5",
+      "planLine": 264,
+      "title": "`perf.bench.test.ts` 处置 —— **不改阈值、不改 `vitest.config.ts`**"
+    },
+    {
+      "id": "D-6",
+      "planLine": 271,
+      "title": "`vitest.config.ts:12` coverage 排除 `src/**/index.ts` 的影响登记"
+    },
+    {
+      "id": "E-1",
+      "planLine": 278,
+      "title": "Module Inventory"
+    },
+    {
+      "id": "E-2",
+      "planLine": 284,
+      "title": "依赖图 + 循环检测 + 违规清单"
+    },
+    {
+      "id": "E-3",
+      "planLine": 290,
+      "title": "Public API Inventory + 声明/实现差异表"
+    },
+    {
+      "id": "E-4",
+      "planLine": 313,
+      "title": "Capability Matrix + Gap Register"
+    },
+    {
+      "id": "E-5",
+      "planLine": 336,
+      "title": "Risk Register + Technical Debt Register"
+    },
+    {
+      "id": "E-6",
+      "planLine": 348,
+      "title": "Migration Backlog"
+    },
+    {
+      "id": "F-1",
+      "planLine": 357,
+      "title": "M0 禁止优化清单 —— **写入 Backlog 顶部并评审确认**"
+    },
+    {
+      "id": "F-2",
+      "planLine": 361,
+      "title": "规范索引 —— **只建索引，不重命名**"
+    },
+    {
+      "id": "F-3",
+      "planLine": 368,
+      "title": "README 事实校正"
+    },
+    {
+      "id": "F-4",
+      "planLine": 384,
+      "title": "`docs/API_REFERENCE.md` 处置 —— **推荐选项 A**"
+    },
+    {
+      "id": "F-5",
+      "planLine": 391,
+      "title": "治理基础设施"
+    },
+    {
+      "id": "F-6",
+      "planLine": 396,
+      "title": "ADR 集"
+    },
+    {
+      "id": "G-1",
+      "planLine": 406,
+      "title": "最小 CI"
+    },
+    {
+      "id": "G-2",
+      "planLine": 416,
+      "title": "G0 Gate Decision Record"
+    }
+  ],
+  "note": "本清单是从**仓库外**的 M0 执行计划冻结出来的派生快照；计划原文不在 git 内（A-1 入库的是 docs/IMPLEMENTATION_PLAN.md = GAQ-12-PLAN-01，非本执行计划），故 check-tracker.mjs 只能以本快照为步骤权威源，见 wp-tracker.md §5.9。"
+}

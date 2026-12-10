@@ -1,0 +1,4 @@
+
+> @regalpine/generative-art@0.0.0 typecheck:test
+> tsc --noEmit -p tsconfig.test.json
+

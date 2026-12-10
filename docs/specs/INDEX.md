@@ -3,6 +3,8 @@
 > **本索引是 M0 唯一的规范命名治理产物**：只建映射，**不重命名、不移动、不删除任何** `docs/writing-block*.md`（计划 F-2 `:363`；ADR-IMP-018 §6 第 2 条）。重命名统一推迟到 **M8-06**。
 >
 > 数据源（唯一）：`docs/baseline/2026-12-09/evidence/F-2/derived/spec-index.json` —— 由脚本解析生成，请勿手工增删下表行。
+>
+> **WP 编号权威源**（GAP-037 / ADR-IMP-020）：执行 ID 取 `docs/IMPLEMENTATION_PLAN.md` §6.3 的 **`M0-01`～`M0-14`（14 个）**；GAQ-12-01 §5.2 的 8 个 WP 编号**保留不改**，其映射列属 ADR §11 步骤 6、排在 **M8**，故本文件**不**增删该映射。两套编号的冲突登记见 `KNOWN-ISSUES.md` §KI-06（`:68`）；对照表见 `docs/governance/wp-tracker.md` §1。本行由 M0 / F-5 补写，仅补充说明，不改动下表任何行。
 
 ## 1. 实测总览
 

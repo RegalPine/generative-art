@@ -1,0 +1,33 @@
+
+> @regalpine/generative-art@0.0.0 lint
+> eslint src/ --ext .ts
+
+
+/Users/wangqingsong/Documents/generative-art/src/benchmarks/render-path.baseline.test.ts
+  116:5  warning  Unexpected console statement  no-console
+  148:7  warning  Unexpected console statement  no-console
+  174:5  warning  Unexpected console statement  no-console
+  175:5  warning  Unexpected console statement  no-console
+  176:5  warning  Unexpected console statement  no-console
+
+/Users/wangqingsong/Documents/generative-art/src/css/parser.ts
+  12:1  warning  '../core/types' import is restricted from being used by a pattern  no-restricted-imports
+
+/Users/wangqingsong/Documents/generative-art/src/css/responsive.ts
+  7:1  warning  '../core/types' import is restricted from being used by a pattern  no-restricted-imports
+
+/Users/wangqingsong/Documents/generative-art/src/renderer/canvas2d.ts
+  85:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/wangqingsong/Documents/generative-art/src/scene/math-scene-builders.ts
+  7:1  warning  '../core/types' import is restricted from being used by a pattern  no-restricted-imports
+
+/Users/wangqingsong/Documents/generative-art/src/tools/preset-validator/index.ts
+  68:3  warning  Unexpected console statement  no-console
+  69:3  warning  Unexpected console statement  no-console
+  75:7  warning  Unexpected console statement  no-console
+  76:7  warning  Unexpected console statement  no-console
+  78:7  warning  Unexpected console statement  no-console
+
+✖ 14 problems (0 errors, 14 warnings)
+
