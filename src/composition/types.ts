@@ -36,7 +36,19 @@ export interface CompositionLayer {
 
 /** Distribution configuration */
 export interface DistributionConfig {
-  type: 'uniform' | 'grid' | 'random' | 'poisson' | 'radial' | 'spiral' | 'cluster' | 'flow' | 'edge' | 'center' | 'golden' | 'organic'
+  type:
+    | 'uniform'
+    | 'grid'
+    | 'random'
+    | 'poisson'
+    | 'radial'
+    | 'spiral'
+    | 'cluster'
+    | 'flow'
+    | 'edge'
+    | 'center'
+    | 'golden'
+    | 'organic'
   count?: number
   minSpacing?: number
 }

@@ -125,9 +125,6 @@ fn main(input: FragmentInput) -> @location(0) vec4<f32> {
 `
 
 /** Load a WGSL shader module */
-export function loadShaderModule(
-  device: GPUDevice,
-  code: string,
-): GPUShaderModule {
+export function loadShaderModule(device: GPUDevice, code: string): GPUShaderModule {
   return device.createShaderModule({ code })
 }

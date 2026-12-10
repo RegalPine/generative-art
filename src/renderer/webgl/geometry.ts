@@ -87,8 +87,8 @@ export function pointsToLineVertexData(
     const dx = p1.x - p0.x
     const dy = p1.y - p0.y
     const len = Math.sqrt(dx * dx + dy * dy) || 1
-    const nx = -dy / len * halfWidth
-    const ny = dx / len * halfWidth
+    const nx = (-dy / len) * halfWidth
+    const ny = (dx / len) * halfWidth
 
     // Two corners of the segment quad
     const x0 = p0.x + nx
@@ -151,9 +151,12 @@ export function pointsToFillVertexData(
     const p2 = points[i + 1]!
 
     const verts = [
-      p0.x * width, p0.y * height,
-      p1.x * width, p1.y * height,
-      p2.x * width, p2.y * height,
+      p0.x * width,
+      p0.y * height,
+      p1.x * width,
+      p1.y * height,
+      p2.x * width,
+      p2.y * height,
     ]
 
     for (let v = 0; v < 3; v++) {
@@ -195,9 +198,12 @@ export function pointsToCircleVertexData(
       const a1 = ((s + 1) / segments) * Math.PI * 2
 
       const verts = [
-        p.x * width, p.y * height,
-        (p.x + Math.cos(a0) * r) * width, (p.y + Math.sin(a0) * r) * height,
-        (p.x + Math.cos(a1) * r) * width, (p.y + Math.sin(a1) * r) * height,
+        p.x * width,
+        p.y * height,
+        (p.x + Math.cos(a0) * r) * width,
+        (p.y + Math.sin(a0) * r) * height,
+        (p.x + Math.cos(a1) * r) * width,
+        (p.y + Math.sin(a1) * r) * height,
       ]
 
       for (let v = 0; v < 3; v++) {

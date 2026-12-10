@@ -11,10 +11,7 @@ export interface WebGPUVertexData {
 }
 
 /** Create a GPU buffer from vertex data */
-export function createWebGPUVertexBuffer(
-  device: GPUDevice,
-  data: Float32Array,
-): GPUBuffer {
+export function createWebGPUVertexBuffer(device: GPUDevice, data: Float32Array): GPUBuffer {
   const buffer = device.createBuffer({
     size: data.byteLength,
     usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,

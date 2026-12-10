@@ -16,27 +16,67 @@ export interface WebGLBlendParams {
 export function blendModeToWebGL(gl: WebGLRenderingContext, mode: BlendMode): WebGLBlendParams {
   switch (mode) {
     case 'normal':
-      return { srcRGB: gl.SRC_ALPHA, dstRGB: gl.ONE_MINUS_SRC_ALPHA, srcAlpha: gl.ONE, dstAlpha: gl.ONE_MINUS_SRC_ALPHA }
+      return {
+        srcRGB: gl.SRC_ALPHA,
+        dstRGB: gl.ONE_MINUS_SRC_ALPHA,
+        srcAlpha: gl.ONE,
+        dstAlpha: gl.ONE_MINUS_SRC_ALPHA,
+      }
     case 'multiply':
-      return { srcRGB: gl.DST_COLOR, dstRGB: gl.ONE_MINUS_SRC_ALPHA, srcAlpha: gl.ONE, dstAlpha: gl.ONE_MINUS_SRC_ALPHA }
+      return {
+        srcRGB: gl.DST_COLOR,
+        dstRGB: gl.ONE_MINUS_SRC_ALPHA,
+        srcAlpha: gl.ONE,
+        dstAlpha: gl.ONE_MINUS_SRC_ALPHA,
+      }
     case 'screen':
-      return { srcRGB: gl.ONE, dstRGB: gl.ONE_MINUS_SRC_COLOR, srcAlpha: gl.ONE, dstAlpha: gl.ONE_MINUS_SRC_ALPHA }
+      return {
+        srcRGB: gl.ONE,
+        dstRGB: gl.ONE_MINUS_SRC_COLOR,
+        srcAlpha: gl.ONE,
+        dstAlpha: gl.ONE_MINUS_SRC_ALPHA,
+      }
     case 'overlay':
-      return { srcRGB: gl.ONE, dstRGB: gl.ONE_MINUS_SRC_ALPHA, srcAlpha: gl.ONE, dstAlpha: gl.ONE_MINUS_SRC_ALPHA }
+      return {
+        srcRGB: gl.ONE,
+        dstRGB: gl.ONE_MINUS_SRC_ALPHA,
+        srcAlpha: gl.ONE,
+        dstAlpha: gl.ONE_MINUS_SRC_ALPHA,
+      }
     case 'darken':
       return { srcRGB: gl.ONE, dstRGB: gl.ONE, srcAlpha: gl.ONE, dstAlpha: gl.ONE }
     case 'lighten':
       return { srcRGB: gl.ONE, dstRGB: gl.ONE, srcAlpha: gl.ONE, dstAlpha: gl.ONE }
     case 'color-dodge':
-      return { srcRGB: gl.ONE, dstRGB: gl.ONE_MINUS_SRC_COLOR, srcAlpha: gl.ONE, dstAlpha: gl.ONE_MINUS_SRC_ALPHA }
+      return {
+        srcRGB: gl.ONE,
+        dstRGB: gl.ONE_MINUS_SRC_COLOR,
+        srcAlpha: gl.ONE,
+        dstAlpha: gl.ONE_MINUS_SRC_ALPHA,
+      }
     case 'color-burn':
       return { srcRGB: gl.DST_COLOR, dstRGB: gl.ONE, srcAlpha: gl.ONE, dstAlpha: gl.ONE }
     case 'hard-light':
-      return { srcRGB: gl.ONE, dstRGB: gl.ONE_MINUS_SRC_ALPHA, srcAlpha: gl.ONE, dstAlpha: gl.ONE_MINUS_SRC_ALPHA }
+      return {
+        srcRGB: gl.ONE,
+        dstRGB: gl.ONE_MINUS_SRC_ALPHA,
+        srcAlpha: gl.ONE,
+        dstAlpha: gl.ONE_MINUS_SRC_ALPHA,
+      }
     case 'soft-light':
-      return { srcRGB: gl.ONE, dstRGB: gl.ONE_MINUS_SRC_ALPHA, srcAlpha: gl.ONE, dstAlpha: gl.ONE_MINUS_SRC_ALPHA }
+      return {
+        srcRGB: gl.ONE,
+        dstRGB: gl.ONE_MINUS_SRC_ALPHA,
+        srcAlpha: gl.ONE,
+        dstAlpha: gl.ONE_MINUS_SRC_ALPHA,
+      }
     default:
-      return { srcRGB: gl.SRC_ALPHA, dstRGB: gl.ONE_MINUS_SRC_ALPHA, srcAlpha: gl.ONE, dstAlpha: gl.ONE_MINUS_SRC_ALPHA }
+      return {
+        srcRGB: gl.SRC_ALPHA,
+        dstRGB: gl.ONE_MINUS_SRC_ALPHA,
+        srcAlpha: gl.ONE,
+        dstAlpha: gl.ONE_MINUS_SRC_ALPHA,
+      }
   }
 }
 

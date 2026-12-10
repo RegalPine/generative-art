@@ -91,17 +91,25 @@ export class Canvas2DRenderer implements Renderer {
     }
   }
 
-  pause(): void { this.isPaused = true }
-  resume(): void { this.isPaused = false }
-  dispose(): void { this.isDisposed = true; this.ctx = null; this.canvas = null }
+  pause(): void {
+    this.isPaused = true
+  }
+  resume(): void {
+    this.isPaused = false
+  }
+  dispose(): void {
+    this.isDisposed = true
+    this.ctx = null
+    this.canvas = null
+  }
 
   private drawBackground(bg: { colors?: string[]; angle?: number }, w: number, h: number): void {
     if (!this.ctx || !bg.colors || bg.colors.length < 2) return
-    const angle = (bg.angle ?? 180) * Math.PI / 180
-    const x1 = w / 2 + Math.cos(angle) * w / 2
-    const y1 = h / 2 + Math.sin(angle) * h / 2
-    const x2 = w / 2 - Math.cos(angle) * w / 2
-    const y2 = h / 2 - Math.sin(angle) * h / 2
+    const angle = ((bg.angle ?? 180) * Math.PI) / 180
+    const x1 = w / 2 + (Math.cos(angle) * w) / 2
+    const y1 = h / 2 + (Math.sin(angle) * h) / 2
+    const x2 = w / 2 - (Math.cos(angle) * w) / 2
+    const y2 = h / 2 - (Math.sin(angle) * h) / 2
     const grad = this.ctx.createLinearGradient(x1, y1, x2, y2)
     bg.colors.forEach((c: string, i: number) => grad.addColorStop(i / (bg.colors!.length - 1), c))
     this.ctx.fillStyle = grad
@@ -122,7 +130,9 @@ export class Canvas2DRenderer implements Renderer {
     const style = command.style as Record<string, unknown>
 
     if (style.blendMode) {
-      this.ctx.globalCompositeOperation = blendModeToCompositeOperation(style.blendMode as BlendMode) as GlobalCompositeOperation
+      this.ctx.globalCompositeOperation = blendModeToCompositeOperation(
+        style.blendMode as BlendMode,
+      ) as GlobalCompositeOperation
     }
     if (style.opacity !== undefined) {
       this.ctx.globalAlpha = style.opacity as number
@@ -147,7 +157,7 @@ export class Canvas2DRenderer implements Renderer {
     const ctx = this.ctx!
     const w = this.width
     const h = this.height
-    const scaled = points.map(p => ({ x: p.x * w, y: p.y * h }))
+    const scaled = points.map((p) => ({ x: p.x * w, y: p.y * h }))
 
     if (scaled.length < 2) return
     ctx.beginPath()
@@ -165,9 +175,12 @@ export class Canvas2DRenderer implements Renderer {
       const p3 = scaled[Math.min(scaled.length - 1, i + 2)]!
       const tension = 0.35
       ctx.bezierCurveTo(
-        p1.x + (p2.x - p0.x) * tension, p1.y + (p2.y - p0.y) * tension,
-        p2.x - (p3.x - p1.x) * tension, p2.y - (p3.y - p1.y) * tension,
-        p2.x, p2.y,
+        p1.x + (p2.x - p0.x) * tension,
+        p1.y + (p2.y - p0.y) * tension,
+        p2.x - (p3.x - p1.x) * tension,
+        p2.y - (p3.y - p1.y) * tension,
+        p2.x,
+        p2.y,
       )
     }
   }
@@ -188,7 +201,12 @@ export class Canvas2DRenderer implements Renderer {
     const lineJoin = (style.lineJoin as CanvasLineJoin) ?? 'round'
 
     // Create gradient stroke style
-    const strokeStyle = this.createStrokeStyle(color, style.colorEnd as string | undefined, points, style.gradient as string | undefined)
+    const strokeStyle = this.createStrokeStyle(
+      color,
+      style.colorEnd as string | undefined,
+      points,
+      style.gradient as string | undefined,
+    )
 
     // Pass 1: Outer glow (wide + heavy blur)
     if (glowIntensity > 0) {
@@ -238,23 +256,41 @@ export class Canvas2DRenderer implements Renderer {
       ctx.shadowColor = glowColor
       ctx.shadowBlur = glowIntensity
       ctx.globalAlpha = (ctx.globalAlpha ?? 1) * 0.1
-      this.drawWideBand(points, bandWidth * 2, color, colorEnd, style.gradient as string | undefined)
+      this.drawWideBand(
+        points,
+        bandWidth * 2,
+        color,
+        colorEnd,
+        style.gradient as string | undefined,
+      )
       ctx.restore()
     }
 
     // Pass 2: Core band
     ctx.save()
     ctx.globalAlpha = (ctx.globalAlpha ?? 1) * 0.2
-    this.drawWideBand(points, bandWidth * 0.6, color, colorEnd, style.gradient as string | undefined)
+    this.drawWideBand(
+      points,
+      bandWidth * 0.6,
+      color,
+      colorEnd,
+      style.gradient as string | undefined,
+    )
     ctx.restore()
   }
 
   /** Draw a wide band along a curve path */
-  private drawWideBand(points: Point[], width: number, color: string, colorEnd: string | undefined, gradientType: string | undefined): void {
+  private drawWideBand(
+    points: Point[],
+    width: number,
+    color: string,
+    colorEnd: string | undefined,
+    gradientType: string | undefined,
+  ): void {
     const ctx = this.ctx!
     const w = this.width
     const h = this.height
-    const scaled = points.map(p => ({ x: p.x * w, y: p.y * h }))
+    const scaled = points.map((p) => ({ x: p.x * w, y: p.y * h }))
 
     // Build both edges of the band
     const left: { x: number; y: number }[] = []
@@ -282,13 +318,17 @@ export class Canvas2DRenderer implements Renderer {
     if (colorEnd) {
       const first = scaled[0]!
       const last = scaled[scaled.length - 1]!
-      const grad = gradientType === 'radial'
-        ? ctx.createRadialGradient(
-            (first.x + last.x) / 2, (first.y + last.y) / 2, 0,
-            (first.x + last.x) / 2, (first.y + last.y) / 2,
-            Math.max(Math.abs(last.x - first.x), Math.abs(last.y - first.y)),
-          )
-        : ctx.createLinearGradient(first.x, first.y, last.x, last.y)
+      const grad =
+        gradientType === 'radial'
+          ? ctx.createRadialGradient(
+              (first.x + last.x) / 2,
+              (first.y + last.y) / 2,
+              0,
+              (first.x + last.x) / 2,
+              (first.y + last.y) / 2,
+              Math.max(Math.abs(last.x - first.x), Math.abs(last.y - first.y)),
+            )
+          : ctx.createLinearGradient(first.x, first.y, last.x, last.y)
       grad.addColorStop(0, color)
       grad.addColorStop(1, colorEnd)
       ctx.fillStyle = grad
@@ -336,12 +376,17 @@ export class Canvas2DRenderer implements Renderer {
   }
 
   /** Create stroke style (solid color or gradient) */
-  private createStrokeStyle(color: string, colorEnd: string | undefined, points: Point[], gradientType: string | undefined): string | CanvasGradient {
+  private createStrokeStyle(
+    color: string,
+    colorEnd: string | undefined,
+    points: Point[],
+    gradientType: string | undefined,
+  ): string | CanvasGradient {
     if (!colorEnd || !this.ctx) return color
 
     const w = this.width
     const h = this.height
-    const scaled = points.map(p => ({ x: p.x * w, y: p.y * h }))
+    const scaled = points.map((p) => ({ x: p.x * w, y: p.y * h }))
     const first = scaled[0]!
     const last = scaled[scaled.length - 1]!
 

@@ -57,7 +57,8 @@ export class PresetLoader {
   private cache = new Map<string, PresetCacheEntry>()
   private cacheTTL: number
 
-  constructor(cacheTTL = 3600000) { // 1 hour default
+  constructor(cacheTTL = 3600000) {
+    // 1 hour default
     this.cacheTTL = cacheTTL
   }
 
@@ -74,10 +75,10 @@ export class PresetLoader {
       throw new Error(`Failed to load preset: ${response.status} ${response.statusText}`)
     }
 
-    const preset = await response.json() as PresetSchema
+    const preset = (await response.json()) as PresetSchema
     const validation = validatePreset(preset)
     if (!validation.valid) {
-      throw new Error(`Invalid preset: ${validation.errors.map(e => e.message).join(', ')}`)
+      throw new Error(`Invalid preset: ${validation.errors.map((e) => e.message).join(', ')}`)
     }
 
     // Cache it
@@ -108,7 +109,7 @@ export class PresetLoader {
     const preset = JSON.parse(json) as PresetSchema
     const validation = validatePreset(preset)
     if (!validation.valid) {
-      throw new Error(`Invalid preset: ${validation.errors.map(e => e.message).join(', ')}`)
+      throw new Error(`Invalid preset: ${validation.errors.map((e) => e.message).join(', ')}`)
     }
     return preset
   }

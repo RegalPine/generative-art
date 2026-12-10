@@ -29,44 +29,88 @@ export function validatePreset(preset: PresetSchema): ValidationResult {
   }
 
   if (!preset.version || !/^\d+\.\d+\.\d+$/.test(preset.version)) {
-    errors.push({ field: 'version', message: 'Version must be in MAJOR.MINOR.PATCH format', severity: 'error' })
+    errors.push({
+      field: 'version',
+      message: 'Version must be in MAJOR.MINOR.PATCH format',
+      severity: 'error',
+    })
   }
 
   // Geometry validation
   if (preset.geometry) {
     if (preset.geometry.type && !isValidGeometryType(preset.geometry.type)) {
-      warnings.push({ field: 'geometry.type', message: `Unknown geometry type: ${preset.geometry.type}`, severity: 'warning' })
+      warnings.push({
+        field: 'geometry.type',
+        message: `Unknown geometry type: ${preset.geometry.type}`,
+        severity: 'warning',
+      })
     }
-    if (preset.geometry.count !== undefined && typeof preset.geometry.count === 'number' && (preset.geometry.count < 0 || preset.geometry.count > 10000)) {
-      errors.push({ field: 'geometry.count', message: 'Geometry count must be between 0 and 10000', severity: 'error' })
+    if (
+      preset.geometry.count !== undefined &&
+      typeof preset.geometry.count === 'number' &&
+      (preset.geometry.count < 0 || preset.geometry.count > 10000)
+    ) {
+      errors.push({
+        field: 'geometry.count',
+        message: 'Geometry count must be between 0 and 10000',
+        severity: 'error',
+      })
     }
   }
 
   // Semantic validation
   if (preset.semantic) {
-    const semanticFields = ['density', 'complexity', 'energy', 'softness', 'depth', 'rhythm', 'turbulence', 'focus'] as const
+    const semanticFields = [
+      'density',
+      'complexity',
+      'energy',
+      'softness',
+      'depth',
+      'rhythm',
+      'turbulence',
+      'focus',
+    ] as const
     for (const field of semanticFields) {
       const value = preset.semantic[field]
       if (value !== undefined && (value < 0 || value > 1)) {
-        errors.push({ field: `semantic.${field}`, message: `${field} must be between 0 and 1`, severity: 'error' })
+        errors.push({
+          field: `semantic.${field}`,
+          message: `${field} must be between 0 and 1`,
+          severity: 'error',
+        })
       }
     }
   }
 
   // Material validation
   if (preset.material) {
-    if (preset.material.opacity !== undefined && (preset.material.opacity < 0 || preset.material.opacity > 1)) {
-      errors.push({ field: 'material.opacity', message: 'Opacity must be between 0 and 1', severity: 'error' })
+    if (
+      preset.material.opacity !== undefined &&
+      (preset.material.opacity < 0 || preset.material.opacity > 1)
+    ) {
+      errors.push({
+        field: 'material.opacity',
+        message: 'Opacity must be between 0 and 1',
+        severity: 'error',
+      })
     }
   }
 
   // Metadata warnings
   if (!preset.metadata?.name) {
-    warnings.push({ field: 'metadata.name', message: 'Preset should have a display name', severity: 'warning' })
+    warnings.push({
+      field: 'metadata.name',
+      message: 'Preset should have a display name',
+      severity: 'warning',
+    })
   }
 
   if (!preset.metadata?.description) {
-    warnings.push({ field: 'metadata.description', message: 'Preset should have a description', severity: 'warning' })
+    warnings.push({
+      field: 'metadata.description',
+      message: 'Preset should have a description',
+      severity: 'warning',
+    })
   }
 
   return {
@@ -79,8 +123,18 @@ export function validatePreset(preset: PresetSchema): ValidationResult {
 /** Check if a geometry type is valid */
 function isValidGeometryType(type: string): boolean {
   const knownTypes = [
-    'point', 'line', 'curve', 'polyline', 'bezier', 'spline',
-    'circle', 'wave', 'ribbon', 'arc', 'polygon', 'mesh',
+    'point',
+    'line',
+    'curve',
+    'polyline',
+    'bezier',
+    'spline',
+    'circle',
+    'wave',
+    'ribbon',
+    'arc',
+    'polygon',
+    'mesh',
   ]
   return knownTypes.includes(type)
 }
@@ -94,7 +148,11 @@ export function validatePresetConstraints(
   const errors: ValidationError[] = []
   const warnings: ValidationError[] = []
 
-  if (preset.geometry?.count !== undefined && typeof preset.geometry.count === 'number' && preset.geometry.count > maxGeometryCount) {
+  if (
+    preset.geometry?.count !== undefined &&
+    typeof preset.geometry.count === 'number' &&
+    preset.geometry.count > maxGeometryCount
+  ) {
     errors.push({
       field: 'geometry.count',
       message: `Geometry count ${preset.geometry.count} exceeds max ${maxGeometryCount}`,

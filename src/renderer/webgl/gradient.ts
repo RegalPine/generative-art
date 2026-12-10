@@ -5,11 +5,7 @@
 import type { GradientBatch } from './types'
 import { createVertexBuffer } from './geometry'
 import type { VertexData } from './geometry'
-import {
-  GRADIENT_VERTEX_SHADER,
-  GRADIENT_FRAGMENT_SHADER,
-  createProgram,
-} from './shader'
+import { GRADIENT_VERTEX_SHADER, GRADIENT_FRAGMENT_SHADER, createProgram } from './shader'
 
 /** Gradient draw context */
 export interface GradientDrawContext {
@@ -65,23 +61,9 @@ export function createGradientQuad(
   color: [number, number, number, number],
   opacity: number,
 ): VertexData {
-  const positions = new Float32Array([
-    x, y,
-    x + w, y,
-    x, y + h,
-    x + w, y,
-    x + w, y + h,
-    x, y + h,
-  ])
+  const positions = new Float32Array([x, y, x + w, y, x, y + h, x + w, y, x + w, y + h, x, y + h])
 
-  const uvs = new Float32Array([
-    0, 0,
-    1, 0,
-    0, 1,
-    1, 0,
-    1, 1,
-    0, 1,
-  ])
+  const uvs = new Float32Array([0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1])
 
   const colors = new Float32Array(24)
   const opacities = new Float32Array(6)

@@ -64,14 +64,7 @@ export class Spline extends CurveGeometry {
 }
 
 /** Catmull-Rom interpolation between p1 and p2 */
-function catmullRom(
-  p0: Point,
-  p1: Point,
-  p2: Point,
-  p3: Point,
-  t: number,
-  tension: number,
-): Point {
+function catmullRom(p0: Point, p1: Point, p2: Point, p3: Point, t: number, tension: number): Point {
   const t2 = t * t
   const t3 = t2 * t
   const s = (1 - tension) / 2

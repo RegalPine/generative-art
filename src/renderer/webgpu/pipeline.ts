@@ -15,9 +15,9 @@ export function createBasicPipeline(
   const vertexBufferLayout: GPUVertexBufferLayout = {
     arrayStride: 28, // 2(pos) + 4(color) + 1(opacity) = 7 floats × 4 bytes
     attributes: [
-      { shaderLocation: 0, offset: 0, format: 'float32x2' },   // position
-      { shaderLocation: 1, offset: 8, format: 'float32x4' },   // color
-      { shaderLocation: 2, offset: 24, format: 'float32' },     // opacity
+      { shaderLocation: 0, offset: 0, format: 'float32x2' }, // position
+      { shaderLocation: 1, offset: 8, format: 'float32x4' }, // color
+      { shaderLocation: 2, offset: 24, format: 'float32' }, // opacity
     ],
   }
 
@@ -63,7 +63,7 @@ export function createUniformBinding(
 ): { buffer: GPUBuffer; bindGroupLayout: GPUBindGroupLayout; bindGroup: GPUBindGroup } {
   const buffer = device.createBuffer({
     size,
-    usage: usage ?? (GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST),
+    usage: usage ?? GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
   })
 
   const bindGroupLayout = device.createBindGroupLayout({
@@ -78,9 +78,7 @@ export function createUniformBinding(
 
   const bindGroup = device.createBindGroup({
     layout: bindGroupLayout,
-    entries: [
-      { binding: 0, resource: { buffer } },
-    ],
+    entries: [{ binding: 0, resource: { buffer } }],
   })
 
   return { buffer, bindGroupLayout, bindGroup }

@@ -51,9 +51,5 @@ export { MaterialStack, createMaterialStack } from './stack'
 export type { MaterialLayer } from './stack'
 
 // Blend Modes (P1)
-export {
-  blendModeToCompositeOp,
-  isBlendModeSupported,
-  ALL_BLEND_MODES,
-} from './blend'
+export { blendModeToCompositeOp, isBlendModeSupported, ALL_BLEND_MODES } from './blend'
 export type { ExtendedBlendMode } from './blend'

@@ -15,10 +15,13 @@ import type { WorkerResponse, WorkerRequestType } from './protocol'
 export interface WorkerState {
   worker: Worker
   busy: boolean
-  pendingRequests: Map<number, {
-    resolve: (value: unknown) => void
-    reject: (reason: unknown) => void
-  }>
+  pendingRequests: Map<
+    number,
+    {
+      resolve: (value: unknown) => void
+      reject: (reason: unknown) => void
+    }
+  >
 }
 
 /** Worker manager config */
@@ -78,7 +81,11 @@ export class WorkerManager {
   }
 
   /** Send a request to a worker and get a promise for the result */
-  async send(type: WorkerRequestType, payload: unknown, transferables?: Transferable[]): Promise<unknown> {
+  async send(
+    type: WorkerRequestType,
+    payload: unknown,
+    transferables?: Transferable[],
+  ): Promise<unknown> {
     if (this.workers.length === 0) {
       throw new Error('No workers available')
     }
@@ -104,7 +111,7 @@ export class WorkerManager {
 
   /** Get an idle worker */
   private getIdleWorker(): WorkerState | null {
-    return this.workers.find(w => !w.busy) ?? null
+    return this.workers.find((w) => !w.busy) ?? null
   }
 
   /** Create a worker instance */
@@ -135,7 +142,7 @@ export class WorkerManager {
 
   /** Handle a message from a worker */
   private handleMessage(worker: Worker, response: WorkerResponse): void {
-    const workerState = this.workers.find(w => w.worker === worker)
+    const workerState = this.workers.find((w) => w.worker === worker)
     if (!workerState) return
 
     const pending = workerState.pendingRequests.get(response.id)
@@ -155,7 +162,7 @@ export class WorkerManager {
 
   /** Handle a worker error */
   private handleError(worker: Worker, event: ErrorEvent): void {
-    const workerState = this.workers.find(w => w.worker === worker)
+    const workerState = this.workers.find((w) => w.worker === worker)
     if (!workerState) return
 
     // Reject all pending requests

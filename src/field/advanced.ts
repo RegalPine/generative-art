@@ -31,12 +31,7 @@ export class FlowField implements VectorField {
   private directions: Vector[]
   private timeScale: number
 
-  constructor(config: {
-    seed: number
-    cols?: number
-    rows?: number
-    timeScale?: number
-  }) {
+  constructor(config: { seed: number; cols?: number; rows?: number; timeScale?: number }) {
     this.gridCols = config.cols ?? 10
     this.gridRows = config.rows ?? 10
     this.timeScale = config.timeScale ?? 0.1
@@ -121,9 +116,7 @@ export class MagneticField implements VectorField {
   readonly type = 'magnetic'
   private poles: Array<{ center: Point; polarity: number; strength: number }>
 
-  constructor(config: {
-    poles: Array<{ center: Point; polarity?: number; strength: number }>
-  }) {
+  constructor(config: { poles: Array<{ center: Point; polarity?: number; strength: number }> }) {
     this.poles = config.poles.map((p) => ({
       center: p.center,
       polarity: p.polarity ?? 1,
@@ -183,11 +176,7 @@ export class RadialMask implements FieldMaskInterface {
   private radius: number
   private falloffType: 'linear' | 'smooth' | 'sharp'
 
-  constructor(
-    center?: Point,
-    radius?: number,
-    falloffType?: 'linear' | 'smooth' | 'sharp',
-  ) {
+  constructor(center?: Point, radius?: number, falloffType?: 'linear' | 'smooth' | 'sharp') {
     this.center = center ?? { x: 0.5, y: 0.5 }
     this.radius = radius ?? 0.5
     this.falloffType = falloffType ?? 'smooth'
@@ -219,13 +208,7 @@ export class RectMask implements FieldMaskInterface {
   private height: number
   private feather: number
 
-  constructor(
-    x: number,
-    y: number,
-    width: number,
-    height: number,
-    feather?: number,
-  ) {
+  constructor(x: number, y: number, width: number, height: number, feather?: number) {
     this.x = x
     this.y = y
     this.width = width
@@ -336,8 +319,10 @@ export class DomainWarpField implements ScalarField {
 
     if (this.secondaryStrength > 0) {
       // Second warp layer
-      const wx2 = this.warpNoiseX.sample(px + wx + t * 0.5, py + wy + t * 0.5) * this.secondaryStrength
-      const wy2 = this.warpNoiseY.sample(px + wx + t * 0.5, py + wy + t * 0.5) * this.secondaryStrength
+      const wx2 =
+        this.warpNoiseX.sample(px + wx + t * 0.5, py + wy + t * 0.5) * this.secondaryStrength
+      const wy2 =
+        this.warpNoiseY.sample(px + wx + t * 0.5, py + wy + t * 0.5) * this.secondaryStrength
       return this.sampleNoise.sample(px + wx + wx2, py + wy + wy2)
     }
 

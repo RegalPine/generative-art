@@ -16,15 +16,30 @@ const PERM_SIZE = 256
 
 /** Gradient vectors for 2D */
 const GRAD2 = [
-  [1, 1], [-1, 1], [1, -1], [-1, -1],
-  [1, 0], [-1, 0], [0, 1], [0, -1],
+  [1, 1],
+  [-1, 1],
+  [1, -1],
+  [-1, -1],
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
 ] as const
 
 /** Gradient vectors for 3D */
 const GRAD3 = [
-  [1, 1, 0], [-1, 1, 0], [1, -1, 0], [-1, -1, 0],
-  [1, 0, 1], [-1, 0, 1], [1, 0, -1], [-1, 0, -1],
-  [0, 1, 1], [0, -1, 1], [0, 1, -1], [0, -1, -1],
+  [1, 1, 0],
+  [-1, 1, 0],
+  [1, -1, 0],
+  [-1, -1, 0],
+  [1, 0, 1],
+  [-1, 0, 1],
+  [1, 0, -1],
+  [-1, 0, -1],
+  [0, 1, 1],
+  [0, -1, 1],
+  [0, 1, -1],
+  [0, -1, -1],
 ] as const
 
 /** Skewing factors for 2D */
@@ -97,9 +112,11 @@ function noise2DImpl(perm: Uint8Array, x: number, y: number): number {
   // Determine which simplex we're in
   let i1: number, j1: number
   if (x0 > y0) {
-    i1 = 1; j1 = 0
+    i1 = 1
+    j1 = 0
   } else {
-    i1 = 0; j1 = 1
+    i1 = 0
+    j1 = 1
   }
 
   const x1 = x0 - i1 + G2
@@ -112,7 +129,9 @@ function noise2DImpl(perm: Uint8Array, x: number, y: number): number {
   const jj = j & 255
 
   // Calculate contribution from the three corners
-  let n0 = 0, n1 = 0, n2 = 0
+  let n0 = 0,
+    n1 = 0,
+    n2 = 0
 
   let t0 = 0.5 - x0 * x0 - y0 * y0
   if (t0 >= 0) {
@@ -158,13 +177,51 @@ function noise3DImpl(perm: Uint8Array, x: number, y: number, z: number): number 
   let i2: number, j2: number, k2: number
 
   if (x0 >= y0) {
-    if (y0 >= z0) { i1 = 1; j1 = 0; k1 = 0; i2 = 1; j2 = 1; k2 = 0 }
-    else if (x0 >= z0) { i1 = 1; j1 = 0; k1 = 0; i2 = 1; j2 = 0; k2 = 1 }
-    else { i1 = 0; j1 = 0; k1 = 1; i2 = 1; j2 = 0; k2 = 1 }
+    if (y0 >= z0) {
+      i1 = 1
+      j1 = 0
+      k1 = 0
+      i2 = 1
+      j2 = 1
+      k2 = 0
+    } else if (x0 >= z0) {
+      i1 = 1
+      j1 = 0
+      k1 = 0
+      i2 = 1
+      j2 = 0
+      k2 = 1
+    } else {
+      i1 = 0
+      j1 = 0
+      k1 = 1
+      i2 = 1
+      j2 = 0
+      k2 = 1
+    }
   } else {
-    if (y0 < z0) { i1 = 0; j1 = 0; k1 = 1; i2 = 0; j2 = 1; k2 = 1 }
-    else if (x0 < z0) { i1 = 0; j1 = 1; k1 = 0; i2 = 0; j2 = 1; k2 = 1 }
-    else { i1 = 0; j1 = 1; k1 = 0; i2 = 1; j2 = 1; k2 = 0 }
+    if (y0 < z0) {
+      i1 = 0
+      j1 = 0
+      k1 = 1
+      i2 = 0
+      j2 = 1
+      k2 = 1
+    } else if (x0 < z0) {
+      i1 = 0
+      j1 = 1
+      k1 = 0
+      i2 = 0
+      j2 = 1
+      k2 = 1
+    } else {
+      i1 = 0
+      j1 = 1
+      k1 = 0
+      i2 = 1
+      j2 = 1
+      k2 = 0
+    }
   }
 
   const x1 = x0 - i1 + G3
@@ -181,7 +238,10 @@ function noise3DImpl(perm: Uint8Array, x: number, y: number, z: number): number 
   const jj = j & 255
   const kk = k & 255
 
-  let n0 = 0, n1 = 0, n2 = 0, n3 = 0
+  let n0 = 0,
+    n1 = 0,
+    n2 = 0,
+    n3 = 0
 
   let t0 = 0.6 - x0 * x0 - y0 * y0 - z0 * z0
   if (t0 >= 0) {

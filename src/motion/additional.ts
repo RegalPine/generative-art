@@ -88,9 +88,7 @@ export class PulseMotion implements Motion {
     const pulse = (Math.sin(t * Math.PI * 2) + 1) / 2 // 0~1
 
     const scale = 1 + pulse * this.amplitude
-    const opacity = this.affectOpacity
-      ? state.opacity * (0.7 + pulse * 0.3)
-      : state.opacity
+    const opacity = this.affectOpacity ? state.opacity * (0.7 + pulse * 0.3) : state.opacity
 
     return {
       ...state,
@@ -135,11 +133,7 @@ export class ParallaxMotion implements Motion {
   private direction: Vector
   private amplitude: number
 
-  constructor(config?: {
-    depth?: number
-    direction?: Vector
-    amplitude?: number
-  }) {
+  constructor(config?: { depth?: number; direction?: Vector; amplitude?: number }) {
     this.depth = config?.depth ?? 0.5
     this.direction = config?.direction ?? { x: 1, y: 0.5 }
     this.amplitude = config?.amplitude ?? 0.05
@@ -260,8 +254,7 @@ export class MotionComposer implements Motion {
           y: result.velocity.y + (updated.velocity.y - result.velocity.y) * w,
         },
         angularVelocity:
-          result.angularVelocity +
-          (updated.angularVelocity - result.angularVelocity) * w,
+          result.angularVelocity + (updated.angularVelocity - result.angularVelocity) * w,
         opacity: result.opacity + (updated.opacity - result.opacity) * w,
       }
     }

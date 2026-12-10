@@ -74,8 +74,10 @@ export abstract class CurveGeometry implements Curve, Geometry {
   /** Bounding box — computed from sampling */
   bounds(): Bounds {
     const pts = this.sample(100)
-    let minX = Infinity, minY = Infinity
-    let maxX = -Infinity, maxY = -Infinity
+    let minX = Infinity,
+      minY = Infinity
+    let maxX = -Infinity,
+      maxY = -Infinity
 
     for (const p of pts) {
       if (p.x < minX) minX = p.x

@@ -10,12 +10,7 @@
 import type { Geometry } from '../geometry/types'
 import type { Seed } from '../core/seed'
 import { createSeed } from '../core/seed'
-import type {
-  Composition,
-  CompositionConfig,
-  CompositionContext,
-  CompositionLayer,
-} from './types'
+import type { Composition, CompositionConfig, CompositionContext, CompositionLayer } from './types'
 import { createDistribution } from './distribution'
 
 /** Resolved composition configuration (all fields have defaults) */

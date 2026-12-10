@@ -11,7 +11,11 @@ import { pointDistance } from '../core/math'
 
 describe('Polyline', () => {
   it('should interpolate between points', () => {
-    const line = new Polyline([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }])
+    const line = new Polyline([
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+      { x: 1, y: 1 },
+    ])
     const start = line.pointAt(0)
     const end = line.pointAt(1)
     expect(start.x).toBeCloseTo(0, 5)
@@ -21,12 +25,18 @@ describe('Polyline', () => {
   })
 
   it('should have correct length', () => {
-    const line = new Polyline([{ x: 0, y: 0 }, { x: 3, y: 4 }])
+    const line = new Polyline([
+      { x: 0, y: 0 },
+      { x: 3, y: 4 },
+    ])
     expect(line.length()).toBeCloseTo(5, 1)
   })
 
   it('sample should produce uniform points', () => {
-    const line = new Polyline([{ x: 0, y: 0 }, { x: 10, y: 0 }])
+    const line = new Polyline([
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+    ])
     const pts = line.sample(11)
     expect(pts).toHaveLength(11)
     // Points should be roughly evenly spaced
@@ -37,7 +47,10 @@ describe('Polyline', () => {
   })
 
   it('transform should not modify original', () => {
-    const line = new Polyline([{ x: 0, y: 0 }, { x: 1, y: 1 }])
+    const line = new Polyline([
+      { x: 0, y: 0 },
+      { x: 1, y: 1 },
+    ])
     const translated = line.transform(translateMatrix(10, 20)) as Polyline
     const origStart = line.pointAt(0)
     expect(origStart.x).toBeCloseTo(0, 5)
@@ -66,9 +79,7 @@ describe('QuadraticBezier', () => {
 
 describe('CubicBezier', () => {
   it('endpoints match control points', () => {
-    const bz = new CubicBezier(
-      { x: 0, y: 0 }, { x: 0.33, y: 1 }, { x: 0.66, y: 1 }, { x: 1, y: 0 },
-    )
+    const bz = new CubicBezier({ x: 0, y: 0 }, { x: 0.33, y: 1 }, { x: 0.66, y: 1 }, { x: 1, y: 0 })
     const start = bz.pointAt(0)
     const end = bz.pointAt(1)
     expect(start.x).toBeCloseTo(0, 1)
@@ -78,7 +89,13 @@ describe('CubicBezier', () => {
 
 describe('Spline', () => {
   it('passes through control points', () => {
-    const pts = [{ x: 0, y: 0 }, { x: 0.25, y: 0.5 }, { x: 0.5, y: 0 }, { x: 0.75, y: 0.5 }, { x: 1, y: 0 }]
+    const pts = [
+      { x: 0, y: 0 },
+      { x: 0.25, y: 0.5 },
+      { x: 0.5, y: 0 },
+      { x: 0.75, y: 0.5 },
+      { x: 1, y: 0 },
+    ]
     const spline = new Spline(pts)
     // At t=0, should be at first point
     const start = spline.pointAt(0)
@@ -123,8 +140,10 @@ describe('Circle', () => {
 describe('Wave', () => {
   it('should start and end at configured points', () => {
     const wave = new Wave({
-      start: { x: 0, y: 0.5 }, end: { x: 1, y: 0.5 },
-      amplitude: 0.1, frequency: 3,
+      start: { x: 0, y: 0.5 },
+      end: { x: 1, y: 0.5 },
+      amplitude: 0.1,
+      frequency: 3,
     })
     const s = wave.pointAt(0)
     const e = wave.pointAt(1)
@@ -138,7 +157,11 @@ describe('Wave', () => {
 describe('Ribbon', () => {
   it('should produce edge points', () => {
     const ribbon = new Ribbon({
-      points: [{ x: 0, y: 0.5 }, { x: 0.5, y: 0.5 }, { x: 1, y: 0.5 }],
+      points: [
+        { x: 0, y: 0.5 },
+        { x: 0.5, y: 0.5 },
+        { x: 1, y: 0.5 },
+      ],
       width: 0.1,
     })
     const edges = ribbon.getEdges(10)
@@ -162,7 +185,15 @@ describe('DefaultGeometryGenerator', () => {
 
   it('should generate all MVP types', () => {
     const gen = new DefaultGeometryGenerator()
-    const types = ['polyline', 'quadratic-bezier', 'cubic-bezier', 'spline', 'circle', 'wave', 'ribbon']
+    const types = [
+      'polyline',
+      'quadratic-bezier',
+      'cubic-bezier',
+      'spline',
+      'circle',
+      'wave',
+      'ribbon',
+    ]
     for (const type of types) {
       const g = gen.generate({ type }, 42)
       expect(g.type).toBe(type)

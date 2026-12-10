@@ -160,9 +160,8 @@ export function computeFieldInWorker(
     }
 
     worker.addEventListener('message', handler)
-    worker.postMessage(
-      { id, type: 'computeField', payload, timestamp: Date.now() },
-      [payload.points.buffer],
-    )
+    worker.postMessage({ id, type: 'computeField', payload, timestamp: Date.now() }, [
+      payload.points.buffer,
+    ])
   })
 }

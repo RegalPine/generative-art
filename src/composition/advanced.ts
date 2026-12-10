@@ -27,10 +27,7 @@ export interface ProtectedRegion {
 }
 
 /** Filter points that fall inside protected regions */
-export function applyNegativeSpace(
-  points: Point[],
-  regions: ProtectedRegion[],
-): Point[] {
+export function applyNegativeSpace(points: Point[], regions: ProtectedRegion[]): Point[] {
   return points.filter((p) => !isInsideAnyRegion(p, regions))
 }
 
@@ -48,12 +45,7 @@ function isInsideAnyRegion(point: Point, regions: ProtectedRegion[]): boolean {
       const ry = region.y ?? 0.25
       const rw = region.width ?? 0.5
       const rh = region.height ?? 0.5
-      if (
-        point.x >= rx &&
-        point.x <= rx + rw &&
-        point.y >= ry &&
-        point.y <= ry + rh
-      ) {
+      if (point.x >= rx && point.x <= rx + rw && point.y >= ry && point.y <= ry + rh) {
         return true
       }
     }
@@ -76,11 +68,7 @@ export interface SymmetryConfig {
 }
 
 /** Apply symmetry to a set of points */
-export function applySymmetry(
-  points: Point[],
-  config: SymmetryConfig,
-  _seed: Seed,
-): Point[] {
+export function applySymmetry(points: Point[], config: SymmetryConfig, _seed: Seed): Point[] {
   if (config.mode === 'none' || config.strength <= 0) return points
 
   const result: Point[] = [...points]
@@ -254,11 +242,7 @@ export interface DepthAssignment {
 }
 
 /** Assign depth layers to points */
-export function assignDepth(
-  points: Point[],
-  config: DepthConfig,
-  seed: Seed,
-): DepthAssignment[] {
+export function assignDepth(points: Point[], config: DepthConfig, seed: Seed): DepthAssignment[] {
   return points.map((point) => {
     const layer = Math.floor(seed.next() * config.layers)
     const scale = Math.pow(config.scaleDecay, layer)
@@ -289,11 +273,7 @@ export const DEFAULT_RHYTHM: RhythmConfig = {
 }
 
 /** Apply rhythm modulation to a sequence of values (e.g., spacing, scale) */
-export function applyRhythm(
-  count: number,
-  config: RhythmConfig,
-  seed: Seed,
-): number[] {
+export function applyRhythm(count: number, config: RhythmConfig, seed: Seed): number[] {
   const result: number[] = []
 
   for (let i = 0; i < count; i++) {

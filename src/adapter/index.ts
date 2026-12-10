@@ -1,4 +1,9 @@
-export { createCanvasAdapter, updateCanvasAdapter, resizeCanvasAdapter, destroyCanvasAdapter } from './react'
+export {
+  createCanvasAdapter,
+  updateCanvasAdapter,
+  resizeCanvasAdapter,
+  destroyCanvasAdapter,
+} from './react'
 export type { GenerativeArtCanvasProps } from './react'
 export { createVueAdapter, updateVueAdapter, destroyVueAdapter } from './vue'
 export type { GenerativeArtVueProps } from './vue'

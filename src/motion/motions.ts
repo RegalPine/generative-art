@@ -103,7 +103,12 @@ export class WaveMotion implements Motion {
   private phase: number
   private axis: 'x' | 'y'
 
-  constructor(config?: { amplitude?: number; frequency?: number; phase?: number; axis?: 'x' | 'y' }) {
+  constructor(config?: {
+    amplitude?: number
+    frequency?: number
+    phase?: number
+    axis?: 'x' | 'y'
+  }) {
     this.amplitude = config?.amplitude ?? 0.1
     this.frequency = config?.frequency ?? 1
     this.phase = config?.phase ?? 0
@@ -114,9 +119,7 @@ export class WaveMotion implements Motion {
     const wave = Math.sin(context.time * this.frequency * Math.PI * 2 + this.phase)
     const displacement = wave * this.amplitude * context.semantic.rhythm
 
-    const offset = this.axis === 'x'
-      ? { x: displacement, y: 0 }
-      : { x: 0, y: displacement }
+    const offset = this.axis === 'x' ? { x: displacement, y: 0 } : { x: 0, y: displacement }
 
     return {
       ...state,
@@ -138,7 +141,12 @@ export class BreathingMotion implements Motion {
   private frequency: number
   private phase: number
 
-  constructor(config?: { minScale?: number; maxScale?: number; frequency?: number; phase?: number }) {
+  constructor(config?: {
+    minScale?: number
+    maxScale?: number
+    frequency?: number
+    phase?: number
+  }) {
     this.minScale = config?.minScale ?? 0.8
     this.maxScale = config?.maxScale ?? 1.2
     this.frequency = config?.frequency ?? 0.5
@@ -165,10 +173,7 @@ export function createMotion(config: MotionConfig, field?: Field): Motion {
       if (!field) throw new Error('Flow motion requires a field')
       return new FlowMotion(field, config.speed)
     case 'drift':
-      return new DriftMotion(
-        config.direction as Vector | undefined,
-        config.speed,
-      )
+      return new DriftMotion(config.direction as Vector | undefined, config.speed)
     case 'wave':
       return new WaveMotion({
         amplitude: config.amplitude,

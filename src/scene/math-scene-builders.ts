@@ -77,20 +77,22 @@ function makeCurveLayer(
   return {
     id,
     geometries: [],
-    drawCommands: [{
-      type: 'curve',
-      path: curve,
-      style: {
-        color,
-        opacity,
-        blendMode,
-        lineWidth,
-        glow: 8,
-        glowColor: color,
-        lineCap: 'round',
-        lineJoin: 'round',
+    drawCommands: [
+      {
+        type: 'curve',
+        path: curve,
+        style: {
+          color,
+          opacity,
+          blendMode,
+          lineWidth,
+          glow: 8,
+          glowColor: color,
+          lineCap: 'round',
+          lineJoin: 'round',
+        },
       },
-    }],
+    ],
     material: {},
     zIndex,
     opacity,
@@ -103,7 +105,13 @@ function makeCurveLayer(
 
 /** Lissajous — harmonic ratios create symmetric patterns */
 export function buildLissajousScene(layers: SceneLayer[], basePhase: number): void {
-  const ratios = [[1, 2], [2, 3], [3, 4], [3, 5], [5, 7]]
+  const ratios = [
+    [1, 2],
+    [2, 3],
+    [3, 4],
+    [3, 5],
+    [5, 7],
+  ]
   for (let i = 0; i < ratios.length; i++) {
     const pair = ratios[i]!
     const a = pair[0]!
@@ -250,7 +258,7 @@ export function buildFourierScene(layers: SceneLayer[], _basePhase: number): voi
 /** Gaussian — bell curve */
 export function buildGaussianScene(layers: SceneLayer[], _basePhase: number): void {
   const count = 7
-  const sigmas = [0.08, 0.12, 0.16, 0.20, 0.25, 0.30, 0.35]
+  const sigmas = [0.08, 0.12, 0.16, 0.2, 0.25, 0.3, 0.35]
   for (let i = 0; i < count; i++) {
     const centerX = 0.2 + (i / (count - 1)) * 0.6
     const curve = createGaussian(sigmas[i]!, 0.25, centerX, 0.7)
@@ -263,7 +271,7 @@ export function buildGaussianScene(layers: SceneLayer[], _basePhase: number): vo
 /** Sinc — diffraction pattern */
 export function buildSincScene(layers: SceneLayer[], _basePhase: number): void {
   const count = 6
-  const scales = [0.08, 0.12, 0.16, 0.20, 0.25, 0.30]
+  const scales = [0.08, 0.12, 0.16, 0.2, 0.25, 0.3]
   for (let i = 0; i < count; i++) {
     const baseY = 0.15 + (i / (count - 1)) * 0.7
     const curve = createSinc(scales[i]!, 0.12, baseY)
@@ -363,7 +371,14 @@ export function buildFractalTreeScene(layers: SceneLayer[], _basePhase: number):
   const count = 5
   const iterations = [6, 7, 7, 8, 8]
   for (let i = 0; i < count; i++) {
-    const curve = createFractalTree(iterations[i]!, 0.5, 0.9, 0.12, -Math.PI / 2, Math.PI / 6 + i * 0.1)
+    const curve = createFractalTree(
+      iterations[i]!,
+      0.5,
+      0.9,
+      0.12,
+      -Math.PI / 2,
+      Math.PI / 6 + i * 0.1,
+    )
     const opacity = 0.6 - i * 0.1
     const color = `hsl(${30 + i * 15}, 65%, 45%)`
     layers.push(makeCurveLayer(`tree-${i}`, curve, color, opacity, 1.2, i, 'screen'))
@@ -441,7 +456,9 @@ export function buildBorromeanRingsScene(layers: SceneLayer[], _basePhase: numbe
     const color = `hsl(${40 + i * 20}, 70%, 55%)`
     // Add each ring as a separate layer
     curves.forEach((curve, ringIdx) => {
-      layers.push(makeCurveLayer(`borromean-${i}-${ringIdx}`, curve, color, opacity, 1.5, i, 'screen'))
+      layers.push(
+        makeCurveLayer(`borromean-${i}-${ringIdx}`, curve, color, opacity, 1.5, i, 'screen'),
+      )
     })
   }
 }
@@ -761,7 +778,7 @@ export function buildEpitrochoidScene(layers: SceneLayer[], _basePhase: number):
   for (let i = 0; i < count; i++) {
     const R = 0.18 + i * 0.015
     const r = 0.07 + i * 0.005
-    const d = 0.10 + i * 0.01
+    const d = 0.1 + i * 0.01
     const curve = createEpitrochoid(R, r, d)
     const opacity = 0.6 - i * 0.08
     const color = `hsl(${30 + i * 15}, 70%, 60%)`

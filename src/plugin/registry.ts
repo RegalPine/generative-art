@@ -64,11 +64,21 @@ class PluginRegistryImpl {
 
     if (entry.plugin.uninstall) {
       const context: PluginContext = {
-        registerGeometry: () => { /* no-op during uninstall */ },
-        registerPreset: () => { /* no-op during uninstall */ },
-        registerField: () => { /* no-op during uninstall */ },
-        registerMotion: () => { /* no-op during uninstall */ },
-        registerMaterial: () => { /* no-op during uninstall */ },
+        registerGeometry: () => {
+          /* no-op during uninstall */
+        },
+        registerPreset: () => {
+          /* no-op during uninstall */
+        },
+        registerField: () => {
+          /* no-op during uninstall */
+        },
+        registerMotion: () => {
+          /* no-op during uninstall */
+        },
+        registerMaterial: () => {
+          /* no-op during uninstall */
+        },
         getEngineVersion: () => ENGINE_VERSION,
       }
       entry.plugin.uninstall(context)

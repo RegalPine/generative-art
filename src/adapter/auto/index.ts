@@ -38,7 +38,9 @@ export function autoInit(root: HTMLElement | Document = document): AutoInitResul
   if (typeof document === 'undefined') {
     return {
       instances,
-      destroy() { /* no-op in SSR */ },
+      destroy() {
+        /* no-op in SSR */
+      },
     }
   }
 
@@ -54,8 +56,14 @@ export function autoInit(root: HTMLElement | Document = document): AutoInitResul
     // Parse semantic config from data attributes or CSS variables
     const semantic: Partial<SemanticArtConfig> = {}
     const semanticKeys: (keyof SemanticArtConfig)[] = [
-      'density', 'complexity', 'energy', 'softness',
-      'depth', 'rhythm', 'turbulence', 'focus',
+      'density',
+      'complexity',
+      'energy',
+      'softness',
+      'depth',
+      'rhythm',
+      'turbulence',
+      'focus',
     ]
 
     for (const key of semanticKeys) {

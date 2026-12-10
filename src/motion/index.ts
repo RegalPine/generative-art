@@ -1,18 +1,6 @@
-export type {
-  Motion,
-  MotionState,
-  MotionContext,
-  MotionConfig,
-  MotionChannel,
-} from './types'
+export type { Motion, MotionState, MotionContext, MotionConfig, MotionChannel } from './types'
 
-export {
-  FlowMotion,
-  DriftMotion,
-  WaveMotion,
-  BreathingMotion,
-  createMotion,
-} from './motions'
+export { FlowMotion, DriftMotion, WaveMotion, BreathingMotion, createMotion } from './motions'
 
 // Additional motions (P1)
 export {

@@ -263,7 +263,7 @@ export class GoldenDistribution implements Distribution {
 
     for (let i = 0; i < count; i++) {
       const t = (i + 0.5) / count
-      const angle = 2 * Math.PI * i / (this.phi * this.phi)
+      const angle = (2 * Math.PI * i) / (this.phi * this.phi)
       const radius = Math.sqrt(t) * 0.45
       points.push({
         x: 0.5 + Math.cos(angle) * radius,
@@ -340,12 +340,8 @@ export class GridDistribution implements Distribution {
   }
 
   generate(count: number, seed: Seed): Point[] {
-    const cols = this.columns > 0
-      ? this.columns
-      : Math.ceil(Math.sqrt(count))
-    const rows = this.rows > 0
-      ? this.rows
-      : Math.ceil(count / cols)
+    const cols = this.columns > 0 ? this.columns : Math.ceil(Math.sqrt(count))
+    const rows = this.rows > 0 ? this.rows : Math.ceil(count / cols)
 
     const cellW = 1 / cols
     const cellH = 1 / rows

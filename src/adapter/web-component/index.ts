@@ -20,8 +20,14 @@ export const WEB_COMPONENT_TAG = 'generative-art'
 
 /** Semantic attribute names */
 const SEMANTIC_ATTRS = [
-  'density', 'complexity', 'energy', 'softness',
-  'depth', 'rhythm', 'turbulence', 'focus',
+  'density',
+  'complexity',
+  'energy',
+  'softness',
+  'depth',
+  'rhythm',
+  'turbulence',
+  'focus',
 ] as const
 
 /** GenerativeArt Web Component instance type */
@@ -36,56 +42,53 @@ function createGenerativeArtElementClass(): CustomElementConstructor & (new () =
   }
 
   class GenerativeArtElementImpl extends HTMLElement {
-  private instance: GenerativeArt | null = null
-  private canvas: HTMLCanvasElement | null = null
-  private resizeObserver: ResizeObserver | null = null
-  private shadow: ShadowRoot
+    private instance: GenerativeArt | null = null
+    private canvas: HTMLCanvasElement | null = null
+    private resizeObserver: ResizeObserver | null = null
+    private shadow: ShadowRoot
 
-  static get observedAttributes(): string[] {
-    return [
-      'preset', 'seed', 'renderer', 'animated',
-      ...SEMANTIC_ATTRS,
-    ]
-  }
-
-  constructor() {
-    super()
-    this.shadow = this.attachShadow({ mode: 'open' })
-  }
-
-  connectedCallback(): void {
-    this.setupCanvas()
-    this.initInstance()
-    this.setupResizeObserver()
-  }
-
-  disconnectedCallback(): void {
-    this.destroyInstance()
-    this.resizeObserver?.disconnect()
-    this.resizeObserver = null
-  }
-
-  attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null): void {
-    if (oldValue === newValue) return
-
-    if (name === 'preset' || name === 'seed' || name === 'renderer') {
-      this.destroyInstance()
-      this.initInstance()
-    } else if (SEMANTIC_ATTRS.includes(name as typeof SEMANTIC_ATTRS[number])) {
-      this.updateSemanticConfig()
+    static get observedAttributes(): string[] {
+      return ['preset', 'seed', 'renderer', 'animated', ...SEMANTIC_ATTRS]
     }
-  }
 
-  /** Set up the internal canvas */
-  private setupCanvas(): void {
-    this.canvas = document.createElement('canvas')
-    this.canvas.style.width = '100%'
-    this.canvas.style.height = '100%'
-    this.canvas.style.display = 'block'
+    constructor() {
+      super()
+      this.shadow = this.attachShadow({ mode: 'open' })
+    }
 
-    // Add styles to shadow root
-    const style = document.createElement('style')
-    style.textContent = `
+    connectedCallback(): void {
+      this.setupCanvas()
+      this.initInstance()
+      this.setupResizeObserver()
+    }
+
+    disconnectedCallback(): void {
+      this.destroyInstance()
+      this.resizeObserver?.disconnect()
+      this.resizeObserver = null
+    }
+
+    attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null): void {
+      if (oldValue === newValue) return
+
+      if (name === 'preset' || name === 'seed' || name === 'renderer') {
+        this.destroyInstance()
+        this.initInstance()
+      } else if (SEMANTIC_ATTRS.includes(name as (typeof SEMANTIC_ATTRS)[number])) {
+        this.updateSemanticConfig()
+      }
+    }
+
+    /** Set up the internal canvas */
+    private setupCanvas(): void {
+      this.canvas = document.createElement('canvas')
+      this.canvas.style.width = '100%'
+      this.canvas.style.height = '100%'
+      this.canvas.style.display = 'block'
+
+      // Add styles to shadow root
+      const style = document.createElement('style')
+      style.textContent = `
       :host {
         display: block;
         position: relative;
@@ -97,91 +100,93 @@ function createGenerativeArtElementClass(): CustomElementConstructor & (new () =
         height: 100%;
       }
     `
-    this.shadow.appendChild(style)
-    this.shadow.appendChild(this.canvas)
-  }
-
-  /** Initialize the generative art instance */
-  private initInstance(): void {
-    if (!this.canvas) return
-
-    const preset = this.getAttribute('preset') ?? 'flow'
-    const seed = this.getAttribute('seed') ? Number(this.getAttribute('seed')) : undefined
-    const rendererType = (this.getAttribute('renderer') ?? 'auto') as 'auto' | 'canvas2d' | 'webgl' | 'webgpu'
-    const animated = this.getAttribute('animated') !== 'false'
-
-    const semantic = this.getSemanticConfig()
-
-    try {
-      this.instance = createGenerativeArt({
-        target: this.canvas,
-        preset,
-        seed,
-        renderer: rendererType,
-        animated,
-        semantic,
-      })
-
-      if (animated) {
-        this.instance.start()
-      }
-    } catch (err) {
-      console.error('Failed to initialize generative-art:', err)
+      this.shadow.appendChild(style)
+      this.shadow.appendChild(this.canvas)
     }
-  }
 
-  /** Destroy the current instance */
-  private destroyInstance(): void {
-    if (this.instance) {
-      this.instance.destroy()
-      this.instance = null
-    }
-  }
+    /** Initialize the generative art instance */
+    private initInstance(): void {
+      if (!this.canvas) return
 
-  /** Get semantic config from attributes */
-  private getSemanticConfig(): Partial<SemanticArtConfig> {
-    const config: Partial<SemanticArtConfig> = {}
+      const preset = this.getAttribute('preset') ?? 'flow'
+      const seed = this.getAttribute('seed') ? Number(this.getAttribute('seed')) : undefined
+      const rendererType = (this.getAttribute('renderer') ?? 'auto') as
+        'auto' | 'canvas2d' | 'webgl' | 'webgpu'
+      const animated = this.getAttribute('animated') !== 'false'
 
-    for (const attr of SEMANTIC_ATTRS) {
-      const value = this.getAttribute(attr)
-      if (value !== null) {
-        (config as Record<string, number>)[attr] = Number(value)
+      const semantic = this.getSemanticConfig()
+
+      try {
+        this.instance = createGenerativeArt({
+          target: this.canvas,
+          preset,
+          seed,
+          renderer: rendererType,
+          animated,
+          semantic,
+        })
+
+        if (animated) {
+          this.instance.start()
+        }
+      } catch (err) {
+        console.error('Failed to initialize generative-art:', err)
       }
     }
 
-    return config
-  }
+    /** Destroy the current instance */
+    private destroyInstance(): void {
+      if (this.instance) {
+        this.instance.destroy()
+        this.instance = null
+      }
+    }
 
-  /** Update semantic config on existing instance */
-  private updateSemanticConfig(): void {
-    if (!this.instance) return
+    /** Get semantic config from attributes */
+    private getSemanticConfig(): Partial<SemanticArtConfig> {
+      const config: Partial<SemanticArtConfig> = {}
 
-    const semantic = this.getSemanticConfig()
-    this.instance.update(semantic)
-  }
-
-  /** Set up resize observer */
-  private setupResizeObserver(): void {
-    if (typeof ResizeObserver === 'undefined') return
-
-    this.resizeObserver = new ResizeObserver(entries => {
-      for (const entry of entries) {
-        const { width, height } = entry.contentRect
-        if (this.instance && width > 0 && height > 0) {
-          this.instance.resize(width, height)
+      for (const attr of SEMANTIC_ATTRS) {
+        const value = this.getAttribute(attr)
+        if (value !== null) {
+          ;(config as Record<string, number>)[attr] = Number(value)
         }
       }
-    })
 
-    this.resizeObserver.observe(this)
-  }
+      return config
+    }
+
+    /** Update semantic config on existing instance */
+    private updateSemanticConfig(): void {
+      if (!this.instance) return
+
+      const semantic = this.getSemanticConfig()
+      this.instance.update(semantic)
+    }
+
+    /** Set up resize observer */
+    private setupResizeObserver(): void {
+      if (typeof ResizeObserver === 'undefined') return
+
+      this.resizeObserver = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const { width, height } = entry.contentRect
+          if (this.instance && width > 0 && height > 0) {
+            this.instance.resize(width, height)
+          }
+        }
+      })
+
+      this.resizeObserver.observe(this)
+    }
   }
 
   return GenerativeArtElementImpl as unknown as CustomElementConstructor & (new () => HTMLElement)
 }
 
 /** Get the Web Component class (lazily created, SSR-safe) */
-export function getGenerativeArtElementClass(): (CustomElementConstructor & (new () => HTMLElement)) | undefined {
+export function getGenerativeArtElementClass():
+  (CustomElementConstructor & (new () => HTMLElement)) | undefined {
   if (typeof HTMLElement === 'undefined') return undefined
   if (!_GenerativeArtElementClass) {
     _GenerativeArtElementClass = createGenerativeArtElementClass()

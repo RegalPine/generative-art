@@ -9,15 +9,19 @@ import { normalizeConfig, normalizeSemanticConfig } from './config'
 import { createLifecycleStateMachine, LifecycleState } from './lifecycle'
 import { createSeed } from './seed'
 import { createScheduler } from './scheduler'
-import type { GenerativeArt, GenerativeArtConfig, SemanticArtConfig, Viewport, Scene, SceneLayer } from './types'
+import type {
+  GenerativeArt,
+  GenerativeArtConfig,
+  SemanticArtConfig,
+  Viewport,
+  Scene,
+  SceneLayer,
+} from './types'
 import type { Renderer, RenderScene } from '../renderer/types'
 import { Canvas2DRenderer } from '../renderer/canvas2d'
 import { getPreset } from '../preset/registry'
 import type { Point } from '../geometry/types'
-import {
-  createSmoothCurve,
-  type ArtCurve,
-} from '../geometry/math-curves'
+import { createSmoothCurve, type ArtCurve } from '../geometry/math-curves'
 import {
   buildLissajousScene,
   buildRoseScene,
@@ -106,7 +110,12 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
     const rect = canvas.getBoundingClientRect()
     const maxDpr = normalized.maxDpr ?? 2
     const effectiveDpr = Math.min(window.devicePixelRatio, maxDpr)
-    viewport = { width: rect.width, height: rect.height, dpr: effectiveDpr, aspectRatio: rect.width / rect.height }
+    viewport = {
+      width: rect.width,
+      height: rect.height,
+      dpr: effectiveDpr,
+      aspectRatio: rect.width / rect.height,
+    }
     canvas.width = rect.width * effectiveDpr
     canvas.height = rect.height * effectiveDpr
   }
@@ -116,7 +125,9 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
     currentScene = { ...currentScene, time: animationTime }
     if (renderer && canvas) {
       renderer.render(currentScene as unknown as RenderScene, {
-        time: animationTime, delta, viewport,
+        time: animationTime,
+        delta,
+        viewport,
         dpr: viewport.dpr,
         quality: { tier: 0 as const, dpr: viewport.dpr, maxGeometryCount: 1000 },
       })
@@ -131,19 +142,37 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
       canvas = resolveCanvas(normalized.target)
       updateViewport()
       renderer = new Canvas2DRenderer()
-      renderer.initialize({ canvas, width: viewport.width, height: viewport.height, dpr: viewport.dpr, capabilities: renderer.capabilities })
+      renderer.initialize({
+        canvas,
+        width: viewport.width,
+        height: viewport.height,
+        dpr: viewport.dpr,
+        capabilities: renderer.capabilities,
+      })
       currentScene = buildScene(normalized, viewport, _seed.value)
       lifecycle.transition(LifecycleState.RUNNING)
       if (normalized.animated !== false) scheduler.start(frame)
     },
-    pause(): void { if (lifecycle.transition(LifecycleState.PAUSED)) scheduler.pause() },
-    resume(): void { if (lifecycle.transition(LifecycleState.RUNNING)) scheduler.resume() },
-    stop(): void { lifecycle.transition(LifecycleState.STOPPED); scheduler.stop(); animationTime = 0 },
+    pause(): void {
+      if (lifecycle.transition(LifecycleState.PAUSED)) scheduler.pause()
+    },
+    resume(): void {
+      if (lifecycle.transition(LifecycleState.RUNNING)) scheduler.resume()
+    },
+    stop(): void {
+      lifecycle.transition(LifecycleState.STOPPED)
+      scheduler.stop()
+      animationTime = 0
+    },
     resize(width: number, height: number): void {
       if (!lifecycle.is(LifecycleState.RUNNING) && !lifecycle.is(LifecycleState.PAUSED)) return
-      if (canvas) { canvas.style.width = `${width}px`; canvas.style.height = `${height}px` }
+      if (canvas) {
+        canvas.style.width = `${width}px`
+        canvas.style.height = `${height}px`
+      }
       updateViewport()
-      if (renderer) renderer.resize({ width: viewport.width, height: viewport.height, dpr: viewport.dpr })
+      if (renderer)
+        renderer.resize({ width: viewport.width, height: viewport.height, dpr: viewport.dpr })
       currentScene = { ...currentScene, width: viewport.width, height: viewport.height }
     },
     update(config: Partial<SemanticArtConfig>): void {
@@ -154,7 +183,10 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
     },
     destroy(): void {
       scheduler.stop()
-      if (renderer) { renderer.dispose(); renderer = null }
+      if (renderer) {
+        renderer.dispose()
+        renderer = null
+      }
       canvas = null
       currentScene = { layers: [], width: 0, height: 0, time: 0 }
       lifecycle.transition(LifecycleState.DESTROYED)
@@ -167,11 +199,7 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
 
 /* ─── Scene Builder ─── */
 
-function buildScene(
-  config: GenerativeArtConfig,
-  viewport: Viewport,
-  seedValue: number,
-): Scene {
+function buildScene(config: GenerativeArtConfig, viewport: Viewport, seedValue: number): Scene {
   const presetId = typeof config.preset === 'string' ? config.preset : config.preset?.id
   if (!presetId) return { layers: [], width: viewport.width, height: viewport.height, time: 0 }
 
@@ -183,76 +211,197 @@ function buildScene(
   const basePhase = seed.range(0, TAU)
 
   switch (presetId) {
-    case 'flow':       buildFlow(layers, basePhase); break
-    case 'aurora':     buildAurora(layers, basePhase); break
-    case 'wave':       buildWave(layers, basePhase); break
-    case 'ribbon':     buildRibbon(layers, basePhase); break
-    case 'organic':    buildOrganic(layers); break
-    case 'orbital':    buildOrbital(layers); break
-    case 'mesh':       buildMesh(layers, basePhase); break
-    case 'atmosphere': buildAtmosphere(layers, basePhase); break
+    case 'flow':
+      buildFlow(layers, basePhase)
+      break
+    case 'aurora':
+      buildAurora(layers, basePhase)
+      break
+    case 'wave':
+      buildWave(layers, basePhase)
+      break
+    case 'ribbon':
+      buildRibbon(layers, basePhase)
+      break
+    case 'organic':
+      buildOrganic(layers)
+      break
+    case 'orbital':
+      buildOrbital(layers)
+      break
+    case 'mesh':
+      buildMesh(layers, basePhase)
+      break
+    case 'atmosphere':
+      buildAtmosphere(layers, basePhase)
+      break
     // Parametric curves
-    case 'lissajous':       buildLissajousScene(layers, basePhase); break
-    case 'rose':            buildRoseScene(layers, basePhase); break
-    case 'logspiral':       buildLogSpiralScene(layers, basePhase); break
-    case 'archspiral':      buildArchimedeanSpiralScene(layers, basePhase); break
-    case 'cycloid':         buildCycloidScene(layers, basePhase); break
-    case 'cardioid':        buildCardioidScene(layers, basePhase); break
-    case 'astroid':         buildAstroidScene(layers, basePhase); break
+    case 'lissajous':
+      buildLissajousScene(layers, basePhase)
+      break
+    case 'rose':
+      buildRoseScene(layers, basePhase)
+      break
+    case 'logspiral':
+      buildLogSpiralScene(layers, basePhase)
+      break
+    case 'archspiral':
+      buildArchimedeanSpiralScene(layers, basePhase)
+      break
+    case 'cycloid':
+      buildCycloidScene(layers, basePhase)
+      break
+    case 'cardioid':
+      buildCardioidScene(layers, basePhase)
+      break
+    case 'astroid':
+      buildAstroidScene(layers, basePhase)
+      break
     // Modulation functions
-    case 'amwave':          buildAMWaveScene(layers, basePhase); break
-    case 'fmwave':          buildFMWaveScene(layers, basePhase); break
-    case 'moire':           buildMoireScene(layers, basePhase); break
-    case 'fourier':         buildFourierScene(layers, basePhase); break
+    case 'amwave':
+      buildAMWaveScene(layers, basePhase)
+      break
+    case 'fmwave':
+      buildFMWaveScene(layers, basePhase)
+      break
+    case 'moire':
+      buildMoireScene(layers, basePhase)
+      break
+    case 'fourier':
+      buildFourierScene(layers, basePhase)
+      break
     // Natural forms
-    case 'gaussian':        buildGaussianScene(layers, basePhase); break
-    case 'sinc':            buildSincScene(layers, basePhase); break
-    case 'catenary':        buildCatenaryScene(layers, basePhase); break
+    case 'gaussian':
+      buildGaussianScene(layers, basePhase)
+      break
+    case 'sinc':
+      buildSincScene(layers, basePhase)
+      break
+    case 'catenary':
+      buildCatenaryScene(layers, basePhase)
+      break
     // Fractal curves
-    case 'koch':            buildKochScene(layers, basePhase); break
-    case 'dragon':          buildDragonScene(layers, basePhase); break
-    case 'hilbert':         buildHilbertScene(layers, basePhase); break
-    case 'levyc':           buildLevyCScene(layers, basePhase); break
-    case 'sierpinski':      buildSierpinskiTriangleScene(layers, basePhase); break
-    case 'fractaltree':     buildFractalTreeScene(layers, basePhase); break
-    case 'peano':           buildPeanoScene(layers, basePhase); break
+    case 'koch':
+      buildKochScene(layers, basePhase)
+      break
+    case 'dragon':
+      buildDragonScene(layers, basePhase)
+      break
+    case 'hilbert':
+      buildHilbertScene(layers, basePhase)
+      break
+    case 'levyc':
+      buildLevyCScene(layers, basePhase)
+      break
+    case 'sierpinski':
+      buildSierpinskiTriangleScene(layers, basePhase)
+      break
+    case 'fractaltree':
+      buildFractalTreeScene(layers, basePhase)
+      break
+    case 'peano':
+      buildPeanoScene(layers, basePhase)
+      break
     // Topological curves
-    case 'mobius':          buildMobiusStripScene(layers, basePhase); break
-    case 'torus':           buildTorusScene(layers, basePhase); break
-    case 'trefoil':         buildTrefoilKnotScene(layers, basePhase); break
-    case 'fig8knot':        buildFigure8KnotScene(layers, basePhase); break
-    case 'borromean':       buildBorromeanRingsScene(layers, basePhase); break
+    case 'mobius':
+      buildMobiusStripScene(layers, basePhase)
+      break
+    case 'torus':
+      buildTorusScene(layers, basePhase)
+      break
+    case 'trefoil':
+      buildTrefoilKnotScene(layers, basePhase)
+      break
+    case 'fig8knot':
+      buildFigure8KnotScene(layers, basePhase)
+      break
+    case 'borromean':
+      buildBorromeanRingsScene(layers, basePhase)
+      break
     // Classical curves
-    case 'superellipse':    buildSuperellipseScene(layers, basePhase); break
-    case 'lemniscate':      buildLemniscateScene(layers, basePhase); break
-    case 'folium':          buildFoliumScene(layers, basePhase); break
-    case 'witch':           buildWitchOfAgnesiScene(layers, basePhase); break
-    case 'fermat':          buildFermatSpiralScene(layers, basePhase); break
-    case 'hypspiral':       buildHyperbolicSpiralScene(layers, basePhase); break
+    case 'superellipse':
+      buildSuperellipseScene(layers, basePhase)
+      break
+    case 'lemniscate':
+      buildLemniscateScene(layers, basePhase)
+      break
+    case 'folium':
+      buildFoliumScene(layers, basePhase)
+      break
+    case 'witch':
+      buildWitchOfAgnesiScene(layers, basePhase)
+      break
+    case 'fermat':
+      buildFermatSpiralScene(layers, basePhase)
+      break
+    case 'hypspiral':
+      buildHyperbolicSpiralScene(layers, basePhase)
+      break
     // Cycloid variants
-    case 'epicycloid':      buildEpicycloidScene(layers, basePhase); break
-    case 'hypocycloid':     buildHypocycloidScene(layers, basePhase); break
-    case 'involute':        buildInvoluteScene(layers, basePhase); break
+    case 'epicycloid':
+      buildEpicycloidScene(layers, basePhase)
+      break
+    case 'hypocycloid':
+      buildHypocycloidScene(layers, basePhase)
+      break
+    case 'involute':
+      buildInvoluteScene(layers, basePhase)
+      break
     // Special curves
-    case 'conchoid':        buildConchoidScene(layers, basePhase); break
-    case 'cissoid':         buildCissoidScene(layers, basePhase); break
-    case 'trisectrix':      buildTrisectrixScene(layers, basePhase); break
+    case 'conchoid':
+      buildConchoidScene(layers, basePhase)
+      break
+    case 'cissoid':
+      buildCissoidScene(layers, basePhase)
+      break
+    case 'trisectrix':
+      buildTrisectrixScene(layers, basePhase)
+      break
     // New beautiful curves
-    case 'cassini':         buildCassiniScene(layers, basePhase); break
-    case 'butterfly':       buildButterflyScene(layers, basePhase); break
-    case 'torusknot':       buildTorusKnotScene(layers, basePhase); break
-    case 'paraspiral':      buildParabolicSpiralScene(layers, basePhase); break
-    case 'cartesian':       buildCartesianScene(layers, basePhase); break
-    case 'spring':          buildSpringScene(layers, basePhase); break
-    case 'decaylissajous':  buildDecayLissajousScene(layers, basePhase); break
-    case 'rhodonea3d':      buildRhodonea3DScene(layers, basePhase); break
-    case 'harmonograph':    buildHarmonographScene(layers, basePhase); break
-    case 'spirograph':      buildSpirographScene(layers, basePhase); break
-    case 'heart':           buildHeartScene(layers, basePhase); break
-    case 'theodorus':       buildTheodorusScene(layers, basePhase); break
-    case 'epitrochoid':     buildEpitrochoidScene(layers, basePhase); break
-    case 'hypotrochoid':    buildHypotrochoidScene(layers, basePhase); break
-    default:                buildDefault(layers, basePhase)
+    case 'cassini':
+      buildCassiniScene(layers, basePhase)
+      break
+    case 'butterfly':
+      buildButterflyScene(layers, basePhase)
+      break
+    case 'torusknot':
+      buildTorusKnotScene(layers, basePhase)
+      break
+    case 'paraspiral':
+      buildParabolicSpiralScene(layers, basePhase)
+      break
+    case 'cartesian':
+      buildCartesianScene(layers, basePhase)
+      break
+    case 'spring':
+      buildSpringScene(layers, basePhase)
+      break
+    case 'decaylissajous':
+      buildDecayLissajousScene(layers, basePhase)
+      break
+    case 'rhodonea3d':
+      buildRhodonea3DScene(layers, basePhase)
+      break
+    case 'harmonograph':
+      buildHarmonographScene(layers, basePhase)
+      break
+    case 'spirograph':
+      buildSpirographScene(layers, basePhase)
+      break
+    case 'heart':
+      buildHeartScene(layers, basePhase)
+      break
+    case 'theodorus':
+      buildTheodorusScene(layers, basePhase)
+      break
+    case 'epitrochoid':
+      buildEpitrochoidScene(layers, basePhase)
+      break
+    case 'hypotrochoid':
+      buildHypotrochoidScene(layers, basePhase)
+      break
+    default:
+      buildDefault(layers, basePhase)
   }
 
   return { layers, width: viewport.width, height: viewport.height, time: 0 }
@@ -272,20 +421,22 @@ function makeCurveLayer(
   return {
     id,
     geometries: [],
-    drawCommands: [{
-      type: 'curve',
-      path: curve,
-      style: {
-        color,
-        opacity,
-        blendMode,
-        lineWidth,
-        glow: 8,
-        glowColor: color,
-        lineCap: 'round',
-        lineJoin: 'round',
+    drawCommands: [
+      {
+        type: 'curve',
+        path: curve,
+        style: {
+          color,
+          opacity,
+          blendMode,
+          lineWidth,
+          glow: 8,
+          glowColor: color,
+          lineCap: 'round',
+          lineJoin: 'round',
+        },
       },
-    }],
+    ],
     material: {},
     zIndex,
     opacity,
@@ -304,19 +455,21 @@ function makeBandLayer(
   return {
     id,
     geometries: [],
-    drawCommands: [{
-      type: 'filled-curve',
-      path: curve,
-      style: {
-        color,
-        opacity: opacity * 0.4,
-        blendMode,
-        lineWidth: bandWidth,
-        glow: 20,
-        glowColor: color,
-        gradient: 'linear',
+    drawCommands: [
+      {
+        type: 'filled-curve',
+        path: curve,
+        style: {
+          color,
+          opacity: opacity * 0.4,
+          blendMode,
+          lineWidth: bandWidth,
+          glow: 20,
+          glowColor: color,
+          gradient: 'linear',
+        },
       },
-    }],
+    ],
     material: {},
     zIndex,
     opacity,
@@ -449,17 +602,19 @@ function buildOrganic(layers: SceneLayer[]): void {
   layers.push({
     id: 'organic-all',
     geometries: [],
-    drawCommands: [{
-      type: 'points',
-      path: pts,
-      style: {
-        color: '#55cc44',
-        opacity: 0.6,
-        lineWidth: 4,
-        glow: 15,
-        glowColor: '#66ee55',
+    drawCommands: [
+      {
+        type: 'points',
+        path: pts,
+        style: {
+          color: '#55cc44',
+          opacity: 0.6,
+          lineWidth: 4,
+          glow: 15,
+          glowColor: '#66ee55',
+        },
       },
-    }],
+    ],
     material: {},
     zIndex: 0,
     opacity: 0.6,
@@ -489,17 +644,19 @@ function buildOrbital(layers: SceneLayer[]): void {
     layers.push({
       id: `orbital-${orbit}`,
       geometries: [],
-      drawCommands: [{
-        type: 'points',
-        path: pts,
-        style: {
-          color: `hsl(${270 + orbit * 10}, 60%, ${55 + orbit * 5}%)`,
-          opacity,
-          lineWidth: 3.5 - orbit * 0.3,
-          glow: 18 - orbit * 2,
-          glowColor: `hsl(${270 + orbit * 10}, 70%, 60%)`,
+      drawCommands: [
+        {
+          type: 'points',
+          path: pts,
+          style: {
+            color: `hsl(${270 + orbit * 10}, 60%, ${55 + orbit * 5}%)`,
+            opacity,
+            lineWidth: 3.5 - orbit * 0.3,
+            glow: 18 - orbit * 2,
+            glowColor: `hsl(${270 + orbit * 10}, 70%, 60%)`,
+          },
         },
-      }],
+      ],
       material: {},
       zIndex: orbit,
       opacity,

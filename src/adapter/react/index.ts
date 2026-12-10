@@ -47,7 +47,10 @@ export function createCanvasAdapter(
 }
 
 /** Update semantic config on an existing instance */
-export function updateCanvasAdapter(art: GenerativeArt, semantic: Partial<SemanticArtConfig>): void {
+export function updateCanvasAdapter(
+  art: GenerativeArt,
+  semantic: Partial<SemanticArtConfig>,
+): void {
   art.update(semantic)
 }
 

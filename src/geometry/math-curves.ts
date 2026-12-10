@@ -33,8 +33,18 @@ export function createSmoothCurve(controlPoints: Point[]): ArtCurve {
         const t2 = localT * localT
         const t3 = t2 * localT
         result.push({
-          x: 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * localT + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
-          y: 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * localT + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3),
+          x:
+            0.5 *
+            (2 * p1.x +
+              (-p0.x + p2.x) * localT +
+              (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 +
+              (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
+          y:
+            0.5 *
+            (2 * p1.y +
+              (-p0.y + p2.y) * localT +
+              (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 +
+              (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3),
         })
       }
       return result
@@ -72,10 +82,7 @@ export function createLissajous(
  * Rose curve: r = cos(k·θ)
  * Petal-shaped, k determines petal count
  */
-export function createRose(
-  k: number,
-  scale: number = 0.4,
-): ArtCurve {
+export function createRose(k: number, scale: number = 0.4): ArtCurve {
   const pts: Point[] = []
   const steps = 360
   for (let i = 0; i <= steps; i++) {
@@ -160,9 +167,7 @@ export function createCycloid(
  * Cardioid: r = 1 - cos(θ)
  * Heart-shaped curve
  */
-export function createCardioid(
-  scale: number = 0.25,
-): ArtCurve {
+export function createCardioid(scale: number = 0.25): ArtCurve {
   const pts: Point[] = []
   const steps = 500
   for (let i = 0; i <= steps; i++) {
@@ -180,9 +185,7 @@ export function createCardioid(
  * Astroid: x = cos³(t), y = sin³(t)
  * Four-cusped star shape
  */
-export function createAstroid(
-  scale: number = 0.35,
-): ArtCurve {
+export function createAstroid(scale: number = 0.35): ArtCurve {
   const pts: Point[] = []
   const steps = 500
   for (let i = 0; i <= steps; i++) {
@@ -321,7 +324,7 @@ export function createSinc(
   const pts: Point[] = []
   const steps = 500
   for (let i = 0; i <= steps; i++) {
-    const x = ((i / steps) - 0.5) * 12
+    const x = (i / steps - 0.5) * 12
     const sinc = x === 0 ? 1 : Math.sin(x) / x
     pts.push({
       x: i / steps,
@@ -343,7 +346,7 @@ export function createCatenary(
   const pts: Point[] = []
   const steps = 300
   for (let i = 0; i <= steps; i++) {
-    const x = ((i / steps) - 0.5) * 2
+    const x = (i / steps - 0.5) * 2
     const y = baseY + (Math.cosh(x * a) - 1) * amplitude
     pts.push({ x: i / steps, y })
   }
@@ -365,25 +368,21 @@ export function createKoch(
   length: number = 0.8,
   angle: number = 0,
 ): ArtCurve {
-  function kochPoints(
-    x1: number, y1: number,
-    x2: number, y2: number,
-    iter: number,
-  ): Point[] {
+  function kochPoints(x1: number, y1: number, x2: number, y2: number, iter: number): Point[] {
     if (iter === 0) return [{ x: x2, y: y2 }]
-    
+
     const dx = x2 - x1
     const dy = y2 - y1
     const x3 = x1 + dx / 3
     const y3 = y1 + dy / 3
-    const x4 = x1 + dx * 2 / 3
-    const y4 = y1 + dy * 2 / 3
-    
+    const x4 = x1 + (dx * 2) / 3
+    const y4 = y1 + (dy * 2) / 3
+
     const angle = Math.atan2(dy, dx) - Math.PI / 3
     const dist = Math.sqrt(dx * dx + dy * dy) / 3
     const xPeak = x3 + Math.cos(angle) * dist
     const yPeak = y3 + Math.sin(angle) * dist
-    
+
     return [
       ...kochPoints(x1, y1, x3, y3, iter - 1),
       ...kochPoints(x3, y3, xPeak, yPeak, iter - 1),
@@ -391,7 +390,7 @@ export function createKoch(
       ...kochPoints(x4, y4, x2, y2, iter - 1),
     ]
   }
-  
+
   const endX = startX + length * Math.cos(angle)
   const endY = startY + length * Math.sin(angle)
   const pts = [{ x: startX, y: startY }, ...kochPoints(startX, startY, endX, endY, iterations)]
@@ -411,22 +410,22 @@ export function createDragon(
   // Generate dragon curve sequence
   let sequence = [1]
   for (let i = 0; i < iterations; i++) {
-    const newSeq = [...sequence, 1, ...sequence.map(x => -x).reverse()]
+    const newSeq = [...sequence, 1, ...sequence.map((x) => -x).reverse()]
     sequence = newSeq
   }
-  
+
   const pts: Point[] = [{ x: startX, y: startY }]
   let x = startX
   let y = startY
   let angle = 0
-  
+
   for (const turn of sequence) {
-    angle += turn * Math.PI / 2
+    angle += (turn * Math.PI) / 2
     x += Math.cos(angle) * stepSize
     y += Math.sin(angle) * stepSize
     pts.push({ x, y })
   }
-  
+
   return createSmoothCurve(pts)
 }
 
@@ -439,25 +438,21 @@ export function createHilbert(
   margin: number = 0.1,
   size: number = 0.8,
 ): ArtCurve {
-  function hilbertPoints(
-    x: number, y: number,
-    size: number,
-    iter: number,
-  ): Point[] {
+  function hilbertPoints(x: number, y: number, size: number, iter: number): Point[] {
     if (iter === 0) return [{ x, y }]
-    
+
     const half = size / 2
     const pts: Point[] = []
-    
+
     // Four quadrants in Hilbert order
     pts.push(...hilbertPoints(x, y, half, iter - 1))
     pts.push(...hilbertPoints(x, y + half, half, iter - 1))
     pts.push(...hilbertPoints(x + half, y + half, half, iter - 1))
     pts.push(...hilbertPoints(x + half, y, half, iter - 1))
-    
+
     return pts
   }
-  
+
   const pts = hilbertPoints(margin, margin, size, iterations)
   return createSmoothCurve(pts)
 }
@@ -470,19 +465,16 @@ export function createHilbert(
  * Cubic Bezier curve
  * Four control points
  */
-export function createCubicBezier(
-  p0: Point,
-  p1: Point,
-  p2: Point,
-  p3: Point,
-): ArtCurve {
+export function createCubicBezier(p0: Point, p1: Point, p2: Point, p3: Point): ArtCurve {
   const pts: Point[] = []
   const steps = 100
   for (let i = 0; i <= steps; i++) {
     const t = i / steps
     const mt = 1 - t
-    const x = mt * mt * mt * p0.x + 3 * mt * mt * t * p1.x + 3 * mt * t * t * p2.x + t * t * t * p3.x
-    const y = mt * mt * mt * p0.y + 3 * mt * mt * t * p1.y + 3 * mt * t * t * p2.y + t * t * t * p3.y
+    const x =
+      mt * mt * mt * p0.x + 3 * mt * mt * t * p1.x + 3 * mt * t * t * p2.x + t * t * t * p3.x
+    const y =
+      mt * mt * mt * p0.y + 3 * mt * mt * t * p1.y + 3 * mt * t * t * p2.y + t * t * t * p3.y
     pts.push({ x, y })
   }
   return createSmoothCurve(pts)
@@ -492,11 +484,7 @@ export function createCubicBezier(
  * Quadratic Bezier curve
  * Three control points
  */
-export function createQuadraticBezier(
-  p0: Point,
-  p1: Point,
-  p2: Point,
-): ArtCurve {
+export function createQuadraticBezier(p0: Point, p1: Point, p2: Point): ArtCurve {
   const pts: Point[] = []
   const steps = 100
   for (let i = 0; i <= steps; i++) {
@@ -524,22 +512,22 @@ export function createLevyC(
 ): ArtCurve {
   let sequence = [1]
   for (let i = 0; i < iterations; i++) {
-    const newSeq = [...sequence, 1, ...sequence.map(x => -x).reverse()]
+    const newSeq = [...sequence, 1, ...sequence.map((x) => -x).reverse()]
     sequence = newSeq
   }
-  
+
   const pts: Point[] = [{ x: startX, y: startY }]
   let x = startX
   let y = startY
   let angle = Math.PI / 4
-  
+
   for (const turn of sequence) {
-    angle += turn * Math.PI / 4
+    angle += (turn * Math.PI) / 4
     x += Math.cos(angle) * stepSize
     y += Math.sin(angle) * stepSize
     pts.push({ x, y })
   }
-  
+
   return createSmoothCurve(pts)
 }
 
@@ -552,11 +540,7 @@ export function createSierpinskiTriangle(
   centerY: number = 0.5,
   size: number = 0.4,
 ): ArtCurve {
-  function sierpinskiPoints(
-    x: number, y: number,
-    size: number,
-    iter: number,
-  ): Point[] {
+  function sierpinskiPoints(x: number, y: number, size: number, iter: number): Point[] {
     if (iter === 0) {
       return [
         { x, y: y - size },
@@ -565,7 +549,7 @@ export function createSierpinskiTriangle(
         { x, y: y - size },
       ]
     }
-    
+
     const half = size / 2
     const pts: Point[] = []
     pts.push(...sierpinskiPoints(x, y - half, half, iter - 1))
@@ -573,7 +557,7 @@ export function createSierpinskiTriangle(
     pts.push(...sierpinskiPoints(x + half * 0.866, y + half * 0.5, half, iter - 1))
     return pts
   }
-  
+
   const pts = sierpinskiPoints(centerX, centerY, size, iterations)
   return createSmoothCurve(pts)
 }
@@ -589,24 +573,23 @@ export function createFractalTree(
   angle: number = -Math.PI / 2,
   branchAngle: number = Math.PI / 6,
 ): ArtCurve {
-  function branch(
-    x: number, y: number,
-    len: number, ang: number,
-    iter: number,
-  ): Point[] {
+  function branch(x: number, y: number, len: number, ang: number, iter: number): Point[] {
     if (iter === 0) return []
-    
+
     const endX = x + Math.cos(ang) * len
     const endY = y + Math.sin(ang) * len
-    const pts: Point[] = [{ x, y }, { x: endX, y: endY }]
-    
+    const pts: Point[] = [
+      { x, y },
+      { x: endX, y: endY },
+    ]
+
     const newLen = len * 0.7
     pts.push(...branch(endX, endY, newLen, ang - branchAngle, iter - 1))
     pts.push(...branch(endX, endY, newLen, ang + branchAngle, iter - 1))
-    
+
     return pts
   }
-  
+
   const pts = branch(startX, startY, length, angle, iterations)
   return createSmoothCurve(pts)
 }
@@ -619,16 +602,12 @@ export function createPeano(
   margin: number = 0.1,
   size: number = 0.8,
 ): ArtCurve {
-  function peanoPoints(
-    x: number, y: number,
-    size: number,
-    iter: number,
-  ): Point[] {
+  function peanoPoints(x: number, y: number, size: number, iter: number): Point[] {
     if (iter === 0) return [{ x, y }]
-    
+
     const third = size / 3
     const pts: Point[] = []
-    
+
     // 9 sub-squares in Peano order
     pts.push(...peanoPoints(x, y, third, iter - 1))
     pts.push(...peanoPoints(x, y + third, third, iter - 1))
@@ -639,10 +618,10 @@ export function createPeano(
     pts.push(...peanoPoints(x + 2 * third, y, third, iter - 1))
     pts.push(...peanoPoints(x + 2 * third, y + third, third, iter - 1))
     pts.push(...peanoPoints(x + 2 * third, y + 2 * third, third, iter - 1))
-    
+
     return pts
   }
-  
+
   const pts = peanoPoints(margin, margin, size, iterations)
   return createSmoothCurve(pts)
 }
@@ -754,7 +733,7 @@ export function createBorromeanRings(
     { x: centerX + offset, y: centerY + offset * 0.3 },
     { x: centerX, y: centerY - offset * 0.6 },
   ]
-  
+
   for (const center of centers) {
     const pts: Point[] = []
     for (let i = 0; i <= steps; i++) {
@@ -790,7 +769,7 @@ export function createSuperellipse(
     const t = (i / steps) * TAU
     const cosT = Math.cos(t)
     const sinT = Math.sin(t)
-    const sign = (val: number) => val >= 0 ? 1 : -1
+    const sign = (val: number) => (val >= 0 ? 1 : -1)
     const x = sign(cosT) * Math.pow(Math.abs(cosT), 2 / n) * a
     const y = sign(sinT) * Math.pow(Math.abs(sinT), 2 / n) * b
     pts.push({ x: centerX + x, y: centerY + y })
@@ -813,8 +792,8 @@ export function createLemniscate(
     const cosT = Math.cos(t)
     const sinT = Math.sin(t)
     const denom = 1 + sinT * sinT
-    const x = scale * cosT / denom
-    const y = scale * sinT * cosT / denom
+    const x = (scale * cosT) / denom
+    const y = (scale * sinT * cosT) / denom
     pts.push({ x: centerX + x, y: centerY + y })
   }
   return createSmoothCurve(pts)
@@ -838,7 +817,7 @@ export function createFoliumOfDescartes(
     const sinT = Math.sin(theta)
     const denom = cosT * cosT * cosT + sinT * sinT * sinT
     if (Math.abs(denom) < 0.1) continue
-    const r = 3 * a * cosT * sinT / denom
+    const r = (3 * a * cosT * sinT) / denom
     // Clamp radius
     const clampedR = Math.min(Math.abs(r), 0.35) * Math.sign(r)
     pts.push({
@@ -862,8 +841,8 @@ export function createWitchOfAgnesi(
   const pts: Point[] = []
   const steps = 500
   for (let i = 0; i <= steps; i++) {
-    const x = ((i / steps) - 0.5) * 1.5
-    const y = 8 * a * a * a / (x * x + 4 * a * a)
+    const x = (i / steps - 0.5) * 1.5
+    const y = (8 * a * a * a) / (x * x + 4 * a * a)
     pts.push({
       x: centerX + x * scale * 0.4,
       y: centerY - y * scale * 0.3,
@@ -938,8 +917,8 @@ export function createEpicycloid(
   const pts: Point[] = []
   for (let i = 0; i <= steps; i++) {
     const t = (i / steps) * TAU
-    const x = (R + r) * Math.cos(t) - r * Math.cos((R + r) / r * t)
-    const y = (R + r) * Math.sin(t) - r * Math.sin((R + r) / r * t)
+    const x = (R + r) * Math.cos(t) - r * Math.cos(((R + r) / r) * t)
+    const y = (R + r) * Math.sin(t) - r * Math.sin(((R + r) / r) * t)
     pts.push({ x: centerX + x, y: centerY + y })
   }
   return createSmoothCurve(pts)
@@ -958,8 +937,8 @@ export function createHypocycloid(
   const pts: Point[] = []
   for (let i = 0; i <= steps; i++) {
     const t = (i / steps) * TAU
-    const x = (R - r) * Math.cos(t) + r * Math.cos((R - r) / r * t)
-    const y = (R - r) * Math.sin(t) - r * Math.sin((R - r) / r * t)
+    const x = (R - r) * Math.cos(t) + r * Math.cos(((R - r) / r) * t)
+    const y = (R - r) * Math.sin(t) - r * Math.sin(((R - r) / r) * t)
     pts.push({ x: centerX + x, y: centerY + y })
   }
   return createSmoothCurve(pts)
@@ -1024,7 +1003,7 @@ export function createCissoid(
   for (let i = 0; i <= steps; i++) {
     const t = (i / steps) * Math.PI * 0.9 - Math.PI * 0.45
     if (Math.abs(Math.cos(t)) < 0.1) continue
-    const x = 2 * a * Math.sin(t) * Math.sin(t) / Math.cos(t)
+    const x = (2 * a * Math.sin(t) * Math.sin(t)) / Math.cos(t)
     const y = 2 * a * Math.sin(t) * Math.sin(t) * Math.tan(t)
     pts.push({ x: centerX + x * 0.3, y: centerY + y * 0.3 })
   }
@@ -1069,15 +1048,15 @@ export function createCassiniOval(
   for (let i = 0; i <= steps; i++) {
     const theta = (i / steps) * Math.PI * 2
     const cos2t = Math.cos(2 * theta)
-    
+
     // Solve for r: r^4 - 2b^2*r^2*cos(2*theta) + b^4 - a^4 = 0
     const discriminant = b * b * b * b * cos2t * cos2t + a * a * a * a - b * b * b * b
     if (discriminant < 0) continue
-    
+
     const r2 = b * b * cos2t + Math.sqrt(discriminant)
     if (r2 < 0) continue
     const r = Math.sqrt(r2)
-    
+
     const x = r * Math.cos(theta)
     const y = r * Math.sin(theta)
     pts.push({
@@ -1104,7 +1083,7 @@ export function createButterflyCurve(
     const sinT = Math.sin(theta)
     const cos4t = Math.cos(4 * theta)
     const sinPow5 = Math.pow(Math.sin((2 * theta - Math.PI) / 24), 5)
-    
+
     const r = Math.exp(sinT) - 2 * cos4t + sinPow5
     const x = r * Math.cos(theta)
     const y = r * Math.sin(theta)
@@ -1133,17 +1112,17 @@ export function createTorusKnot(
   const steps = 500
   for (let i = 0; i <= steps; i++) {
     const t = (i / steps) * Math.PI * 2 * p // p full rotations
-    
+
     // Torus knot parametric equations
     const phi = (q / p) * t
     const cosPhi = Math.cos(phi)
     const cosT = Math.cos(t)
     const sinT = Math.sin(t)
-    
+
     // Project 3D torus knot to 2D
     const x = (R + r * cosPhi) * cosT
     const y = (R + r * cosPhi) * sinT
-    
+
     pts.push({
       x: centerX + x * scale,
       y: centerY + y * scale,
@@ -1193,12 +1172,12 @@ export function createCartesianOval(
   const steps = 1000
   for (let i = 0; i <= steps; i++) {
     const theta = (i / steps) * Math.PI * 2
-    
+
     // Parametric approximation for Cartesian oval
     const cosT = Math.cos(theta)
     const sinT = Math.sin(theta)
     const r = a + b * Math.cos(2 * theta)
-    
+
     const x = r * cosT
     const y = r * sinT
     pts.push({
@@ -1277,12 +1256,12 @@ export function createRhodonea3D(
   for (let i = 0; i <= steps; i++) {
     const theta = (i / steps) * Math.PI * 2 * 3 // 3 full rotations
     const r = Math.cos(k * theta)
-    
+
     // 3D projection with rotation
     const phi = theta * 0.3
     const x = r * Math.cos(theta)
     const y = r * Math.sin(theta) * Math.cos(phi)
-    
+
     pts.push({
       x: centerX + x * scale,
       y: centerY + y * scale,
@@ -1388,7 +1367,7 @@ export function createTheodorusSpiral(
   let r = 1
   let theta = 0
   const steps = turns * 120
-  
+
   for (let i = 0; i <= steps; i++) {
     const x = r * Math.cos(theta)
     const y = r * Math.sin(theta)
@@ -1396,7 +1375,7 @@ export function createTheodorusSpiral(
       x: centerX + x * scale,
       y: centerY + y * scale,
     })
-    
+
     // Increment for next point
     r = Math.sqrt(1 + r * r)
     theta += Math.atan(1 / r)

@@ -24,9 +24,10 @@ export interface RGBColor {
 /** Parse a CSS hex color to RGB */
 export function parseHexColor(hex: string): RGBColor {
   const cleaned = hex.replace('#', '')
-  const full = cleaned.length === 3
-    ? cleaned[0]! + cleaned[0]! + cleaned[1]! + cleaned[1]! + cleaned[2]! + cleaned[2]!
-    : cleaned
+  const full =
+    cleaned.length === 3
+      ? cleaned[0]! + cleaned[0]! + cleaned[1]! + cleaned[1]! + cleaned[2]! + cleaned[2]!
+      : cleaned
 
   return {
     r: parseInt(full.substring(0, 2), 16),
@@ -65,9 +66,9 @@ export function rgbToOKLab(rgb: RGBColor): OKLabColor {
   const s_ = Math.cbrt(s)
 
   return {
-    L: 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_,
-    a: 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_,
-    b: 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_,
+    L: 0.2104542553 * l_ + 0.793617785 * m_ - 0.0040720468 * s_,
+    a: 1.9779984951 * l_ - 2.428592205 * m_ + 0.4505937099 * s_,
+    b: 0.0259040371 * l_ + 0.7827717662 * m_ - 0.808675766 * s_,
   }
 }
 
@@ -76,7 +77,7 @@ export function okLabToRGB(lab: OKLabColor): RGBColor {
   // OKLab to LMS
   const l_ = lab.L + 0.3963377774 * lab.a + 0.2158037573 * lab.b
   const m_ = lab.L - 0.1055613458 * lab.a - 0.0638541728 * lab.b
-  const s_ = lab.L - 0.0894841775 * lab.a - 1.2914855480 * lab.b
+  const s_ = lab.L - 0.0894841775 * lab.a - 1.291485548 * lab.b
 
   // LMS to linear RGB
   const l = l_ * l_ * l_
@@ -85,7 +86,7 @@ export function okLabToRGB(lab: OKLabColor): RGBColor {
 
   const r = +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s
   const g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s
-  const b = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s
+  const b = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
 
   return {
     r: linearToSrgb(r),

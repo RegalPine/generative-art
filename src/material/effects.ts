@@ -134,9 +134,7 @@ export interface NoiseTextureEffect {
 }
 
 /** Create a noise texture effect */
-export function createNoiseTexture(
-  config: Partial<NoiseTextureEffect> = {},
-): NoiseTextureEffect {
+export function createNoiseTexture(config: Partial<NoiseTextureEffect> = {}): NoiseTextureEffect {
   return {
     type: 'noise-texture',
     scale: config.scale ?? 10,
@@ -178,8 +176,4 @@ export function createShadow(config: Partial<ShadowEffect> = {}): ShadowEffect {
 // ─── Effect Union Type ───────────────────────────────────────────────────
 
 export type MaterialEffect =
-  | GlowEffect
-  | BlurEffect
-  | GrainEffect
-  | NoiseTextureEffect
-  | ShadowEffect
+  GlowEffect | BlurEffect | GrainEffect | NoiseTextureEffect | ShadowEffect

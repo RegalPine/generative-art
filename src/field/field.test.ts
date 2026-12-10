@@ -1,14 +1,30 @@
 import { describe, it, expect } from 'vitest'
 import { createSimplexNoise } from './noise'
 import { createFractalNoise } from './fractal'
-import { CurlField, ScalarNoiseField, VectorNoiseField, createForceField, CompositeField, applyFalloff } from './fields'
+import {
+  CurlField,
+  ScalarNoiseField,
+  VectorNoiseField,
+  createForceField,
+  CompositeField,
+  applyFalloff,
+} from './fields'
 
 const fieldCtx = {
   time: 0,
   delta: 0.016,
   seed: 42,
   viewport: { width: 800, height: 600 },
-  semantic: { density: 0.5, complexity: 0.5, energy: 0.5, softness: 0.5, depth: 0.5, rhythm: 0.5, turbulence: 0.5, focus: 0.5 },
+  semantic: {
+    density: 0.5,
+    complexity: 0.5,
+    energy: 0.5,
+    softness: 0.5,
+    depth: 0.5,
+    rhythm: 0.5,
+    turbulence: 0.5,
+    focus: 0.5,
+  },
 }
 
 describe('SimplexNoise', () => {

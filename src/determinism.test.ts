@@ -3,7 +3,12 @@ import { createSeed } from './core/seed'
 import { createSimplexNoise } from './field/noise'
 import { CurlField } from './field/fields'
 import { FlowField, MagneticField } from './field/advanced'
-import { PoissonDistribution, GoldenDistribution, SpiralDistribution, ClusterDistribution } from './composition/distributions'
+import {
+  PoissonDistribution,
+  GoldenDistribution,
+  SpiralDistribution,
+  ClusterDistribution,
+} from './composition/distributions'
 import { FLOW_PRESET, AURORA_PRESET, WAVE_PRESET } from './preset/built-in'
 import { validatePreset } from './preset/validation'
 import { OrbitMotion } from './motion/additional'
@@ -21,10 +26,38 @@ import type { MotionState, MotionContext } from './motion/types'
  * 原名 `visual-regression.test.ts` 属命名失实，M0 已重命名（T0-18）。
  */
 
-const SEMANTIC = { density: 0.5, complexity: 0.5, energy: 0.5, softness: 0.5, depth: 0.5, rhythm: 0.5, turbulence: 0.3, focus: 0.5 }
-const FIELD_CTX: FieldContext = { time: 0, delta: 0.016, seed: 42, viewport: { width: 800, height: 600 }, semantic: SEMANTIC }
-const MOTION_CTX: MotionContext = { time: 1, delta: 0.016, seed: 42, viewport: { width: 800, height: 600 }, semantic: { energy: 0.5, rhythm: 0.5, turbulence: 0.3 } }
-const BASE_STATE: MotionState = { position: { x: 0.5, y: 0.5 }, rotation: 0, scale: { x: 1, y: 1 }, velocity: { x: 0, y: 0 }, angularVelocity: 0, opacity: 1 }
+const SEMANTIC = {
+  density: 0.5,
+  complexity: 0.5,
+  energy: 0.5,
+  softness: 0.5,
+  depth: 0.5,
+  rhythm: 0.5,
+  turbulence: 0.3,
+  focus: 0.5,
+}
+const FIELD_CTX: FieldContext = {
+  time: 0,
+  delta: 0.016,
+  seed: 42,
+  viewport: { width: 800, height: 600 },
+  semantic: SEMANTIC,
+}
+const MOTION_CTX: MotionContext = {
+  time: 1,
+  delta: 0.016,
+  seed: 42,
+  viewport: { width: 800, height: 600 },
+  semantic: { energy: 0.5, rhythm: 0.5, turbulence: 0.3 },
+}
+const BASE_STATE: MotionState = {
+  position: { x: 0.5, y: 0.5 },
+  rotation: 0,
+  scale: { x: 1, y: 1 },
+  velocity: { x: 0, y: 0 },
+  angularVelocity: 0,
+  opacity: 1,
+}
 
 describe('Determinism: Seed & Reproducibility', () => {
   it('same seed produces identical noise field', () => {

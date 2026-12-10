@@ -61,9 +61,22 @@ export function blendModeToCompositeOp(mode: ExtendedBlendMode): GlobalComposite
 /** Check if a blend mode is supported by Canvas2D */
 export function isBlendModeSupported(mode: string): boolean {
   const supported = new Set([
-    'normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten',
-    'color-dodge', 'color-burn', 'hard-light', 'soft-light',
-    'difference', 'exclusion', 'hue', 'saturation', 'color', 'luminosity',
+    'normal',
+    'multiply',
+    'screen',
+    'overlay',
+    'darken',
+    'lighten',
+    'color-dodge',
+    'color-burn',
+    'hard-light',
+    'soft-light',
+    'difference',
+    'exclusion',
+    'hue',
+    'saturation',
+    'color',
+    'luminosity',
   ])
   return supported.has(mode)
 }

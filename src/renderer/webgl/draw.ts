@@ -28,10 +28,7 @@ export function initDrawProgram(gl: WebGLRenderingContext): WebGLDrawContext | n
 }
 
 /** Submit a draw batch to the GPU */
-export function submitBatch(
-  ctx: WebGLDrawContext,
-  vertexData: VertexData,
-): WebGLBuffer | null {
+export function submitBatch(ctx: WebGLDrawContext, vertexData: VertexData): WebGLBuffer | null {
   const { gl } = ctx
 
   // Interleave: position(2) + color(4) + opacity(1) = 7 floats per vertex
@@ -105,7 +102,13 @@ export function drawBatches(
   for (const batch of batches) {
     const buffer = submitBatch(ctx, batch.vertexData)
     if (buffer) {
-      drawBatch(ctx, buffer, batch.vertexData.vertexCount, resolution, globalOpacity * batch.opacity)
+      drawBatch(
+        ctx,
+        buffer,
+        batch.vertexData.vertexCount,
+        resolution,
+        globalOpacity * batch.opacity,
+      )
       ctx.gl.deleteBuffer(buffer)
     }
   }

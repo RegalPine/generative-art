@@ -103,9 +103,8 @@ export function computeMotionInWorker(
     }
 
     worker.addEventListener('message', handler)
-    worker.postMessage(
-      { id, type: 'computeMotion', payload, timestamp: Date.now() },
-      [payload.positions.buffer],
-    )
+    worker.postMessage({ id, type: 'computeMotion', payload, timestamp: Date.now() }, [
+      payload.positions.buffer,
+    ])
   })
 }

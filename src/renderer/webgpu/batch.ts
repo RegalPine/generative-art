@@ -29,10 +29,7 @@ export function createDrawBatch(
 }
 
 /** Submit a draw batch to the render pass */
-export function submitBatch(
-  passEncoder: GPURenderPassEncoder,
-  batch: WebGPUDrawBatch,
-): void {
+export function submitBatch(passEncoder: GPURenderPassEncoder, batch: WebGPUDrawBatch): void {
   passEncoder.setVertexBuffer(0, batch.vertexBuffer)
   passEncoder.draw(batch.vertexCount)
 }

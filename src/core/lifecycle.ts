@@ -20,8 +20,16 @@ export enum LifecycleState {
 const VALID_TRANSITIONS: Record<LifecycleState, LifecycleState[]> = {
   [LifecycleState.CREATED]: [LifecycleState.INITIALIZED, LifecycleState.DESTROYED],
   [LifecycleState.INITIALIZED]: [LifecycleState.RUNNING, LifecycleState.DESTROYED],
-  [LifecycleState.RUNNING]: [LifecycleState.PAUSED, LifecycleState.STOPPED, LifecycleState.DESTROYED],
-  [LifecycleState.PAUSED]: [LifecycleState.RUNNING, LifecycleState.STOPPED, LifecycleState.DESTROYED],
+  [LifecycleState.RUNNING]: [
+    LifecycleState.PAUSED,
+    LifecycleState.STOPPED,
+    LifecycleState.DESTROYED,
+  ],
+  [LifecycleState.PAUSED]: [
+    LifecycleState.RUNNING,
+    LifecycleState.STOPPED,
+    LifecycleState.DESTROYED,
+  ],
   [LifecycleState.STOPPED]: [LifecycleState.DESTROYED],
   [LifecycleState.DESTROYED]: [],
 }

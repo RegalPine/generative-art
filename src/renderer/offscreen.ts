@@ -5,7 +5,13 @@
  * preventing UI jank during heavy computation.
  */
 
-import type { Renderer, RenderContext, RenderFrameContext, RenderScene, RendererCapabilities } from './types'
+import type {
+  Renderer,
+  RenderContext,
+  RenderFrameContext,
+  RenderScene,
+  RendererCapabilities,
+} from './types'
 
 /** Offscreen canvas renderer wrapper */
 export class OffscreenRenderer implements Renderer {
@@ -66,7 +72,7 @@ export class OffscreenRenderer implements Renderer {
     this.worker.postMessage({
       type: 'render',
       scene: {
-        layers: scene.layers.map(l => ({
+        layers: scene.layers.map((l) => ({
           id: l.id,
           zIndex: l.zIndex,
           opacity: l.opacity,
@@ -149,10 +155,9 @@ export class OffscreenRenderer implements Renderer {
     const url = URL.createObjectURL(blob)
     this.worker = new Worker(url)
 
-    this.worker.postMessage(
-      { type: 'init', canvas: this.offscreen },
-      [this.offscreen as unknown as Transferable],
-    )
+    this.worker.postMessage({ type: 'init', canvas: this.offscreen }, [
+      this.offscreen as unknown as Transferable,
+    ])
   }
 }
 

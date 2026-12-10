@@ -56,7 +56,10 @@ export class AdaptivePerformance {
       this.badFrameCount++
       this.goodFrameCount = 0
 
-      if (this.badFrameCount >= this.config.downgradeFrames && this.currentTier > this.config.minTier) {
+      if (
+        this.badFrameCount >= this.config.downgradeFrames &&
+        this.currentTier > this.config.minTier
+      ) {
         this.currentTier = clampTier(this.currentTier - 1)
         this.badFrameCount = 0
         this.onTierChange?.(this.currentTier)
@@ -67,7 +70,10 @@ export class AdaptivePerformance {
       this.goodFrameCount++
       this.badFrameCount = 0
 
-      if (this.goodFrameCount >= this.config.upgradeFrames && this.currentTier < this.config.maxTier) {
+      if (
+        this.goodFrameCount >= this.config.upgradeFrames &&
+        this.currentTier < this.config.maxTier
+      ) {
         this.currentTier = clampTier(this.currentTier + 1)
         this.goodFrameCount = 0
         this.onTierChange?.(this.currentTier)

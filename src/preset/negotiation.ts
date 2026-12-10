@@ -56,7 +56,11 @@ export function negotiatePreset(
   // Scale preset for profile
   const scaledPreset: PresetSchema = { ...preset }
   if (count > constraints.maxGeometryCount && scaledPreset.geometry) {
-    scaledPreset.geometry = { ...scaledPreset.geometry, type: scaledPreset.geometry.type, count: constraints.maxGeometryCount }
+    scaledPreset.geometry = {
+      ...scaledPreset.geometry,
+      type: scaledPreset.geometry.type,
+      count: constraints.maxGeometryCount,
+    }
     warnings.push(`Geometry count scaled from ${count} to ${constraints.maxGeometryCount}`)
   }
 

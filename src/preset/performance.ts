@@ -87,7 +87,10 @@ export function isPresetCompatible(preset: PresetSchema, profile: PerformancePro
 }
 
 /** Scale preset to fit within performance constraints */
-export function scalePresetForProfile(preset: PresetSchema, profile: PerformanceProfile): PresetSchema {
+export function scalePresetForProfile(
+  preset: PresetSchema,
+  profile: PerformanceProfile,
+): PresetSchema {
   const constraints = getPerformanceConstraints(profile)
   const scaled = { ...preset }
 

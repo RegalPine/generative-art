@@ -36,8 +36,8 @@ export class Circle extends CurveGeometry {
   /** Analytical arc length (circumference approximation for ellipse) */
   override length(): number {
     if (this.rx === this.ry) {
-        return 2 * Math.PI * this.rx
-      }
+      return 2 * Math.PI * this.rx
+    }
     // Ramanujan approximation for ellipse circumference
     const a = Math.max(this.rx, this.ry)
     const b = Math.min(this.rx, this.ry)

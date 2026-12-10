@@ -81,10 +81,7 @@ export function createCSSObserver(
 }
 
 /** Check if two config objects differ */
-function hasChanged(
-  a: Partial<SemanticArtConfig>,
-  b: Partial<SemanticArtConfig>,
-): boolean {
+function hasChanged(a: Partial<SemanticArtConfig>, b: Partial<SemanticArtConfig>): boolean {
   for (const key of Object.keys(CSS_VAR_MAP) as (keyof SemanticArtConfig)[]) {
     if (a[key] !== b[key]) return true
   }

@@ -420,52 +420,78 @@ export const ATMOSPHERE_PRESET: PresetSchema = {
 
 /** Lissajous preset — harmonic ratio patterns */
 export const LISSAJOUS_PRESET: PresetSchema = {
-  id: 'lissajous', version: '1.0.0',
+  id: 'lissajous',
+  version: '1.0.0',
   geometry: { type: 'lissajous' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#4488cc' }, opacity: 0.6, blendMode: 'screen' },
-  metadata: { name: 'Lissajous', description: 'Harmonic ratio parametric curves', tags: ['parametric', 'harmonic'] },
+  metadata: {
+    name: 'Lissajous',
+    description: 'Harmonic ratio parametric curves',
+    tags: ['parametric', 'harmonic'],
+  },
 }
 
 /** Rose preset — petal-shaped curves */
 export const ROSE_PRESET: PresetSchema = {
-  id: 'rose', version: '1.0.0',
+  id: 'rose',
+  version: '1.0.0',
   geometry: { type: 'rose' },
   composition: { distribution: { type: 'uniform', count: 6 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#cc4488' }, opacity: 0.5, blendMode: 'screen' },
-  metadata: { name: 'Rose', description: 'Petal-shaped rose curves', tags: ['parametric', 'floral'] },
+  metadata: {
+    name: 'Rose',
+    description: 'Petal-shaped rose curves',
+    tags: ['parametric', 'floral'],
+  },
 }
 
 /** Log Spiral preset — golden spiral growth */
 export const LOGSPIRAL_PRESET: PresetSchema = {
-  id: 'logspiral', version: '1.0.0',
+  id: 'logspiral',
+  version: '1.0.0',
   geometry: { type: 'logspiral' },
   composition: { distribution: { type: 'uniform', count: 6 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#ccaa44' }, opacity: 0.6, blendMode: 'screen' },
-  metadata: { name: 'Log Spiral', description: 'Logarithmic spiral growth', tags: ['parametric', 'spiral'] },
+  metadata: {
+    name: 'Log Spiral',
+    description: 'Logarithmic spiral growth',
+    tags: ['parametric', 'spiral'],
+  },
 }
 
 /** Archimedean Spiral preset — equal spacing */
 export const ARCHSPIRAL_PRESET: PresetSchema = {
-  id: 'archspiral', version: '1.0.0',
+  id: 'archspiral',
+  version: '1.0.0',
   geometry: { type: 'archspiral' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#44ccaa' }, opacity: 0.5, blendMode: 'screen' },
-  metadata: { name: 'Archimedean Spiral', description: 'Equal-spacing spiral', tags: ['parametric', 'spiral'] },
+  metadata: {
+    name: 'Archimedean Spiral',
+    description: 'Equal-spacing spiral',
+    tags: ['parametric', 'spiral'],
+  },
 }
 
 /** Cycloid preset — rolling circle path */
 export const CYCLOID_PRESET: PresetSchema = {
-  id: 'cycloid', version: '1.0.0',
+  id: 'cycloid',
+  version: '1.0.0',
   geometry: { type: 'cycloid' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#8844cc' }, opacity: 0.6, blendMode: 'screen' },
-  metadata: { name: 'Cycloid', description: 'Rolling circle trajectory', tags: ['parametric', 'mechanical'] },
+  metadata: {
+    name: 'Cycloid',
+    description: 'Rolling circle trajectory',
+    tags: ['parametric', 'mechanical'],
+  },
 }
 
 /** Cardioid preset — heart-shaped curve */
 export const CARDIOID_PRESET: PresetSchema = {
-  id: 'cardioid', version: '1.0.0',
+  id: 'cardioid',
+  version: '1.0.0',
   geometry: { type: 'cardioid' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#cc4466' }, opacity: 0.5, blendMode: 'screen' },
@@ -474,61 +500,92 @@ export const CARDIOID_PRESET: PresetSchema = {
 
 /** Astroid preset — four-cusped star */
 export const ASTROID_PRESET: PresetSchema = {
-  id: 'astroid', version: '1.0.0',
+  id: 'astroid',
+  version: '1.0.0',
   geometry: { type: 'astroid' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#cccc44' }, opacity: 0.5, blendMode: 'screen' },
-  metadata: { name: 'Astroid', description: 'Four-cusped star curve', tags: ['parametric', 'star'] },
+  metadata: {
+    name: 'Astroid',
+    description: 'Four-cusped star curve',
+    tags: ['parametric', 'star'],
+  },
 }
 
 /** AM Wave preset — amplitude modulation */
 export const AMWAVE_PRESET: PresetSchema = {
-  id: 'amwave', version: '1.0.0',
+  id: 'amwave',
+  version: '1.0.0',
   geometry: { type: 'amwave' },
   composition: { distribution: { type: 'uniform', count: 8 }, density: 0.6, balance: 0.5 },
   material: { color: { value: '#44aacc' }, opacity: 0.4, blendMode: 'screen' },
-  metadata: { name: 'AM Wave', description: 'Amplitude modulation beat frequency', tags: ['modulation', 'wave'] },
+  metadata: {
+    name: 'AM Wave',
+    description: 'Amplitude modulation beat frequency',
+    tags: ['modulation', 'wave'],
+  },
 }
 
 /** FM Wave preset — frequency modulation */
 export const FMWAVE_PRESET: PresetSchema = {
-  id: 'fmwave', version: '1.0.0',
+  id: 'fmwave',
+  version: '1.0.0',
   geometry: { type: 'fmwave' },
   composition: { distribution: { type: 'uniform', count: 8 }, density: 0.6, balance: 0.5 },
   material: { color: { value: '#8844cc' }, opacity: 0.4, blendMode: 'screen' },
-  metadata: { name: 'FM Wave', description: 'Frequency modulation patterns', tags: ['modulation', 'wave'] },
+  metadata: {
+    name: 'FM Wave',
+    description: 'Frequency modulation patterns',
+    tags: ['modulation', 'wave'],
+  },
 }
 
 /** Moiré preset — interference pattern */
 export const MOIRE_PRESET: PresetSchema = {
-  id: 'moire', version: '1.0.0',
+  id: 'moire',
+  version: '1.0.0',
   geometry: { type: 'moire' },
   composition: { distribution: { type: 'uniform', count: 10 }, density: 0.7, balance: 0.5 },
   material: { color: { value: '#4488aa' }, opacity: 0.3, blendMode: 'screen' },
-  metadata: { name: 'Moiré', description: 'Interference pattern', tags: ['interference', 'pattern'] },
+  metadata: {
+    name: 'Moiré',
+    description: 'Interference pattern',
+    tags: ['interference', 'pattern'],
+  },
 }
 
 /** Fourier preset — harmonic series */
 export const FOURIER_PRESET: PresetSchema = {
-  id: 'fourier', version: '1.0.0',
+  id: 'fourier',
+  version: '1.0.0',
   geometry: { type: 'fourier' },
   composition: { distribution: { type: 'uniform', count: 6 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#cc8844' }, opacity: 0.5, blendMode: 'screen' },
-  metadata: { name: 'Fourier', description: 'Harmonic series approximation', tags: ['harmonic', 'series'] },
+  metadata: {
+    name: 'Fourier',
+    description: 'Harmonic series approximation',
+    tags: ['harmonic', 'series'],
+  },
 }
 
 /** Gaussian preset — bell curve */
 export const GAUSSIAN_PRESET: PresetSchema = {
-  id: 'gaussian', version: '1.0.0',
+  id: 'gaussian',
+  version: '1.0.0',
   geometry: { type: 'gaussian' },
   composition: { distribution: { type: 'uniform', count: 7 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#44aa66' }, opacity: 0.5, blendMode: 'screen' },
-  metadata: { name: 'Gaussian', description: 'Bell curve distribution', tags: ['natural', 'distribution'] },
+  metadata: {
+    name: 'Gaussian',
+    description: 'Bell curve distribution',
+    tags: ['natural', 'distribution'],
+  },
 }
 
 /** Sinc preset — diffraction pattern */
 export const SINC_PRESET: PresetSchema = {
-  id: 'sinc', version: '1.0.0',
+  id: 'sinc',
+  version: '1.0.0',
   geometry: { type: 'sinc' },
   composition: { distribution: { type: 'uniform', count: 6 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#4466cc' }, opacity: 0.5, blendMode: 'screen' },
@@ -537,79 +594,120 @@ export const SINC_PRESET: PresetSchema = {
 
 /** Catenary preset — hanging chain */
 export const CATENARY_PRESET: PresetSchema = {
-  id: 'catenary', version: '1.0.0',
+  id: 'catenary',
+  version: '1.0.0',
   geometry: { type: 'catenary' },
   composition: { distribution: { type: 'uniform', count: 6 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#aa8844' }, opacity: 0.5, blendMode: 'screen' },
-  metadata: { name: 'Catenary', description: 'Hanging chain curve', tags: ['natural', 'architectural'] },
+  metadata: {
+    name: 'Catenary',
+    description: 'Hanging chain curve',
+    tags: ['natural', 'architectural'],
+  },
 }
 
 /** Koch preset — snowflake fractal */
 export const KOCH_PRESET: PresetSchema = {
-  id: 'koch', version: '1.0.0',
+  id: 'koch',
+  version: '1.0.0',
   geometry: { type: 'koch' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.6, balance: 0.5 },
   material: { color: { value: '#44aacc' }, opacity: 0.6, blendMode: 'screen' },
-  metadata: { name: 'Koch', description: 'Snowflake fractal curve', tags: ['fractal', 'snowflake'] },
+  metadata: {
+    name: 'Koch',
+    description: 'Snowflake fractal curve',
+    tags: ['fractal', 'snowflake'],
+  },
 }
 
 /** Dragon preset — paper folding curve */
 export const DRAGON_PRESET: PresetSchema = {
-  id: 'dragon', version: '1.0.0',
+  id: 'dragon',
+  version: '1.0.0',
   geometry: { type: 'dragon' },
   composition: { distribution: { type: 'uniform', count: 4 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#8844cc' }, opacity: 0.5, blendMode: 'screen' },
-  metadata: { name: 'Dragon', description: 'Paper folding dragon curve', tags: ['fractal', 'dragon'] },
+  metadata: {
+    name: 'Dragon',
+    description: 'Paper folding dragon curve',
+    tags: ['fractal', 'dragon'],
+  },
 }
 
 /** Hilbert preset — space-filling curve */
 export const HILBERT_PRESET: PresetSchema = {
-  id: 'hilbert', version: '1.0.0',
+  id: 'hilbert',
+  version: '1.0.0',
   geometry: { type: 'hilbert' },
   composition: { distribution: { type: 'uniform', count: 4 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#66aa44' }, opacity: 0.5, blendMode: 'screen' },
-  metadata: { name: 'Hilbert', description: 'Space-filling Hilbert curve', tags: ['fractal', 'space-filling'] },
+  metadata: {
+    name: 'Hilbert',
+    description: 'Space-filling Hilbert curve',
+    tags: ['fractal', 'space-filling'],
+  },
 }
 
 /** Lévy C preset — self-similar fractal */
 export const LEVYC_PRESET: PresetSchema = {
-  id: 'levyc', version: '1.0.0',
+  id: 'levyc',
+  version: '1.0.0',
   geometry: { type: 'levyc' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#4488cc' }, opacity: 0.5, blendMode: 'screen' },
-  metadata: { name: 'Lévy C', description: 'Self-similar Lévy C fractal', tags: ['fractal', 'levy'] },
+  metadata: {
+    name: 'Lévy C',
+    description: 'Self-similar Lévy C fractal',
+    tags: ['fractal', 'levy'],
+  },
 }
 
 /** Sierpinski Triangle preset */
 export const SIERPINSKI_PRESET: PresetSchema = {
-  id: 'sierpinski', version: '1.0.0',
+  id: 'sierpinski',
+  version: '1.0.0',
   geometry: { type: 'sierpinski' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.6, balance: 0.5 },
   material: { color: { value: '#44aa66' }, opacity: 0.6, blendMode: 'screen' },
-  metadata: { name: 'Sierpinski', description: 'Recursive triangle fractal', tags: ['fractal', 'sierpinski'] },
+  metadata: {
+    name: 'Sierpinski',
+    description: 'Recursive triangle fractal',
+    tags: ['fractal', 'sierpinski'],
+  },
 }
 
 /** Fractal Tree preset */
 export const FRACTALTREE_PRESET: PresetSchema = {
-  id: 'fractaltree', version: '1.0.0',
+  id: 'fractaltree',
+  version: '1.0.0',
   geometry: { type: 'fractaltree' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.6, balance: 0.5 },
   material: { color: { value: '#886644' }, opacity: 0.6, blendMode: 'screen' },
-  metadata: { name: 'Fractal Tree', description: 'Branching tree structure', tags: ['fractal', 'tree'] },
+  metadata: {
+    name: 'Fractal Tree',
+    description: 'Branching tree structure',
+    tags: ['fractal', 'tree'],
+  },
 }
 
 /** Peano preset — space-filling curve */
 export const PEANO_PRESET: PresetSchema = {
-  id: 'peano', version: '1.0.0',
+  id: 'peano',
+  version: '1.0.0',
   geometry: { type: 'peano' },
   composition: { distribution: { type: 'uniform', count: 4 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#aa8844' }, opacity: 0.5, blendMode: 'screen' },
-  metadata: { name: 'Peano', description: 'Space-filling Peano curve', tags: ['fractal', 'space-filling'] },
+  metadata: {
+    name: 'Peano',
+    description: 'Space-filling Peano curve',
+    tags: ['fractal', 'space-filling'],
+  },
 }
 
 /** Möbius Strip preset */
 export const MOBIUS_PRESET: PresetSchema = {
-  id: 'mobius', version: '1.0.0',
+  id: 'mobius',
+  version: '1.0.0',
   geometry: { type: 'mobius' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#8844cc' }, opacity: 0.5, blendMode: 'screen' },
@@ -618,7 +716,8 @@ export const MOBIUS_PRESET: PresetSchema = {
 
 /** Torus preset */
 export const TORUS_PRESET: PresetSchema = {
-  id: 'torus', version: '1.0.0',
+  id: 'torus',
+  version: '1.0.0',
   geometry: { type: 'torus' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#44aacc' }, opacity: 0.5, blendMode: 'screen' },
@@ -627,52 +726,78 @@ export const TORUS_PRESET: PresetSchema = {
 
 /** Trefoil Knot preset */
 export const TREFOIL_PRESET: PresetSchema = {
-  id: 'trefoil', version: '1.0.0',
+  id: 'trefoil',
+  version: '1.0.0',
   geometry: { type: 'trefoil' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.6, balance: 0.5 },
   material: { color: { value: '#cc4488' }, opacity: 0.6, blendMode: 'screen' },
-  metadata: { name: 'Trefoil', description: 'Simplest non-trivial knot', tags: ['topology', 'knot'] },
+  metadata: {
+    name: 'Trefoil',
+    description: 'Simplest non-trivial knot',
+    tags: ['topology', 'knot'],
+  },
 }
 
 /** Figure-8 Knot preset */
 export const FIG8KNOT_PRESET: PresetSchema = {
-  id: 'fig8knot', version: '1.0.0',
+  id: 'fig8knot',
+  version: '1.0.0',
   geometry: { type: 'fig8knot' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.6, balance: 0.5 },
   material: { color: { value: '#6644cc' }, opacity: 0.6, blendMode: 'screen' },
-  metadata: { name: 'Figure-8 Knot', description: 'Simplest alternating knot', tags: ['topology', 'knot'] },
+  metadata: {
+    name: 'Figure-8 Knot',
+    description: 'Simplest alternating knot',
+    tags: ['topology', 'knot'],
+  },
 }
 
 /** Borromean Rings preset */
 export const BORROMEAN_PRESET: PresetSchema = {
-  id: 'borromean', version: '1.0.0',
+  id: 'borromean',
+  version: '1.0.0',
   geometry: { type: 'borromean' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#ccaa44' }, opacity: 0.5, blendMode: 'screen' },
-  metadata: { name: 'Borromean', description: 'Three interlocked rings', tags: ['topology', 'rings'] },
+  metadata: {
+    name: 'Borromean',
+    description: 'Three interlocked rings',
+    tags: ['topology', 'rings'],
+  },
 }
 
 /** Superellipse preset */
 export const SUPERELLIPSE_PRESET: PresetSchema = {
-  id: 'superellipse', version: '1.0.0',
+  id: 'superellipse',
+  version: '1.0.0',
   geometry: { type: 'superellipse' },
   composition: { distribution: { type: 'uniform', count: 6 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#44aa88' }, opacity: 0.5, blendMode: 'screen' },
-  metadata: { name: 'Superellipse', description: 'Between ellipse and rectangle', tags: ['classical', 'superellipse'] },
+  metadata: {
+    name: 'Superellipse',
+    description: 'Between ellipse and rectangle',
+    tags: ['classical', 'superellipse'],
+  },
 }
 
 /** Lemniscate preset */
 export const LEMNISCATE_PRESET: PresetSchema = {
-  id: 'lemniscate', version: '1.0.0',
+  id: 'lemniscate',
+  version: '1.0.0',
   geometry: { type: 'lemniscate' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#aa44aa' }, opacity: 0.5, blendMode: 'screen' },
-  metadata: { name: 'Lemniscate', description: 'Figure-eight curve', tags: ['classical', 'lemniscate'] },
+  metadata: {
+    name: 'Lemniscate',
+    description: 'Figure-eight curve',
+    tags: ['classical', 'lemniscate'],
+  },
 }
 
 /** Folium of Descartes preset */
 export const FOLIUM_PRESET: PresetSchema = {
-  id: 'folium', version: '1.0.0',
+  id: 'folium',
+  version: '1.0.0',
   geometry: { type: 'folium' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#88aa44' }, opacity: 0.5, blendMode: 'screen' },
@@ -681,61 +806,92 @@ export const FOLIUM_PRESET: PresetSchema = {
 
 /** Witch of Agnesi preset */
 export const WITCH_PRESET: PresetSchema = {
-  id: 'witch', version: '1.0.0',
+  id: 'witch',
+  version: '1.0.0',
   geometry: { type: 'witch' },
   composition: { distribution: { type: 'uniform', count: 6 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#aa6644' }, opacity: 0.5, blendMode: 'screen' },
-  metadata: { name: 'Witch of Agnesi', description: 'Bell-shaped curve', tags: ['classical', 'witch'] },
+  metadata: {
+    name: 'Witch of Agnesi',
+    description: 'Bell-shaped curve',
+    tags: ['classical', 'witch'],
+  },
 }
 
 /** Fermat's Spiral preset */
 export const FERMAT_PRESET: PresetSchema = {
-  id: 'fermat', version: '1.0.0',
+  id: 'fermat',
+  version: '1.0.0',
   geometry: { type: 'fermat' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#44aa66' }, opacity: 0.5, blendMode: 'screen' },
-  metadata: { name: 'Fermat Spiral', description: 'Fermat spiral r²=a²θ', tags: ['classical', 'spiral'] },
+  metadata: {
+    name: 'Fermat Spiral',
+    description: 'Fermat spiral r²=a²θ',
+    tags: ['classical', 'spiral'],
+  },
 }
 
 /** Hyperbolic Spiral preset */
 export const HYPSPIRAL_PRESET: PresetSchema = {
-  id: 'hypspiral', version: '1.0.0',
+  id: 'hypspiral',
+  version: '1.0.0',
   geometry: { type: 'hypspiral' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#4466aa' }, opacity: 0.5, blendMode: 'screen' },
-  metadata: { name: 'Hyperbolic Spiral', description: 'Hyperbolic spiral r=a/θ', tags: ['classical', 'spiral'] },
+  metadata: {
+    name: 'Hyperbolic Spiral',
+    description: 'Hyperbolic spiral r=a/θ',
+    tags: ['classical', 'spiral'],
+  },
 }
 
 /** Epicycloid preset */
 export const EPICYCLOID_PRESET: PresetSchema = {
-  id: 'epicycloid', version: '1.0.0',
+  id: 'epicycloid',
+  version: '1.0.0',
   geometry: { type: 'epicycloid' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.6, balance: 0.5 },
   material: { color: { value: '#8844aa' }, opacity: 0.6, blendMode: 'screen' },
-  metadata: { name: 'Epicycloid', description: 'Circle rolling outside', tags: ['cycloid', 'epicycloid'] },
+  metadata: {
+    name: 'Epicycloid',
+    description: 'Circle rolling outside',
+    tags: ['cycloid', 'epicycloid'],
+  },
 }
 
 /** Hypocycloid preset */
 export const HYPOCYCLOID_PRESET: PresetSchema = {
-  id: 'hypocycloid', version: '1.0.0',
+  id: 'hypocycloid',
+  version: '1.0.0',
   geometry: { type: 'hypocycloid' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.6, balance: 0.5 },
   material: { color: { value: '#66aa44' }, opacity: 0.6, blendMode: 'screen' },
-  metadata: { name: 'Hypocycloid', description: 'Circle rolling inside', tags: ['cycloid', 'hypocycloid'] },
+  metadata: {
+    name: 'Hypocycloid',
+    description: 'Circle rolling inside',
+    tags: ['cycloid', 'hypocycloid'],
+  },
 }
 
 /** Involute preset */
 export const INVOLUTE_PRESET: PresetSchema = {
-  id: 'involute', version: '1.0.0',
+  id: 'involute',
+  version: '1.0.0',
   geometry: { type: 'involute' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#aa4466' }, opacity: 0.5, blendMode: 'screen' },
-  metadata: { name: 'Involute', description: 'Unwinding string from circle', tags: ['cycloid', 'involute'] },
+  metadata: {
+    name: 'Involute',
+    description: 'Unwinding string from circle',
+    tags: ['cycloid', 'involute'],
+  },
 }
 
 /** Conchoid preset */
 export const CONCHOID_PRESET: PresetSchema = {
-  id: 'conchoid', version: '1.0.0',
+  id: 'conchoid',
+  version: '1.0.0',
   geometry: { type: 'conchoid' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#44aa88' }, opacity: 0.5, blendMode: 'screen' },
@@ -744,7 +900,8 @@ export const CONCHOID_PRESET: PresetSchema = {
 
 /** Cissoid preset */
 export const CISSOID_PRESET: PresetSchema = {
-  id: 'cissoid', version: '1.0.0',
+  id: 'cissoid',
+  version: '1.0.0',
   geometry: { type: 'cissoid' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#aaaa44' }, opacity: 0.5, blendMode: 'screen' },
@@ -753,137 +910,212 @@ export const CISSOID_PRESET: PresetSchema = {
 
 /** Trisectrix preset */
 export const TRISECTRIX_PRESET: PresetSchema = {
-  id: 'trisectrix', version: '1.0.0',
+  id: 'trisectrix',
+  version: '1.0.0',
   geometry: { type: 'trisectrix' },
   composition: { distribution: { type: 'uniform', count: 5 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#aa44aa' }, opacity: 0.5, blendMode: 'screen' },
-  metadata: { name: 'Trisectrix', description: 'Angle trisection curve', tags: ['special', 'trisectrix'] },
+  metadata: {
+    name: 'Trisectrix',
+    description: 'Angle trisection curve',
+    tags: ['special', 'trisectrix'],
+  },
 }
 
 /** Cassini Oval preset */
 export const CASSINI_PRESET: PresetSchema = {
-  id: 'cassini', version: '1.0.0',
+  id: 'cassini',
+  version: '1.0.0',
   geometry: { type: 'cassini' },
   composition: { distribution: { type: 'uniform', count: 6 }, density: 0.6, balance: 0.5 },
   material: { color: { value: '#ff6699' }, opacity: 0.6, blendMode: 'screen' },
-  metadata: { name: 'Cassini Oval', description: 'Product of distances to foci is constant', tags: ['classical', 'oval', 'cassini'] },
+  metadata: {
+    name: 'Cassini Oval',
+    description: 'Product of distances to foci is constant',
+    tags: ['classical', 'oval', 'cassini'],
+  },
 }
 
 /** Butterfly Curve preset */
 export const BUTTERFLY_PRESET: PresetSchema = {
-  id: 'butterfly', version: '1.0.0',
+  id: 'butterfly',
+  version: '1.0.0',
   geometry: { type: 'butterfly' },
   composition: { distribution: { type: 'uniform', count: 8 }, density: 0.7, balance: 0.5 },
   material: { color: { value: '#ff99cc' }, opacity: 0.7, blendMode: 'screen' },
-  metadata: { name: 'Butterfly Curve', description: 'Beautiful butterfly-shaped curve', tags: ['classical', 'butterfly'] },
+  metadata: {
+    name: 'Butterfly Curve',
+    description: 'Beautiful butterfly-shaped curve',
+    tags: ['classical', 'butterfly'],
+  },
 }
 
 /** Torus Knot preset */
 export const TORUSKNOT_PRESET: PresetSchema = {
-  id: 'torusknot', version: '1.0.0',
+  id: 'torusknot',
+  version: '1.0.0',
   geometry: { type: 'torusknot' },
   composition: { distribution: { type: 'uniform', count: 6 }, density: 0.6, balance: 0.5 },
   material: { color: { value: '#9966ff' }, opacity: 0.6, blendMode: 'screen' },
-  metadata: { name: 'Torus Knot', description: 'Complex knot winding on torus surface', tags: ['topological', 'knot', 'torus'] },
+  metadata: {
+    name: 'Torus Knot',
+    description: 'Complex knot winding on torus surface',
+    tags: ['topological', 'knot', 'torus'],
+  },
 }
 
 /** Parabolic Spiral preset */
 export const PARASPIRAL_PRESET: PresetSchema = {
-  id: 'paraspiral', version: '1.0.0',
+  id: 'paraspiral',
+  version: '1.0.0',
   geometry: { type: 'paraspiral' },
   composition: { distribution: { type: 'uniform', count: 6 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#66ccff' }, opacity: 0.5, blendMode: 'screen' },
-  metadata: { name: 'Parabolic Spiral', description: 'Spiral with parabolic growth', tags: ['classical', 'spiral'] },
+  metadata: {
+    name: 'Parabolic Spiral',
+    description: 'Spiral with parabolic growth',
+    tags: ['classical', 'spiral'],
+  },
 }
 
 /** Cartesian Oval preset */
 export const CARTESIAN_PRESET: PresetSchema = {
-  id: 'cartesian', version: '1.0.0',
+  id: 'cartesian',
+  version: '1.0.0',
   geometry: { type: 'cartesian' },
   composition: { distribution: { type: 'uniform', count: 6 }, density: 0.6, balance: 0.5 },
   material: { color: { value: '#ff9966' }, opacity: 0.6, blendMode: 'screen' },
-  metadata: { name: 'Cartesian Oval', description: 'Generalized ellipse with depth', tags: ['classical', 'oval'] },
+  metadata: {
+    name: 'Cartesian Oval',
+    description: 'Generalized ellipse with depth',
+    tags: ['classical', 'oval'],
+  },
 }
 
 /** Spring Curve preset */
 export const SPRING_PRESET: PresetSchema = {
-  id: 'spring', version: '1.0.0',
+  id: 'spring',
+  version: '1.0.0',
   geometry: { type: 'spring' },
   composition: { distribution: { type: 'uniform', count: 6 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#66ff99' }, opacity: 0.5, blendMode: 'screen' },
-  metadata: { name: 'Spring Curve', description: 'Damped harmonic oscillation', tags: ['physics', 'spring'] },
+  metadata: {
+    name: 'Spring Curve',
+    description: 'Damped harmonic oscillation',
+    tags: ['physics', 'spring'],
+  },
 }
 
 /** Decay Lissajous preset */
 export const DECAYLISSAJOUS_PRESET: PresetSchema = {
-  id: 'decaylissajous', version: '1.0.0',
+  id: 'decaylissajous',
+  version: '1.0.0',
   geometry: { type: 'decaylissajous' },
   composition: { distribution: { type: 'uniform', count: 8 }, density: 0.6, balance: 0.5 },
   material: { color: { value: '#ff66cc' }, opacity: 0.6, blendMode: 'screen' },
-  metadata: { name: 'Decay Lissajous', description: 'Damped Lissajous with fading trails', tags: ['modulation', 'lissajous'] },
+  metadata: {
+    name: 'Decay Lissajous',
+    description: 'Damped Lissajous with fading trails',
+    tags: ['modulation', 'lissajous'],
+  },
 }
 
 /** Rhodonea 3D preset */
 export const RHODONEA3D_PRESET: PresetSchema = {
-  id: 'rhodonea3d', version: '1.0.0',
+  id: 'rhodonea3d',
+  version: '1.0.0',
   geometry: { type: 'rhodonea3d' },
   composition: { distribution: { type: 'uniform', count: 6 }, density: 0.6, balance: 0.5 },
   material: { color: { value: '#cc66ff' }, opacity: 0.6, blendMode: 'screen' },
-  metadata: { name: 'Rhodonea 3D', description: '3D rose curve with depth projection', tags: ['classical', 'rose', '3d'] },
+  metadata: {
+    name: 'Rhodonea 3D',
+    description: '3D rose curve with depth projection',
+    tags: ['classical', 'rose', '3d'],
+  },
 }
 
 /** Harmonograph preset */
 export const HARMONOGRAPH_PRESET: PresetSchema = {
-  id: 'harmonograph', version: '1.0.0',
+  id: 'harmonograph',
+  version: '1.0.0',
   geometry: { type: 'harmonograph' },
   composition: { distribution: { type: 'uniform', count: 8 }, density: 0.6, balance: 0.5 },
   material: { color: { value: '#ff66aa' }, opacity: 0.6, blendMode: 'screen' },
-  metadata: { name: 'Harmonograph', description: 'Pendulum-based artistic curve', tags: ['artistic', 'pendulum'] },
+  metadata: {
+    name: 'Harmonograph',
+    description: 'Pendulum-based artistic curve',
+    tags: ['artistic', 'pendulum'],
+  },
 }
 
 /** Spirograph preset */
 export const SPIROGRAPH_PRESET: PresetSchema = {
-  id: 'spirograph', version: '1.0.0',
+  id: 'spirograph',
+  version: '1.0.0',
   geometry: { type: 'spirograph' },
   composition: { distribution: { type: 'uniform', count: 8 }, density: 0.7, balance: 0.5 },
   material: { color: { value: '#66aaff' }, opacity: 0.7, blendMode: 'screen' },
-  metadata: { name: 'Spirograph', description: 'Classic toy curve patterns', tags: ['toy', 'spirograph'] },
+  metadata: {
+    name: 'Spirograph',
+    description: 'Classic toy curve patterns',
+    tags: ['toy', 'spirograph'],
+  },
 }
 
 /** Heart Curve preset */
 export const HEART_PRESET: PresetSchema = {
-  id: 'heart', version: '1.0.0',
+  id: 'heart',
+  version: '1.0.0',
   geometry: { type: 'heart' },
   composition: { distribution: { type: 'uniform', count: 6 }, density: 0.6, balance: 0.5 },
   material: { color: { value: '#ff3366' }, opacity: 0.7, blendMode: 'screen' },
-  metadata: { name: 'Heart Curve', description: 'Beautiful heart shape', tags: ['artistic', 'heart'] },
+  metadata: {
+    name: 'Heart Curve',
+    description: 'Beautiful heart shape',
+    tags: ['artistic', 'heart'],
+  },
 }
 
 /** Theodorus Spiral preset */
 export const THEODORUS_PRESET: PresetSchema = {
-  id: 'theodorus', version: '1.0.0',
+  id: 'theodorus',
+  version: '1.0.0',
   geometry: { type: 'theodorus' },
   composition: { distribution: { type: 'uniform', count: 6 }, density: 0.5, balance: 0.5 },
   material: { color: { value: '#66ffaa' }, opacity: 0.5, blendMode: 'screen' },
-  metadata: { name: 'Theodorus Spiral', description: 'Square root spiral from right triangles', tags: ['classical', 'spiral'] },
+  metadata: {
+    name: 'Theodorus Spiral',
+    description: 'Square root spiral from right triangles',
+    tags: ['classical', 'spiral'],
+  },
 }
 
 /** Epitrochoid preset */
 export const EPITROCHOID_PRESET: PresetSchema = {
-  id: 'epitrochoid', version: '1.0.0',
+  id: 'epitrochoid',
+  version: '1.0.0',
   geometry: { type: 'epitrochoid' },
   composition: { distribution: { type: 'uniform', count: 6 }, density: 0.6, balance: 0.5 },
   material: { color: { value: '#ffaa66' }, opacity: 0.6, blendMode: 'screen' },
-  metadata: { name: 'Epitrochoid', description: 'Generalized epicycloid', tags: ['cycloid', 'epitrochoid'] },
+  metadata: {
+    name: 'Epitrochoid',
+    description: 'Generalized epicycloid',
+    tags: ['cycloid', 'epitrochoid'],
+  },
 }
 
 /** Hypotrochoid preset */
 export const HYPOTROCHOID_PRESET: PresetSchema = {
-  id: 'hypotrochoid', version: '1.0.0',
+  id: 'hypotrochoid',
+  version: '1.0.0',
   geometry: { type: 'hypotrochoid' },
   composition: { distribution: { type: 'uniform', count: 6 }, density: 0.6, balance: 0.5 },
   material: { color: { value: '#aaff66' }, opacity: 0.6, blendMode: 'screen' },
-  metadata: { name: 'Hypotrochoid', description: 'Generalized hypocycloid', tags: ['cycloid', 'hypotrochoid'] },
+  metadata: {
+    name: 'Hypotrochoid',
+    description: 'Generalized hypocycloid',
+    tags: ['cycloid', 'hypotrochoid'],
+  },
 }
 
 /** All built-in presets */

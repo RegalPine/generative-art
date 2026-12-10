@@ -41,7 +41,18 @@ import type { WebGPUDrawBatch } from './webgpu/batch'
 const WEBGPU_CAPABILITIES: RendererCapabilities = {
   type: 'webgpu',
   maxTextureSize: 16384,
-  supportsBlendModes: ['normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn', 'hard-light', 'soft-light'],
+  supportsBlendModes: [
+    'normal',
+    'multiply',
+    'screen',
+    'overlay',
+    'darken',
+    'lighten',
+    'color-dodge',
+    'color-burn',
+    'hard-light',
+    'soft-light',
+  ],
   supportsBlur: true,
   supportsGlow: true,
   supportsOffscreen: typeof OffscreenCanvas !== 'undefined',
@@ -138,7 +149,15 @@ export class WebGPURenderer implements Renderer {
   }
 
   render(scene: RenderScene, context: RenderFrameContext): void {
-    if (!this.device || !this.context || !this.pipeline || !this.bindGroup || this.isPaused || this.isDisposed) return
+    if (
+      !this.device ||
+      !this.context ||
+      !this.pipeline ||
+      !this.bindGroup ||
+      this.isPaused ||
+      this.isDisposed
+    )
+      return
 
     const commandEncoder = this.device.createCommandEncoder()
     const textureView = this.context.getCurrentTexture().createView()

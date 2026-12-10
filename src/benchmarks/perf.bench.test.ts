@@ -22,7 +22,11 @@ import { createSimplexNoise } from '../field/noise'
 import { createFractalNoise } from '../field/fractal'
 import { CurlField } from '../field/fields'
 import { FlowField, MagneticField, DomainWarpField } from '../field/advanced'
-import { PoissonDistribution, GoldenDistribution, SpiralDistribution } from '../composition/distributions'
+import {
+  PoissonDistribution,
+  GoldenDistribution,
+  SpiralDistribution,
+} from '../composition/distributions'
 import { applySymmetry, assignHierarchy, applyRhythm } from '../composition/advanced'
 import { OrbitMotion, PulseMotion, MotionComposer } from '../motion/additional'
 import { createMaterialStack } from '../material/stack'
@@ -41,7 +45,16 @@ import type { FieldContext } from '../field/types'
 import type { PerformanceTier } from '../performance/tier'
 import type { MotionState } from '../motion/types'
 
-const SEMANTIC = { density: 0.5, complexity: 0.5, energy: 0.5, softness: 0.5, depth: 0.5, rhythm: 0.5, turbulence: 0.5, focus: 0.5 }
+const SEMANTIC = {
+  density: 0.5,
+  complexity: 0.5,
+  energy: 0.5,
+  softness: 0.5,
+  depth: 0.5,
+  rhythm: 0.5,
+  turbulence: 0.5,
+  focus: 0.5,
+}
 
 function makeFieldCtx(time = 0): FieldContext {
   return { time, delta: 0.016, seed: 42, viewport: { width: 800, height: 600 }, semantic: SEMANTIC }
@@ -109,7 +122,14 @@ describe('Field Performance', () => {
   })
 
   it('DomainWarpField: 1,000 samples < 100ms', () => {
-    const field = new DomainWarpField({ seed: 42, scale: 0.05, octaves: 2, persistence: 0.5, lacunarity: 2, strength: 0.2 })
+    const field = new DomainWarpField({
+      seed: 42,
+      scale: 0.05,
+      octaves: 2,
+      persistence: 0.5,
+      lacunarity: 2,
+      strength: 0.2,
+    })
     const ctx = makeFieldCtx()
     const start = performance.now()
     for (let i = 0; i < 1000; i++) {
@@ -167,7 +187,18 @@ describe('Composition Performance', () => {
     const points = Array.from({ length: 500 }, (_, i) => ({ x: i * 0.002, y: i * 0.002 }))
     const hierSeed = createSeed(42)
     const start = performance.now()
-    assignHierarchy(points, { primaryRatio: 0.2, secondaryRatio: 0.4, secondaryScale: 0.7, tertiaryScale: 0.4, secondaryOpacity: 0.8, tertiaryOpacity: 0.5 }, hierSeed)
+    assignHierarchy(
+      points,
+      {
+        primaryRatio: 0.2,
+        secondaryRatio: 0.4,
+        secondaryScale: 0.7,
+        tertiaryScale: 0.4,
+        secondaryOpacity: 0.8,
+        tertiaryOpacity: 0.5,
+      },
+      hierSeed,
+    )
     const elapsed = performance.now() - start
     expect(elapsed).toBeLessThan(10)
   })
@@ -189,8 +220,21 @@ describe('Composition Performance', () => {
 
 describe('Motion Performance', () => {
   const motionSemantic = { energy: 0.5, rhythm: 0.5, turbulence: 0.5 }
-  const mctx = { time: 0, delta: 0.016, seed: 42, viewport: { width: 800, height: 600 }, semantic: motionSemantic }
-  const baseState = (): MotionState => ({ position: { x: 0.5, y: 0.5 }, rotation: 0, scale: { x: 1, y: 1 }, velocity: { x: 0, y: 0 }, angularVelocity: 0, opacity: 1 })
+  const mctx = {
+    time: 0,
+    delta: 0.016,
+    seed: 42,
+    viewport: { width: 800, height: 600 },
+    semantic: motionSemantic,
+  }
+  const baseState = (): MotionState => ({
+    position: { x: 0.5, y: 0.5 },
+    rotation: 0,
+    scale: { x: 1, y: 1 },
+    velocity: { x: 0, y: 0 },
+    angularVelocity: 0,
+    opacity: 1,
+  })
 
   it('OrbitMotion: 1000 updates < 20ms', () => {
     const motion = new OrbitMotion({ center: { x: 0.5, y: 0.5 }, radius: 0.1, speed: 1 })
@@ -216,10 +260,18 @@ describe('Motion Performance', () => {
 
   it('MotionComposer: 500 updates with 3 layers < 30ms', () => {
     const composer = new MotionComposer([
-        { motion: new OrbitMotion({ center: { x: 0.5, y: 0.5 }, radius: 0.1, speed: 1 }), priority: 1, weight: 0.5 },
-        { motion: new PulseMotion({ frequency: 2, amplitude: 0.2 }), priority: 2, weight: 0.3 },
-        { motion: new OrbitMotion({ center: { x: 0.3, y: 0.3 }, radius: 0.05, speed: 0.5 }), priority: 3, weight: 0.2 },
-      ])
+      {
+        motion: new OrbitMotion({ center: { x: 0.5, y: 0.5 }, radius: 0.1, speed: 1 }),
+        priority: 1,
+        weight: 0.5,
+      },
+      { motion: new PulseMotion({ frequency: 2, amplitude: 0.2 }), priority: 2, weight: 0.3 },
+      {
+        motion: new OrbitMotion({ center: { x: 0.3, y: 0.3 }, radius: 0.05, speed: 0.5 }),
+        priority: 3,
+        weight: 0.2,
+      },
+    ])
     const start = performance.now()
     for (let i = 0; i < 500; i++) {
       mctx.time = i * 0.016
@@ -385,7 +437,12 @@ describe('Renderer Utilities Performance', () => {
   })
 
   it('createDefaultCompositePipeline: 500 calls < 20ms', () => {
-    const scene = { layers: [{ id: 'l1', drawCommands: [], zIndex: 0, opacity: 1 }], width: 800, height: 600, time: 0 }
+    const scene = {
+      layers: [{ id: 'l1', drawCommands: [], zIndex: 0, opacity: 1 }],
+      width: 800,
+      height: 600,
+      time: 0,
+    }
     const start = performance.now()
     for (let i = 0; i < 500; i++) {
       createDefaultCompositePipeline(scene)

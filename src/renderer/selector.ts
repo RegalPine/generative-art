@@ -73,7 +73,9 @@ export function selectRenderer(context: RenderContext): RendererSelectionResult 
 }
 
 /** Select renderer with WebGPU support (async) */
-export async function selectRendererAsync(context: RenderContext): Promise<RendererSelectionResult> {
+export async function selectRendererAsync(
+  context: RenderContext,
+): Promise<RendererSelectionResult> {
   const preferred = detectBestRenderer()
 
   if (preferred === 'webgpu') {

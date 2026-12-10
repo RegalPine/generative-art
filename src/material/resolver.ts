@@ -9,12 +9,7 @@
  * - Blend mode mapping to Canvas2D globalCompositeOperation
  */
 
-import type {
-  MaterialConfig,
-  MaterialContext,
-  ResolvedMaterial,
-  BlendMode,
-} from './types'
+import type { MaterialConfig, MaterialContext, ResolvedMaterial, BlendMode } from './types'
 
 /** Default material configuration */
 export const DEFAULT_MATERIAL: MaterialConfig = {

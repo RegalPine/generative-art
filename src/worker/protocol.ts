@@ -6,19 +6,10 @@
 
 /** Worker request types */
 export type WorkerRequestType =
-  | 'init'
-  | 'computeField'
-  | 'computeMotion'
-  | 'computeComposition'
-  | 'updateConfig'
-  | 'dispose'
+  'init' | 'computeField' | 'computeMotion' | 'computeComposition' | 'updateConfig' | 'dispose'
 
 /** Worker response types */
-export type WorkerResponseType =
-  | 'ready'
-  | 'result'
-  | 'error'
-  | 'progress'
+export type WorkerResponseType = 'ready' | 'result' | 'error' | 'progress'
 
 /** Base worker message */
 export interface WorkerMessage {

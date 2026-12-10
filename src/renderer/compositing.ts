@@ -10,13 +10,7 @@
 import type { RenderScene } from './types'
 
 /** Composite operation */
-export type CompositeOperation =
-  | 'over'
-  | 'in'
-  | 'out'
-  | 'atop'
-  | 'xor'
-  | 'plus'
+export type CompositeOperation = 'over' | 'in' | 'out' | 'atop' | 'xor' | 'plus'
 
 /** Composite layer descriptor */
 export interface CompositeLayer {
@@ -36,7 +30,7 @@ export interface CompositePipeline {
 /** Default composite pipeline (simple over blending) */
 export function createDefaultCompositePipeline(scene: RenderScene): CompositePipeline {
   return {
-    layers: scene.layers.map(layer => ({
+    layers: scene.layers.map((layer) => ({
       id: layer.id,
       source: layer.id,
       operation: 'over' as CompositeOperation,
@@ -61,8 +55,8 @@ export function applyCompositePipeline(
 
   return {
     ...scene,
-    layers: sortedLayers.map(layer => {
-      const descriptor = pipeline.layers.find(l => l.id === layer.id)
+    layers: sortedLayers.map((layer) => {
+      const descriptor = pipeline.layers.find((l) => l.id === layer.id)
       if (!descriptor) return layer
       return {
         ...layer,
@@ -75,12 +69,19 @@ export function applyCompositePipeline(
 /** Composite operation to Canvas2D globalCompositeOperation */
 export function compositeOpToCanvas2D(op: CompositeOperation): string {
   switch (op) {
-    case 'over': return 'source-over'
-    case 'in': return 'source-in'
-    case 'out': return 'source-out'
-    case 'atop': return 'source-atop'
-    case 'xor': return 'xor'
-    case 'plus': return 'lighter'
-    default: return 'source-over'
+    case 'over':
+      return 'source-over'
+    case 'in':
+      return 'source-in'
+    case 'out':
+      return 'source-out'
+    case 'atop':
+      return 'source-atop'
+    case 'xor':
+      return 'xor'
+    case 'plus':
+      return 'lighter'
+    default:
+      return 'source-over'
   }
 }

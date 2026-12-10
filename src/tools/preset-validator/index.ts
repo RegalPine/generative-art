@@ -23,7 +23,9 @@ export function validatePresetJSON(json: string): ValidationResult {
   } catch (err) {
     return {
       valid: false,
-      errors: [{ field: 'json', message: `Invalid JSON: ${(err as Error).message}`, severity: 'error' }],
+      errors: [
+        { field: 'json', message: `Invalid JSON: ${(err as Error).message}`, severity: 'error' },
+      ],
       warnings: [],
     }
   }
