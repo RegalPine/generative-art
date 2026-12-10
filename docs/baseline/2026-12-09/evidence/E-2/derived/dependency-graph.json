@@ -1,8 +1,8 @@
 {
   "generatedBy": "docs/baseline/2026-12-09/evidence/tools/scan-dependencies.mjs",
   "method": "静态解析 src/ 下全部非测试 .ts 的相对 from/import 说明符，解析到文件后归并为 src/<top-dir> 节点级有向图",
-  "productionFileCount": 130,
-  "productionLineCount": 19605,
+  "productionFileCount": 132,
+  "productionLineCount": 19833,
   "nodeCount": 18,
   "edgeCount": 67,
   "edges": [
@@ -681,11 +681,15 @@
     {
       "from": "scene",
       "to": "geometry",
-      "occurrences": 6,
+      "occurrences": 10,
       "evidence": [
         "src/scene/math-scene-builders.ts:8",
         "src/scene/math-scene-builders.ts:62",
+        "src/scene/scene-bounds.ts:13",
+        "src/scene/scene-bounds.ts:14",
         "src/scene/scene-model.ts:35",
+        "src/scene/scene-transform.ts:23",
+        "src/scene/scene-transform.ts:24",
         "src/scene/semantic-scene.ts:15",
         "src/scene/semantic-scene.ts:16",
         "src/scene/semantic-scene.ts:25"
@@ -710,10 +714,12 @@
     {
       "from": "scene",
       "to": "pipeline",
-      "occurrences": 3,
+      "occurrences": 5,
       "evidence": [
+        "src/scene/scene-bounds.ts:15",
         "src/scene/scene-model.ts:27",
         "src/scene/scene-snapshot.ts:18",
+        "src/scene/scene-transform.ts:25",
         "src/scene/semantic-scene.ts:17"
       ]
     },

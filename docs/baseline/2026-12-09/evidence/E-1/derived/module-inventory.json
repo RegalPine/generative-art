@@ -25,13 +25,13 @@
     "barrels": [
       "src/geometry/index.ts"
     ],
-    "importedByFiles": 27
+    "importedByFiles": 29
   },
   {
     "dir": "scene",
-    "files": 7,
-    "lines": 1906,
-    "exportedSymbolNames": 101,
+    "files": 9,
+    "lines": 2134,
+    "exportedSymbolNames": 119,
     "deps": [
       "color",
       "composition",
@@ -232,7 +232,7 @@
     "barrels": [
       "src/pipeline/index.ts"
     ],
-    "importedByFiles": 4
+    "importedByFiles": 6
   },
   {
     "dir": "domain",
