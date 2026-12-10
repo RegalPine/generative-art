@@ -36,7 +36,19 @@ const SECTIONS = [
 ]
 
 // GAQ-13-01 §5.2 生命周期词表（本项目实际使用的子集）
-const STATUS_WORDS = ['Proposed', 'Accepted', 'Implemented', 'Deprecated', 'Superseded', 'Rejected', 'Withdrawn', 'Invalid', 'Draft', 'Needs Review', 'Invalidated']
+const STATUS_WORDS = [
+  'Proposed',
+  'Accepted',
+  'Implemented',
+  'Deprecated',
+  'Superseded',
+  'Rejected',
+  'Withdrawn',
+  'Invalid',
+  'Draft',
+  'Needs Review',
+  'Invalidated',
+]
 
 if (!existsSync(ADR_DIR)) {
   console.log(`FAIL: 目录不存在 ${ADR_DIR}`)
@@ -121,7 +133,8 @@ for (const f of files) {
   }
 
   // R4: 源码行号引用（信息项，非计划硬要求，故不计违规）
-  const hasSrcRef = /`?src\/[^\s`）)、，]*?:\d+/.test(refs ?? '') || /package\.json:\d+/.test(refs ?? '')
+  const hasSrcRef =
+    /`?src\/[^\s`）)、，]*?:\d+/.test(refs ?? '') || /package\.json:\d+/.test(refs ?? '')
 
   if (fileProblems.length) {
     problems.push(...fileProblems)

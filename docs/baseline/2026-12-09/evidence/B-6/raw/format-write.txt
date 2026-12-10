@@ -1,0 +1,119 @@
+
+> @regalpine/generative-art@0.0.0 format
+> prettier --write "src/**/*.ts"
+
+src/adapter/auto/index.ts 39ms
+src/adapter/index.ts 2ms
+src/adapter/react/index.ts 5ms
+src/adapter/vue/index.ts 4ms (unchanged)
+src/adapter/web-component/index.ts 15ms
+src/auto.test.ts 5ms (unchanged)
+src/auto.ts 1ms (unchanged)
+src/benchmarks/fixtures.ts 14ms (unchanged)
+src/benchmarks/perf.bench.test.ts 25ms
+src/benchmarks/render-path.baseline.test.ts 10ms (unchanged)
+src/benchmarks/render-path.bench.ts 20ms (unchanged)
+src/composition/advanced.ts 16ms
+src/composition/composition.ts 8ms
+src/composition/distribution.ts 11ms (unchanged)
+src/composition/distributions.ts 16ms
+src/composition/index.ts 1ms (unchanged)
+src/composition/types.ts 2ms
+src/core/config.ts 2ms (unchanged)
+src/core/core.test.ts 5ms (unchanged)
+src/core/index.ts 1ms (unchanged)
+src/core/lifecycle.ts 3ms
+src/core/math.ts 3ms (unchanged)
+src/core/runtime.ts 25ms
+src/core/scheduler.ts 2ms (unchanged)
+src/core/seed.ts 3ms (unchanged)
+src/core/types.ts 3ms (unchanged)
+src/css/index.ts 1ms
+src/css/parser.ts 3ms
+src/css/responsive.ts 3ms (unchanged)
+src/determinism.test.ts 11ms
+src/field/advanced.ts 10ms
+src/field/field.test.ts 7ms
+src/field/fields.ts 13ms (unchanged)
+src/field/fractal.ts 2ms (unchanged)
+src/field/index.ts 1ms (unchanged)
+src/field/noise.ts 8ms
+src/field/operations.ts 6ms (unchanged)
+src/field/types.ts 3ms (unchanged)
+src/geometry/bezier.ts 3ms (unchanged)
+src/geometry/circle.ts 3ms
+src/geometry/curve.ts 5ms
+src/geometry/generator.ts 6ms (unchanged)
+src/geometry/geometry.test.ts 7ms
+src/geometry/index.ts 1ms (unchanged)
+src/geometry/math-curves.ts 43ms
+src/geometry/polyline.ts 2ms (unchanged)
+src/geometry/ribbon.ts 5ms (unchanged)
+src/geometry/sampling.ts 3ms (unchanged)
+src/geometry/spline.ts 3ms
+src/geometry/types.ts 2ms (unchanged)
+src/geometry/wave.ts 3ms (unchanged)
+src/index.ts 5ms
+src/marketplace/index.ts 6ms
+src/material/blend.ts 2ms
+src/material/color.ts 5ms
+src/material/effects.ts 4ms
+src/material/index.ts 1ms
+src/material/resolver.ts 2ms
+src/material/stack.ts 2ms (unchanged)
+src/material/types.ts 2ms (unchanged)
+src/motion/additional.ts 10ms
+src/motion/index.ts 1ms
+src/motion/motions.ts 5ms
+src/motion/types.ts 2ms (unchanged)
+src/performance/adaptive.ts 4ms
+src/performance/detect.ts 4ms (unchanged)
+src/performance/index.ts 1ms (unchanged)
+src/performance/monitor.ts 3ms (unchanged)
+src/performance/quality.ts 2ms (unchanged)
+src/performance/tier.ts 2ms (unchanged)
+src/plugin/index.ts 0ms (unchanged)
+src/plugin/register.ts 1ms (unchanged)
+src/plugin/registry.ts 4ms
+src/plugin/types.ts 2ms (unchanged)
+src/preset/built-in.ts 27ms
+src/preset/index.ts 1ms
+src/preset/negotiation.ts 3ms
+src/preset/performance.ts 2ms
+src/preset/preset-baseline.test.ts 3ms (unchanged)
+src/preset/registry.ts 2ms (unchanged)
+src/preset/types.ts 1ms (unchanged)
+src/preset/validation.ts 4ms
+src/preset/version.ts 2ms (unchanged)
+src/public-api.snapshot.test.ts 4ms (unchanged)
+src/renderer/canvas2d.ts 15ms
+src/renderer/capabilities.ts 3ms (unchanged)
+src/renderer/compositing.ts 2ms
+src/renderer/index.ts 1ms
+src/renderer/offscreen.ts 4ms
+src/renderer/postprocess.ts 3ms (unchanged)
+src/renderer/selector.ts 3ms
+src/renderer/types.ts 2ms (unchanged)
+src/renderer/webgl.ts 7ms
+src/renderer/webgl/blend.ts 3ms
+src/renderer/webgl/draw.ts 4ms
+src/renderer/webgl/geometry.ts 6ms
+src/renderer/webgl/gradient.ts 6ms
+src/renderer/webgl/instancing.ts 4ms (unchanged)
+src/renderer/webgl/shader.ts 2ms (unchanged)
+src/renderer/webgl/types.ts 1ms (unchanged)
+src/renderer/webgpu.ts 7ms
+src/renderer/webgpu/batch.ts 1ms
+src/renderer/webgpu/geometry.ts 5ms
+src/renderer/webgpu/material.ts 2ms (unchanged)
+src/renderer/webgpu/pipeline.ts 3ms
+src/renderer/webgpu/shader.ts 1ms
+src/scene/math-scene-builders.ts 27ms
+src/tools/index.ts 1ms
+src/tools/perf-panel/index.ts 4ms (unchanged)
+src/tools/preset-validator/index.ts 2ms
+src/worker/field.ts 2ms
+src/worker/index.ts 1ms
+src/worker/manager.ts 5ms
+src/worker/motion.ts 2ms
+src/worker/protocol.ts 2ms

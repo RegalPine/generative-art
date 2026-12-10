@@ -1,0 +1,30 @@
+
+> @regalpine/generative-art@0.0.0 build
+> tsup
+
+CLI Building entry: {"index":"src/index.ts","auto":"src/auto.ts"}
+CLI Using tsconfig: tsconfig.json
+CLI tsup v8.5.1
+CLI Using tsup config: /Users/wangqingsong/Documents/generative-art/tsup.config.ts
+CLI Target: es2022
+CLI Cleaning output folder
+ESM Build start
+CJS Build start
+DTS Build start
+CJS dist/index.cjs     282.00 KB
+CJS dist/auto.cjs      108.64 KB
+CJS dist/auto.cjs.map  294.94 KB
+CJS dist/index.cjs.map 747.13 KB
+CJS ⚡️ Build success in 698ms
+ESM dist/auto.js      108.62 KB
+ESM dist/index.js     276.02 KB
+ESM dist/auto.js.map  294.94 KB
+ESM dist/index.js.map 747.13 KB
+ESM ⚡️ Build success in 698ms
+DTS ⚡️ Build success in 1216ms
+DTS dist/index.d.ts          101.18 KB
+DTS dist/auto.d.ts           73.00 B
+DTS dist/auto-T10vRhP0.d.ts  4.92 KB
+DTS dist/index.d.cts         101.19 KB
+DTS dist/auto.d.cts          74.00 B
+DTS dist/auto-T10vRhP0.d.cts 4.92 KB
