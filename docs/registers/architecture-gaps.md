@@ -324,9 +324,13 @@
 
 - category: Verification Gap｜severity: High｜priority: P1｜status: **deferred**（blocked-on：远端推送凭证；解除条件见下）
 - targetElements: 每次提交自动执行 typecheck / lint / test / build / pack 校验
-- actualElements: 无 `.github/workflows/`；`origin/main` 停在 `5b35032`，本地已推进至 `8d4b92c`（12 个 commit 未推送，HTTPS 推送需 PAT 或改 SSH）
+- actualElements: `.github/workflows/ci.yml` **已于 G-1 落地**（164 行；1 个阻塞 job `quality` +
+  3 个 observe-only job），但**从未在 GitHub 上运行过** —— `origin` 为 HTTPS 且无凭证，
+  `origin/main` 仍停在 `5b35032`，本地已推进至 `5f5468f`（**28 个 commit 未推送**）
 - affectedPackages: 仓库根｜affectedSpecifications: GAQ-10-06、GAQ-10-08｜owner: 维护者
-- evidenceIds: `git status -sb`（ahead 12）；A-0 报告；计划 §风险表 R-15 处置｜等级 **E2**
+- evidenceIds: `git status -sb`（ahead 28）；`evidence/G-1/raw/quality-steps-run2-clean.txt`
+  （本地按 job 定义逐步复现，checks=21 failures=0）；`evidence/G-1/raw/negative-control.txt`
+  （门禁有效性阴性对照）；A-0 报告；计划 §风险表 R-15 处置｜等级 **E2**
 - description: 基线目前只在本地可复现，**不具备第三方一致性保证**。｜rootCause: 无 CI + 推送凭证缺失｜impact: G0 的「构建与测试基线已建立」可按本地证据达成，但 CI 缺失必须如实登记（不得标 Passed）｜resolutionStrategy: new｜workPackageIds: **M0-13（G-1）**、M8-07
 - **状态词表说明**：计划 R-15 / §G-1 要求把本条记为 `blocked`，但 GAQ-13-02 §8.2 的合法值中**不存在** `blocked` →
   这里改用合法的 `deferred` 并以 `blocked-on` 字段承载阻塞原因，同时把该词表缺口登记进

@@ -105,8 +105,9 @@ labels: ['phase:m0', 'priority:p1', 'type:implementation']
 
 ## Definition of Done
 
-<!-- 必须包含以下三条（GAQ-12-03 §6.4 / §11 + ADR-IMP-020 §6）： -->
+<!-- 必须包含以下四条（GAQ-12-03 §6.4 / §11 + ADR-IMP-020 §6 + wp-tracker.md §6 规则 5）： -->
 
 - [ ] 基线四项已对比并记录（`typecheck` / `typecheck:test` / `lint` / `test`），偏差已说明原因
 - [ ] 登记册已同步（涉及的 GAP / RSK / DEBT / ADR 状态与索引表一致），且对应 `tally-*.mjs` 自检通过
 - [ ] 原始证据已置于 `evidence/<task-id>/raw/`，摘要置于 `derived/`，并在 `wp-tracker.md` 更新状态
+- [ ] 未直接编辑生成物：需要补注时已回写生成器，且重跑派生链后 `git diff docs/baseline docs/registers docs/specs` 为空

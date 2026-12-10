@@ -7,7 +7,8 @@
 - 状态词表（本文件自定义，与登记册 `status` 字段**不同域**）：
   `done` 已交付且有 commit｜`partial` 主体已交付、余项挂他批｜`blocked` 需仓库外输入｜
   `pending` 已排期未开工｜`n/a` 不在 M0 范围。
-- 基线锚点：`5b35032`（`origin/main`，M0 起点）。M0 共 **27 个提交**（含本批 B-6 的 5 个；`git log --oneline 5b35032..HEAD`）。
+- 基线锚点：`5b35032`（`origin/main`，M0 起点）。M0 共 **29 个提交**（含本批 G-1 的 2 个；
+  `git rev-list --count 5b35032..HEAD` 在上一提交 `5f5468f` 实测 = 28，本提交后 = 29）。
 - 取证纪律：**本表的「证据」列只指向仓库内真实存在的路径**；凡填不出路径的一律写 `—`。
 
 ## 1. 工作包（M0-01 ～ M0-14）—— 表头依 ADR-IMP-020 **MR1** 固定
@@ -32,33 +33,34 @@
 | M0-10 | 文档基线校正                    | P1     | S    | M0-03、M0-04        | F-3、F-4                          | T0-14                      | partial |
 | M0-11 | 风险登记与技术债登记            | P0     | M    | M0-07               | E-5                               | —                          | done    |
 | M0-12 | 实施治理基础设施                | P1     | S    | —                   | F-5                               | T0-16                      | done    |
-| M0-13 | CI 基线                         | P1     | M    | M0-05、M0-06        | G-1                               | T0-17                      | pending |
+| M0-13 | CI 基线                         | P1     | M    | M0-05、M0-06        | G-1                               | T0-17                      | partial |
 | M0-14 | 迁移 Backlog                    | P0     | M    | M0-07、M0-08        | E-6                               | —                          | done    |
 
 （M0-11 与 M0-14 的 `T0-NN` 为 `—`：PLAN §19 未给它们分配任务号，属 §5.3 登记的编号缺口。）
 
 **状态口径**：`done` 已交付且有 commit｜`partial` 主体已交付、余项见 §1.1 的「遗留」列｜
-`pending` 已排期未开工。**实测分布**：`done 10｜partial 3｜pending 1`，合计 14 ✓
-（3 个 `partial` 的剩余项全部收敛到 **B-3 提交2 / G-1 / G-2** 三个批次；B-6 已于本批闭环）。
+`pending` 已排期未开工。**实测分布**：`done 10｜partial 4`，合计 14 ✓
+（4 个 `partial` 的剩余项全部收敛到 **B-3 提交2 / G-2 / GAP-022 远端推送** 三个出口；
+B-6 与 G-1 已于各自批次闭环）。
 
 ### 1.1 证据与遗留（MR1 列之外的补充表，按 WP ID 对齐）
 
-| WP ID | 交付步骤（已闭环）                | 证据（仓库内真实路径）                                                                                                                                                                                                                    | 遗留项 → 归属批次                                                         |
-| ----- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| M0-01 | E-1                               | `docs/baseline/2026-12-09/module-inventory.md`；`050661f`                                                                                                                                                                                 | —                                                                         |
-| M0-02 | E-2、C-5                          | `dependency-graph.md`、`dependency-violations.md`；`.eslintrc.json`                                                                                                                                                                       | —                                                                         |
-| M0-03 | A-0、E-3                          | `00-npm-publish-status.md`、`public-api-inventory.md`、`api-audit.md`；`8d4b92c`                                                                                                                                                          | —                                                                         |
-| M0-04 | A-6、B-1、B-2、C-2、B-3(提交1)    | `05-build-report.md`；`7538d37`、`980a711`、`f86a4cb`                                                                                                                                                                                     | LICENSE / version / CHANGELOG → **B-3 提交2**（需维护者决策）             |
-| M0-05 | A-1～A-4、B-5、B-6、B-7           | `01-environment.md`、`02-typecheck-report.md`、`03-lint-format-report.md`、`06-b5-lint-fix-report.md`、`07-b7-capability-jsdoc-report.md`、`16-b6-format-report.md`；`.git-blame-ignore-revs`；`cbb77b5`、`1eb3fa8`、`113dc56`、`ff89644` | GAP-055 的最终处置（`eslint-config-prettier` / flat config）→ **M1**      |
-| M0-06 | A-5、B-4、C-1、C-3、C-4、D-1～D-6 | `04-test-report.md`、`10-c-phase-guardrail-report.md`、`11-d-phase-perf-baseline-report.md`、`tsconfig.test.json`                                                                                                                         | 浏览器/集成/视觉层 → **M7**                                               |
-| M0-07 | E-4                               | `docs/registers/capability-matrix.md`、`architecture-gaps.md`；`e3013d6`                                                                                                                                                                  | §8.3 的 ⑤⑥（验收人批准）→ **G-2**                                         |
-| M0-08 | F-6、F-1                          | `docs/adr/ADR-IMP-009.md`～`024.md`、`migration-backlog.md` §1；`045bd70`、`f3cfee2`                                                                                                                                                      | **G-2 的 G0 Gate 决策记录未做**                                           |
-| M0-09 | F-2                               | `docs/specs/INDEX.md`、`docs/specs/KNOWN-ISSUES.md`；`c913c36`                                                                                                                                                                            | 规范重命名 → **M8-06**（ADR-IMP-018）                                     |
-| M0-10 | F-3、F-4                          | `13-f3-readme-report.md`、`14-f4-api-reference-report.md`、`docs/API_REFERENCE.md`；`f850c6b`、`1a66076`、`9d86235`                                                                                                                       | CHANGELOG 的 M0 条目 → **B-3 提交2**                                      |
-| M0-11 | E-5                               | `docs/registers/risks.md`、`technical-debt.md`；`eb1c675`                                                                                                                                                                                 | —                                                                         |
-| M0-12 | F-5                               | 本文件、`docs/governance/labels.md`、`.github/ISSUE_TEMPLATE/wp-task.md`、`evidence/F-5/{raw,derived}/`、`evidence/tools/check-tracker.mjs`                                                                                               | 远端 label / Project / Issue → **§4**（外部权限）；MR2 词表冲突 → **G-2** |
-| M0-13 | —                                 | —                                                                                                                                                                                                                                         | G-1 全部；且须先处置 evidence 脚本的 lint 覆盖缺口                        |
-| M0-14 | E-6                               | `docs/registers/migration-backlog.md`；`f3cfee2`                                                                                                                                                                                          | —                                                                         |
+| WP ID | 交付步骤（已闭环）                | 证据（仓库内真实路径）                                                                                                                                                                                                                    | 遗留项 → 归属批次                                                                 |
+| ----- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| M0-01 | E-1                               | `docs/baseline/2026-12-09/module-inventory.md`；`050661f`                                                                                                                                                                                 | —                                                                                 |
+| M0-02 | E-2、C-5                          | `dependency-graph.md`、`dependency-violations.md`；`.eslintrc.json`                                                                                                                                                                       | —                                                                                 |
+| M0-03 | A-0、E-3                          | `00-npm-publish-status.md`、`public-api-inventory.md`、`api-audit.md`；`8d4b92c`                                                                                                                                                          | —                                                                                 |
+| M0-04 | A-6、B-1、B-2、C-2、B-3(提交1)    | `05-build-report.md`；`7538d37`、`980a711`、`f86a4cb`                                                                                                                                                                                     | LICENSE / version / CHANGELOG → **B-3 提交2**（需维护者决策）                     |
+| M0-05 | A-1～A-4、B-5、B-6、B-7           | `01-environment.md`、`02-typecheck-report.md`、`03-lint-format-report.md`、`06-b5-lint-fix-report.md`、`07-b7-capability-jsdoc-report.md`、`16-b6-format-report.md`；`.git-blame-ignore-revs`；`cbb77b5`、`1eb3fa8`、`113dc56`、`ff89644` | GAP-055 的最终处置（`eslint-config-prettier` / flat config）→ **M1**              |
+| M0-06 | A-5、B-4、C-1、C-3、C-4、D-1～D-6 | `04-test-report.md`、`10-c-phase-guardrail-report.md`、`11-d-phase-perf-baseline-report.md`、`tsconfig.test.json`                                                                                                                         | 浏览器/集成/视觉层 → **M7**                                                       |
+| M0-07 | E-4                               | `docs/registers/capability-matrix.md`、`architecture-gaps.md`；`e3013d6`                                                                                                                                                                  | §8.3 的 ⑤⑥（验收人批准）→ **G-2**                                                 |
+| M0-08 | F-6、F-1                          | `docs/adr/ADR-IMP-009.md`～`024.md`、`migration-backlog.md` §1；`045bd70`、`f3cfee2`                                                                                                                                                      | **G-2 的 G0 Gate 决策记录未做**                                                   |
+| M0-09 | F-2                               | `docs/specs/INDEX.md`、`docs/specs/KNOWN-ISSUES.md`；`c913c36`                                                                                                                                                                            | 规范重命名 → **M8-06**（ADR-IMP-018）                                             |
+| M0-10 | F-3、F-4                          | `13-f3-readme-report.md`、`14-f4-api-reference-report.md`、`docs/API_REFERENCE.md`；`f850c6b`、`1a66076`、`9d86235`                                                                                                                       | CHANGELOG 的 M0 条目 → **B-3 提交2**                                              |
+| M0-11 | E-5                               | `docs/registers/risks.md`、`technical-debt.md`；`eb1c675`                                                                                                                                                                                 | —                                                                                 |
+| M0-12 | F-5                               | 本文件、`docs/governance/labels.md`、`.github/ISSUE_TEMPLATE/wp-task.md`、`evidence/F-5/{raw,derived}/`、`evidence/tools/check-tracker.mjs`                                                                                               | 远端 label / Project / Issue → **§4**（外部权限）；MR2 词表冲突 → **G-2**         |
+| M0-13 | G-1(本地)                         | `17-g1-ci-report.md`；`.github/workflows/ci.yml`；`evidence/G-1/{raw,derived}/`、`evidence/tools/check-exports-artifacts.mjs`；`5f5468f`                                                                                                  | **远端首次绿跑** → GAP-022（阻塞于 PAT/SSH）；3 处门控覆盖缺口 → **G-2**（§5.17） |
+| M0-14 | E-6                               | `docs/registers/migration-backlog.md`；`f3cfee2`                                                                                                                                                                                          | —                                                                                 |
 
 ## 2. 任务（T0-00 ～ T0-25）
 
@@ -82,10 +84,10 @@
 | T0-14 | README 指标与引用校正                   | documentation  | M0-10 | F-3       | **done**         | `13-f3-readme-report.md`；`f850c6b` + `1a66076`                                                 |
 | T0-15 | ADR 集（原计划 009～013，实测扩至 024） | architecture   | M0-08 | F-6       | **done**         | `docs/adr/ADR-IMP-009..024.md`；`045bd70`                                                       |
 | T0-16 | Issue 模板 / 标签 / 追踪表              | documentation  | M0-12 | F-5       | **done（本批）** | 本文件所在的三个文件                                                                            |
-| T0-17 | 最小 CI                                 | build          | M0-13 | G-1       | **pending**      | 排在 B-6 之后                                                                                   |
+| T0-17 | 最小 CI                                 | build          | M0-13 | G-1       | **partial**      | `5f5468f`；`17-g1-ci-report.md`、`evidence/G-1/`（本地 checks=21/failures=0；远端未跑）         |
 | T0-18 | `visual-regression.test.ts` 语义与命名  | testing        | M0-06 | B-4       | **done**         | `2b6aaad` → `determinism.test.ts`（GAP-016 → resolved）                                         |
 
-小计：**done 16｜blocked 1（T0-08）｜pending 1（T0-17）** = 18 ✓
+小计：**done 16｜blocked 1（T0-08）｜partial 1（T0-17）** = 18 ✓
 
 ### 2.2 M0 计划追加任务（T0-00、T0-19～T0-25）
 
@@ -143,19 +145,20 @@ docs/baseline/<date>/evidence/<task-id>/
 
 ### 3.1 M0 现状（实测，不粉饰）
 
-| 目录              | raw   | derived   | review | 说明                                                                            |
-| ----------------- | ----- | --------- | ------ | ------------------------------------------------------------------------------- |
-| `evidence/E-1/`   | ✗     | ✓(1)      | ✗      | 仅派生清单                                                                      |
-| `evidence/E-2/`   | ✓     | ✓         | ✗      | **唯一**完全合规的目录                                                          |
-| `evidence/E-3/`   | ✗     | ✓(1)      | ✗      | —                                                                               |
-| `evidence/E-6/`   | ✗     | ✗         | ✗      | 放的是**生成器与校验器**（`gen-backlog.py`、`check-forbidden.mjs`），非证据本体 |
-| `evidence/F-2/`   | ✗     | ✓(1)+脚本 | ✗      | —                                                                               |
-| `evidence/F-5/`   | ✓(7)  | ✓(1)      | ✗      | 第二个 raw/derived 齐备的目录（`review/` 自 G-2 起用）                          |
-| `evidence/B-6/`   | ✓(20) | ✓(2)      | ✗      | **本批新建**，第三个齐备目录；含 PRE/POST 双向取证与等价性脚本一手输出          |
-| `evidence/tools/` | —     | —         | —      | 12 个 `.mjs` 校验器/采集器 + `E-6/gen-backlog.py`，属工具而非任务证据           |
+| 目录              | raw   | derived   | review | 说明                                                                                           |
+| ----------------- | ----- | --------- | ------ | ---------------------------------------------------------------------------------------------- |
+| `evidence/E-1/`   | ✗     | ✓(1)      | ✗      | 仅派生清单                                                                                     |
+| `evidence/E-2/`   | ✓     | ✓         | ✗      | **唯一**完全合规的目录                                                                         |
+| `evidence/E-3/`   | ✗     | ✓(1)      | ✗      | —                                                                                              |
+| `evidence/E-6/`   | ✗     | ✗         | ✗      | 放的是**生成器与校验器**（`gen-backlog.py`、`check-forbidden.mjs`），非证据本体                |
+| `evidence/F-2/`   | ✗     | ✓(1)+脚本 | ✗      | —                                                                                              |
+| `evidence/F-5/`   | ✓(7)  | ✓(1)      | ✗      | 第二个 raw/derived 齐备的目录（`review/` 自 G-2 起用）                                         |
+| `evidence/B-6/`   | ✓(20) | ✓(2)      | ✗      | B-6 批次新建，第三个齐备目录；含 PRE/POST 双向取证与等价性脚本一手输出                         |
+| `evidence/G-1/`   | ✓(3)  | ✓(2)      | ✗      | **本批新建**，第四个齐备目录；`raw/` 含首跑过期取证 + 干净复跑 + 阴性对照输出                  |
+| `evidence/tools/` | —     | —         | —      | 13 个 `.mjs` 校验器/采集器，另 `E-6/gen-backlog.py`、`G-1/derived/` 两脚本；属工具而非任务证据 |
 
 即：**多数 M0 交付物的证据以编号报告（`NN-*.md`）形式存在，未按 `raw|derived` 分目录**；
-`E-2`、`F-5`、`B-6` 是仅有的三个分层目录（自 F-5 起新批次一律分层）。
+`E-2`、`F-5`、`B-6`、`G-1` 是仅有的四个分层目录（自 F-5 起新批次一律分层）。
 这是本批才暴露的结构性缺口 → 登记为 §5.4，并把「新建任务必须建 `raw/`+`derived/`」
 写入模板的 DoD 第 3 条（`.github/ISSUE_TEMPLATE/wp-task.md`），从 F-5 之后生效。
 
@@ -320,6 +323,11 @@ M0 期间**唯一**一个会让两个门禁无法同时变绿的冲突，处置�
 放进 CI 永远不会拦下问题，属**假门禁**。G-1 的前置任务：补 `process.exit(ok ? 0 : 1)`，
 并用「故意制造一次违规」的实验证明修复后确实会红（不通过即 exit 1）。
 
+**✅ G-1 已闭环**（`5f5468f`）：四个 `tally-*` 补 `process.exit`，`scan-dependencies` /
+`scan-spec-index` 补仓库根守卫（伪根下 `exit 2` 而非静默产出空索引）。「确实会红」不靠声明，
+由 18 例注入式阴性对照实测证明（`evidence/G-1/raw/negative-control.txt` → `RESULT: PASS`）。
+残留的 3 处**覆盖**缺口另立 §5.17。
+
 ### 5.16 B-6 的第三类副作用：行数是格式化敏感口径（→ GAP-056）
 
 重跑 `scan-dependencies.mjs` 后 `productionLineCount` 由 **16,408 → 17,238**，未接入目录合计
@@ -330,9 +338,52 @@ M0 期间**唯一**一个会让两个门禁无法同时变绿的冲突，处置�
 从派生 JSON 取数 / 补注口径锚点（`risks.md` 的 53、54 手写计数也已对齐为实测 56 条）。
 
 **给 G-1 的硬约束**：CI 必须包含「跑完派生脚本后 `git diff --exit-code docs/baseline` 为空」这一步，
-否则证据过期会以静默脏工作区形式溜过评审。`tally-risks.mjs` 另实测到 **5 处**
+否则证据过期会以静默脏工作区形式溜过评审。**✅ G-1 已落实**：`ci.yml` 的
+`derived evidence must be up to date` 步骤，断言范围扩至 `docs/baseline docs/registers docs/specs`
+—— 首跑即抓到 F-2 派生链过期（见 §5.17），证明该约束不是纸上条款。
+`tally-risks.mjs` 另实测到 **5 处**
 「声明等级 ≠ 推导等级」（RSK-IMP-005/006/015/022/023），因其自检仍报通过 —— 属 §5.15 的同类假绿灯，
 等级调整涉及判断，本批不擅改，留待 G-2 复核。
+
+### 5.17 G-1 落地结论：门禁有效性与 3 处覆盖缺口（交 G-2 裁决）
+
+计划 G-1 已交付（`5f5468f` + 本提交；报告 `17-g1-ci-report.md`）。三条一手结论：
+
+1. **CI 的派生新鲜度断言首跑即抓到真实过期**：`evidence/F-2/derived/spec-index.json` 停在
+   `total: 110`，实测 **111**。两个独立成因 —— (a) F-4 恢复 `docs/API_REFERENCE.md` 后未重跑采集；
+   (b) F-2 在**同一 commit 内**先生成索引、后改写 `docs/writing-block.md` §11
+   （`bytes 13484→15312`、`lines 631→643`、`sha256` 变化）。⇒ `KNOWN-ISSUES.md` **KI-10**
+   已被实测兑现两次，判据同步为 `111 = 111` 并标注「G-1 起由 CI 强制」。
+2. **`gen-spec-index.py` 的手写字面量全部改为派生**（§1 计数、§3 重复组、§6 目录行数、§7 锚点），
+   并**收编 F-5 曾手工补进 `docs/specs/INDEX.md` 的 2 行**（否则 CI 重跑会静默删除，见 §6 规则 5）、
+   修掉 `'（无编号）'[4:6]` 切片缺陷、链尾补 `prettier --write`。幂等实测：连续两轮全链重跑
+   `spec-index.json` md5 相同，`git status` 无残留。
+3. **门禁不是摆设已被证明**：18 例注入式阴性对照全部符合期望（`evidence/G-1/raw/negative-control.txt`），
+   含幽灵 `exports["./ghost"]`、删小节标题、索引行词表外值、偿还阶段越界、ADR `Status` 词表外值、
+   伪仓库根 `exit 2`。本地等价 sim（`evidence/G-1/derived/run-quality-steps.sh`）在干净树
+   **checks=21 / failures=0**。
+4. **附带修掉 `tally-adrs.mjs` 的 cwd 依赖**（第二批复跑校验器时发现：从 `evidence/tools/` 内跑会报
+   `FAIL: 目录不存在 docs/adr`）—— 它是 7 个校验器里唯一用相对路径取数的。改造过程中还把
+   `BASELINE` 误当文件系统路径绝对化，导致 16 份 ADR 全部误判 FAIL，已回退并在源码注明它是
+   「ADR References 里必须出现的字面 token」。教训：**同名「路径常量」有两种语义**，改前先看用法
+   （`17-g1-ci-report.md` §4.3）。
+
+**实测确认的门控覆盖缺口（3 处，非推测；均为「注入后仍 exit 0」）**：
+
+| #   | 缺口                                                                      | 注入证据                           | 影响                                                                                |
+| --- | ------------------------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------- |
+| 1   | `tally-gaps` 只校验 **§1 索引表列**，小节正文维度不参与交叉校验           | 正文 `category:` 改词表外 → exit 0 | `#### GAP-NN` 正文与索引表可长期不一致而门禁全绿（`tally-debt`/`tally-risks` 同理） |
+| 2   | `tally-risks` 的「声明等级 ≠ 推导等级」只打印**不判定**                   | 索引行 `High → Critical` → exit 0  | §5.16 记录的 **5 处**既有偏离目前是**假绿灯**                                       |
+| 3   | `tally-risks` 用 `prob.replace(/\d.*/,'')` 取词，**括号内分值不参与解析** | `中 3 → 中 9` → exit 0             | 与 §0.2 定义（score = 概率 × 影响的数值乘积）脱节，score 一致性只覆盖索引列         |
+
+**本批不擅自把 #2/#3 改为阻塞**：那会让既有 5 处偏离立刻变红，等于由执行方替 **G-2** 下结论。
+**建议新开 GAP-057**（现有 GAP-056 只覆盖「行数是格式化敏感口径」，与本条「索引列与正文不交叉校验」
+是不同失效类）—— 是否新开、以及 #2/#3 的处置，判定权交 **G-2 的 G0 Gate 决策记录**。
+
+**同时如实保留的限制**：`ci.yml` **从未在 GitHub 上运行** → GAP-022 保持 `deferred` + `blocked-on`
+远端推送凭证，G-2 判定 G0 时**不得**把「CI 已建立」标 Passed；`lint`/`format:check` 仅覆盖
+`src/**`（`evidence/**.mjs`、`docs/**`、`*.py` 不在门禁内，本批靠派生链重跑间接兜底）；
+`.git-blame-ignore-revs` 仍需每 clone 手工启用（§5.13）。
 
 ## 6. 维护规则
 
@@ -340,3 +391,7 @@ M0 期间**唯一**一个会让两个门禁无法同时变绿的冲突，处置�
 2. `partial` 必须写明剩余项归到哪个批次，否则改标 `pending`。
 3. 本表的 WP/T0 名称列**不得改写**为自定义措辞（保持与 PLAN §6.3/§19 可 join）。
 4. 派生而非权威：本表引用登记册结论时一律给出文件路径，不复制 GAP 正文。
+5. **生成物禁止手工编辑**：凡由脚本产出的文件（`docs/specs/INDEX.md`、`evidence/**/derived/*`、
+   `docs/registers/migration-backlog.md` 等）需要补注时，**必须回写生成器**而非直接改产物 ——
+   自 G-1 起 CI 会重跑派生链并要求 `git diff` 为空，未回写的手工内容会在下一次重跑被静默删除
+   （本规则源于 §5.17 记录的第 2 条：F-5 曾手工补 2 行进 `INDEX.md`）。

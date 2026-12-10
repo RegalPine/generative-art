@@ -10,9 +10,17 @@
 // 退出码：0 = 全部通过；1 = 存在违规（违规明细必须打印，否则等于没校验）
 
 import { readdirSync, readFileSync, existsSync } from 'node:fs'
-import { join, basename } from 'node:path'
+import { join, basename, resolve, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const ADR_DIR = 'docs/adr'
+// 仓库根由脚本位置推导，避免 cwd 依赖：其余 6 个校验器已如此（`check-tracker.mjs:25`），
+// 而本脚本原先用相对路径 → 从非仓库根执行会报「目录不存在 docs/adr」（exit 1，虽不致假绿灯，
+// 但会让人误判 ADR 合规性）。G-1 一并修掉，见 wp-tracker.md §5.17。
+const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../..')
+const ADR_DIR = join(REPO, 'docs/adr')
+// ⚠ BASELINE **不是文件系统路径**，而是 ADR `References` 里必须出现的**字面 token**
+// （相对仓库根的引用前缀，用于检查「引用指向 docs/baseline/<date>/ 的具体文件:行」）
+// → 必须保持相对写法，改成绝对路径会让 16 份 ADR 全部误判 FAIL（G-1 实测踩到）。
 const BASELINE = 'docs/baseline/2026-12-09/'
 
 // GAQ-13-01 §4.3（docs/writing-block (99).md:220-267）的十五段标题

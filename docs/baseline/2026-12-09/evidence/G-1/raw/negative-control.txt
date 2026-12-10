@@ -1,0 +1,71 @@
+# G-1 阴性对照一手输出（18 例，RESULT: PASS）
+
+- 执行者 / 时间：M0 G-1 批次，2026-12-10（主工作树 HEAD=`5f5468f`）
+- 命令：`python3 docs/baseline/2026-12-09/evidence/G-1/derived/negative-control.py /private/tmp/g1neg`
+- 现场：detached worktree `/private/tmp/g1neg`（HEAD=`5f5468f`，`dist/` 由主树拷入供 `check-exports-artifacts` 消费）
+- 完整性：脚本自身退出码 0；每例注入后 `git checkout -- .` 还原，§4 复验工作树 `<clean>`
+- 口径：标记为 OK 的用例 = 18 例（§1 15 + §2 1 + §3 2）；期望被捕获 15 例（§1 12 + §2 1 + §3 2），已知不覆盖 3 例（§5 列出）
+  ⚠ 本行刻意不写方括号形式，避免 `grep -c` 统计一手输出时把头部说明算进用例数
+
+== 0) 注入前基线（全部应 exit 0）==
+  tally-gaps.mjs                   exit=0
+  tally-debt.mjs                   exit=0
+  tally-risks.mjs                  exit=0
+  tally-capability.mjs             exit=0
+  tally-adrs.mjs                   exit=0
+  check-exports-artifacts.mjs      exit=0
+
+== 1) 逐例注入 ==
+  [OK] tally-gaps: 删除 GAP-056 小节标题
+      期望=必须捕获 实际=exit 1（捕获） ｜ ✗ 自检未通过（见上）
+  [OK] tally-gaps: 索引行 category 改为词表外值
+      期望=必须捕获 实际=exit 1（捕获） ｜ ✗ 自检未通过（见上）
+  [OK] tally-gaps: 索引行 severity 改为词表外值
+      期望=必须捕获 实际=exit 1（捕获） ｜ ✗ 自检未通过（见上）
+  [OK] tally-gaps: 小节正文 category 改词表外（索引行不动）
+      期望=已知不覆盖 实际=exit 0（未捕获）
+  [OK] tally-debt: 删除 TD-018 小节标题
+      期望=必须捕获 实际=exit 1（捕获） ｜ ✗ 自检未通过（见上）
+  [OK] tally-debt: 正文删除 Severity 必填字段
+      期望=必须捕获 实际=exit 1（捕获） ｜ ✗ 自检未通过（见上）
+  [OK] tally-debt: 索引行偿还阶段改为 M9（越界）
+      期望=必须捕获 实际=exit 1（捕获） ｜ ✗ 自检未通过（见上）
+  [OK] tally-risks: 删除 RSK-IMP-020 小节标题
+      期望=必须捕获 实际=exit 1（捕获） ｜ ✗ 自检未通过（见上）
+  [OK] tally-risks: 索引行 score 与 概率×影响 不自洽
+      期望=必须捕获 实际=exit 1（捕获） ｜ ✗ 自检未通过（见上）
+  [OK] tally-risks: 索引行声明等级改错（High → Critical）
+      期望=已知不覆盖 实际=exit 0（未捕获）
+  [OK] tally-risks: 概率括号数值改错（中 3 → 中 9）
+      期望=已知不覆盖 实际=exit 0（未捕获）
+  [OK] tally-capability: 状态词改为词表外值
+      期望=必须捕获 实际=exit 1（捕获） ｜ ✗ 存在未归类行，§4 数字需复核
+  [OK] tally-adrs: Status 改为词表外值
+      期望=必须捕获 实际=exit 1（捕获） ｜ RESULT: FAIL
+  [OK] tally-adrs: 删除 `## 6. Decision` 十五段标题
+      期望=必须捕获 实际=exit 1（捕获） ｜ RESULT: FAIL
+  [OK] check-exports-artifacts: 注入幽灵 exports["./ghost"]
+      期望=必须捕获 实际=exit 1（捕获） ｜ ✗ exports × 产物一致性 FAIL（1 条）
+
+== 2) 新鲜度断言：改文档但不重跑派生链 ==
+  [OK] git diff --exit-code → exit=1（必须非 0）
+
+== 3) scan-* 的仓库根守卫（ROOT 解析错位必须 exit 2 而非静默产出空数据）==
+  [OK] scan-dependencies.mjs    伪仓库根下 exit=2（期望 2）｜['✗ 未找到 src/（cwd=/private/tmp/g1fake），采集口径不成立']
+  [OK] scan-spec-index.mjs      伪仓库根下 exit=2（期望 2）｜['✗ cwd=/private/tmp/g1fake 不是仓库根（缺 docs/ 或 package.json），拒绝写出空索引']
+
+== 4) 还原后复验（必须回到全绿且工作树干净）==
+  tally-gaps.mjs                   exit=0
+  tally-debt.mjs                   exit=0
+  tally-risks.mjs                  exit=0
+  tally-capability.mjs             exit=0
+  tally-adrs.mjs                   exit=0
+  check-exports-artifacts.mjs      exit=0
+  git status --short: '<clean>'
+
+== 5) 已知门禁覆盖缺口（本轮实测确认，非推测）==
+  1. tally-gaps: 小节正文 category 改词表外（索引行不动）
+  2. tally-risks: 索引行声明等级改错（High → Critical）
+  3. tally-risks: 概率括号数值改错（中 3 → 中 9）
+
+RESULT: PASS — 除上述已记录缺口外，全部注入均被门禁捕获
