@@ -16,12 +16,67 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased] — M3 Renderer 与输出一致性（端到端最小垂直切片 · 仅 Canvas2D，尚未发布）
+
+> 本切片把渲染执行收口到「**后端由配置驱动、命令顺序由 Execution Plan 权威决定、能力如实
+> 协商**」的最小可运行链路：`config.renderer → Renderer Registry/Factory（+ Selection Policy）
+→ 选定后端 → Canvas2D 按 plan 物化序消费 RenderScene → 输出`。真正推进 **GAP-005**（后端硬
+> 编码，`config.renderer` 被忽略），并为 GAP-004/031 补上「Canvas2D 真正执行计划」一环、顺手
+> 消除 **GAP-023**（全仓唯一 `any`）。**仅 Canvas2D 一条后端有运行/结构证据**；`'auto'` 恒解析为
+> Canvas2D，WebGL/WebGPU 仅显式 opt-in 且登记 `not-verified`——默认输出与 M1 逐字节一致。
+
+### Added
+
+- Renderer Registry / Factory `src/renderer/registry.ts`（M3-01）：后端 id → `capabilities`/
+  `factory`/`conformsThisSlice` 的注册表单例,`resolveRendererType`/`createRendererById` 收口后端
+  创建;内置 `canvas2d`（conformed）、`webgl`/`webgpu`（`conformsThisSlice:false`）。
+- Selection Policy `src/renderer/selection.ts`（M3-05）：`resolveSelection(requested, policy)`
+  支持 `preferred`（未验证后端如实回退 canvas2d）与 `strict`（未 conformed 目标禁止隐式降级、
+  返回结构化失败）;委托既有 `selector.ts`。
+- Capability bridge `src/renderer/capability-bridge.ts`（M3-06）：单点收敛两套
+  `RendererCapabilities`（运行时面 ↔ `render-graph` 契约面）互转 + `presetRequirementsFor` +
+  `negotiateForBackend`;不支持项如实降级、不伪装。
+- Canvas2D Plan Adapter `src/renderer/plan-adapter.ts`（M3-02）：`Canvas2DPlanAdapter implements
+RendererAdapter`（满足 M2 冻结契约）,以 `bind(plan, scene)` 绑定 + 同步快路径 `executePrepared`
+  按 `plan.stages` 物化序重排并委托被包裹的 `Canvas2DRenderer.render`;`execute()` 契约版无匹配
+  绑定时回填诚实的 `success:false`。
+- 最小 Conformance 框架 `src/renderer/conformance/`（M3-11）:纯数据一致性词表
+  （`ConformanceCase`/`Tolerance`/`BackendConformanceRecord` + `M3_CONFORMANCE_REGISTRY`）+
+  node 层运行证据 `canvas2d.conformance.test.ts`（录制式假 2D ctx 驱动全生命周期:契约完整性、
+  计划序权威、逐层 style/zIndex == legacy `flow`（M1 等价复现）、capability 诚实、二次执行
+  ctx 调用序全等）。WebGL/WebGPU 以 `not-verified` 显式登记,不谎报像素证据。
+
+### Changed
+
+- **GAP-005**：`src/core/runtime.ts:212` 的 `new Canvas2DRenderer()` 硬编码改为经
+  `resolveSelection` + `createRendererById` 解析,`config.renderer` 首次生效;`core/types.ts` 的
+  `renderer` 字段 JSDoc 从「当前忽略」更新为「M3 起生效但本切片仍解析 Canvas2D」。
+- **GAP-004/031**：`canvas2d.ts` 依 `RenderScene.ordered` 门跳过每帧 `[...layers].sort(zIndex)`
+  （计划序权威）,`render-bridge.ts` 在传入 `orderedNodeIds` 时置 `ordered=true`;legacy/未排序路径
+  原样 sort（零回归）。
+- `capabilities.ts` 的 `detectBestRenderer()` 结果模块级记忆化（一次探测替代每次建元素取上下文）,
+  行为不变（node 仍返回 `'canvas2d'`）。
+
+### Fixed
+
+- **GAP-023**：`RenderScene` 声明 `background?: { colors?: string[]; angle?: number }`,
+  `canvas2d.ts:85` 的 `(scene as any).background` 类型化读取,全仓生产 `as any` 计数 1→0。
+
+### 未纳入本切片（延后）
+
+- M3-03/04（WebGL/WebGPU 接线）、M3-07（资源生命周期 / Context Lost）、M3-08（帧调度重构）、
+  M3-09（输出与色彩空间全量）、M3-10（诊断 / Profiling）、TD-002 性能实测（typed 缓冲 / 合批 /
+  `OffscreenCanvas` / dirty-rect / sample 缓存 / 缩放 hoist，随门禁禁入 + node 无法诚实度量,推迟
+  M5）、浏览器像素 / 帧耗时 E4 运行证据（待授权）。
+
+---
+
 ## [Unreleased] — M2 Scene 与 Render Graph（端到端最小垂直切片 · 仅 flow，尚未发布）
 
 > 本切片建立「Scene Model 表达结构语义、Render Graph 表达渲染执行依赖」的双层模型,并用
 > **flow 一条链路端到端走通**:`语义 Stage 输出 → 类型化 SceneModel → Scene Graph → Snapshot
-> → Transform/Bounds → Render Graph 编译 → Validation → Execution Plan →(桥接)renderer
-> RenderScene → 既有 Canvas2D`。真正闭合 **GAP-003**(`drawCommands` 从公共 `Scene` 移除),
+→ Transform/Bounds → Render Graph 编译 → Validation → Execution Plan →(桥接)renderer
+RenderScene → 既有 Canvas2D`。真正闭合 **GAP-003**(`drawCommands` 从公共 `Scene` 移除),
 > 推进 GAP-004/031。Canvas2D 逐字节不动;其余 59 preset 仍走 legacy `buildScene` switch。
 > 依据 `ADR-IMP-016`(Option B→A)。
 
@@ -33,8 +88,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Scene Graph `src/scene/scene-graph.ts` + `dag.ts`:父子双向索引、确定性遍历、单根/id 唯一/
   悬空引用/**非法循环检测**。
 - Snapshot 与 Transaction `src/scene/scene-snapshot.ts` + `scene-transaction.ts`:`Object.freeze`
-  + 结构共享的深度不可变快照(`contentHash = hashOf(nodes)`)、copy-on-write 原子提交/回滚、
-  revision 单调(失败与回滚不增 revision、旧快照引用不变)。
+  - 结构共享的深度不可变快照(`contentHash = hashOf(nodes)`)、copy-on-write 原子提交/回滚、
+    revision 单调(失败与回滚不增 revision、旧快照引用不变)。
 - Transform 与 Bounds `src/scene/scene-transform.ts` + `scene-bounds.ts`:世界矩阵
   `world = compose(parent.world, node.local)` 按内容哈希缓存(同 revision 内未变节点零重算)、
   节点 AABB 沿树上并、local↔world↔NDC 坐标转换(修每帧重算根因)。
@@ -68,7 +123,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `scene/math-scene-builders.ts` 输出重指向 `RenderScene`(**运行时行为逐字节不变**)。
 - **`flow` 现走 Render Graph 编译链**:`runtime.ts` 的 `rebuild()` 对白名单 preset 走
   `buildSceneModelViaPipeline → Snapshot → compileRenderGraph → validateRenderGraph →
-  buildExecutionPlan → toRenderScene`;`currentScene` 直接是 renderer `RenderScene`(去除对
+buildExecutionPlan → toRenderScene`;`currentScene` 直接是 renderer `RenderScene`(去除对
   core `Scene.drawCommands` 的 `as unknown` 缝合)。默认 flow 输出 == M1(护栏:
   `semantic-e2e.test.ts` (d) + `render-bridge.test.ts` parity)。
 - GAQ-13-09 豁免说明:被移除字段的宿主 `Scene` 原已标 `@experimental / to-be-replaced-in-M2`
@@ -104,7 +159,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `deriveStageSeed`；类型 `SemanticParameters`/`SemanticLayerId`/`StageContext`/`StageResult`/
   `SemanticStage`/`PipelineMode` + 六层 `*StageOutput`。零删除；快照 type-only 差 144 → 156。
 - 测试：`domain`/`pipeline`/`equivalence`/六层 `stages`/`semantic-e2e`（flow 端到端单调性 + 确定性
-  + 与 legacy 结构等价）。
+  - 与 legacy 结构等价）。
 
 ### Changed
 
@@ -175,6 +230,7 @@ M0 的目标是「可信基线 + 冻结决策」，**零运行时行为变更**�
 ### Added
 
 #### WebGPU Renderer (Sprint 18)
+
 - `WebGPURenderer` — GPU-accelerated renderer using WebGPU API
 - WGSL shader modules (vertex + fragment)
 - WebGPU render pipeline with interleaved vertex buffers
@@ -184,6 +240,7 @@ M0 的目标是「可信基线 + 冻结决策」，**零运行时行为变更**�
 - `selectRendererAsync()` — async renderer selection with WebGPU support
 
 #### Parallel Computation + Worker (Sprint 19)
+
 - `WorkerManager` — Web Worker pool with request/response correlation
 - Worker protocol with Transferable Objects for zero-copy data transfer
 - `computeFieldInWorker()` — offload field computation to worker thread
@@ -192,6 +249,7 @@ M0 的目标是「可信基线 + 冻结决策」，**零运行时行为变更**�
 - `isOffscreenCanvasAvailable()` detection
 
 #### Advanced Compositing + Web Component (Sprint 20)
+
 - Multi-pass compositing pipeline (`CompositePipeline`)
 - Composite operations: over / in / out / atop / xor / plus
 - Post-processing pipeline: bloom, DOF, vignette, chromatic-aberration, film-grain, color-grade
@@ -200,6 +258,7 @@ M0 的目标是「可信基线 + 冻结决策」，**零运行时行为变更**�
 - `registerWebComponent()` / `isWebComponentRegistered()` utilities
 
 #### Tools + Ecosystem (Sprint 21)
+
 - `PerfPanel` — real-time performance monitoring overlay (FPS, draw calls, tier)
 - `validatePresetJSON()` / `validatePresetObject()` — preset validation tools
 - `PresetLoader` — marketplace preset loading with cache
@@ -207,6 +266,7 @@ M0 的目标是「可信基线 + 冻结决策」，**零运行时行为变更**�
 - Preset search, download, publish protocol types
 
 ### Changed
+
 - Renderer selector now supports WebGPU → WebGL → Canvas2D fallback chain
 - `selectRendererAsync()` added alongside sync `selectRenderer()`
 - `@webgpu/types` added as devDependency
@@ -221,6 +281,7 @@ M0 的目标是「可信基线 + 冻结决策」，**零运行时行为变更**�
 ### Added
 
 #### Core Architecture (P0 — Sprint 0~9)
+
 - Six-layer semantic model: Geometry → Field → Composition → Motion → Material → Renderer
 - `createGenerativeArt()` — main entry point
 - Seed-based deterministic generation (`createSeed()`)
@@ -230,6 +291,7 @@ M0 的目标是「可信基线 + 冻结决策」，**零运行时行为变更**�
 - Math utilities (vec2 operations, lerp, clamp, smoothstep)
 
 #### Geometry Layer
+
 - `CurveGeometry` — unified curve interface with arc-length parameterization
 - `Polyline` — piecewise linear curves
 - `QuadraticBezier` / `CubicBezier` — Bézier curves
@@ -241,6 +303,7 @@ M0 的目标是「可信基线 + 冻结决策」，**零运行时行为变更**�
 - Transform matrix utilities (translate, rotate, scale, compose)
 
 #### Field Layer
+
 - `ScalarField` / `VectorField` interfaces
 - `createSimplexNoise()` — seed-driven 2D/3D simplex noise
 - `createFractalNoise()` — multi-octave fractal noise
@@ -257,6 +320,7 @@ M0 的目标是「可信基线 + 冻结决策」，**零运行时行为变更**�
 - `DomainWarpField` — dual-layer coordinate warping
 
 #### Composition Layer
+
 - 12 distribution algorithms: Uniform, Random, Radial, Flow, Poisson Disk, Spiral, Cluster, Edge, Center, Golden, Organic, Grid
 - `applyNegativeSpace()` — protected region filtering
 - `applySymmetry()` — 5 symmetry modes (horizontal, vertical, radial, rotational, mirror)
@@ -265,12 +329,14 @@ M0 的目标是「可信基线 + 冻结决策」，**零运行时行为变更**�
 - `applyRhythm()` — 5 rhythm patterns
 
 #### Motion Layer
+
 - 9 motion types: Flow, Drift, Wave, Breathing, Orbit, Pulse, Rotation, Parallax, Morph
 - `MotionComposer` — priority + weight-based motion blending
 - `ReducedMotion` — accessibility wrapper with energy reduction
 - `prefersReducedMotion()` — browser preference detection
 
 #### Material Layer
+
 - OKLab color space for perceptually uniform interpolation
 - `parseHexColor()` / `parseCSSColor()` — color parsing
 - `resolveMaterial()` — semantic → material resolution
@@ -279,6 +345,7 @@ M0 的目标是「可信基线 + 冻结决策」，**零运行时行为变更**�
 - 16 blend modes with Canvas2D composite operation mapping
 
 #### Renderer Layer
+
 - `Canvas2DRenderer` — Canvas 2D rendering
 - `WebGLRenderer` — WebGL 1.0 rendering with shader pipeline
 - `WebGPURenderer` — WebGPU rendering (v2.0)
@@ -287,6 +354,7 @@ M0 的目标是「可信基线 + 冻结决策」，**零运行时行为变更**�
 - DPR management
 
 #### Preset System
+
 - 8 built-in presets: Flow, Aurora, Wave, Ribbon, Organic, Orbital, Mesh, Atmosphere
 - Version management (parse, compare, satisfy, bump)
 - Preset validation with error/warning reporting
@@ -294,23 +362,27 @@ M0 的目标是「可信基线 + 冻结决策」，**零运行时行为变更**�
 - Preset capability negotiation
 
 #### CSS Integration
+
 - CSS variable parsing → semantic config
 - CSS observer for live variable changes
 - Semantic → CSS variable conversion
 - Responsive breakpoints (mobile, tablet, desktop, large)
 
 #### Plugin System
+
 - `Plugin` contract with `install(PluginContext)`
 - `pluginRegistry` — install/uninstall/list plugins
 - Register custom geometry, field, motion, material, preset
 
 #### Framework Adapters
+
 - React adapter pattern (`createCanvasAdapter()`)
 - Vue adapter pattern (`createVueAdapter()`)
 - Auto-init from DOM data attributes (`autoInit()`)
 - Web Component `<generative-art>` (`GenerativeArtElement`)
 
 #### Performance System
+
 - 4-tier performance model (0=low → 3=maximum)
 - Device detection (mobile/tablet/desktop, WebGL/WebGPU, memory, cores)
 - `FPSMonitor` — real-time frame rate tracking

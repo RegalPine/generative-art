@@ -209,7 +209,7 @@ RESULT: PASS
 | ID | 标题 | 严重性 / 优先级 | 映射 WP | 依赖 GAP | 验收条件 | 规模 |
 | --- | --- | --- | --- | --- | --- | --- |
 | GAP-005 | Renderer 后端硬编码，renderer 配置声明未实现。 | High / P0 | M3-01、M3-05、M3-06。 | — | 4 个取值全部有运行证据，或（若 M3 前不做）types.ts JSDoc + README + docs/specs/KNOWN-ISSUES.md 三处一致声明「当前忽略」。M0 已完成 JSDoc 侧。 | M |
-| GAP-023 | canvas2d.ts:85 读未声明的 Scene.background（全仓唯一 any）。 | High / P1 | M3-09（输出与色彩空间）+ M2-01。 | — | Scene.background 正式声明且 grep "as any" src = 0。 | M |
+| GAP-023 | canvas2d.ts:85 读未声明的 Scene.background（全仓唯一 any）。 | High / P1 | M3-09（输出与色彩空间）+ M2-01。 | — | Scene.background 正式声明且 grep "as any" src = 0。 | —（M0 已闭环） |
 | GAP-045 | D-1 ctx 方法清单为能力超集，4 场景仅触达 10/14。 | Medium / P2 | M3-02、M3-11。 | — | 场景集扩含渐变与闭合路径且各分支均有指标。 | S |
 
 ### 3.4 M4 Worker 与资源管理（G4） —— 1 条

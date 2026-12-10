@@ -4,14 +4,8 @@
     "files": 27,
     "lines": 3934,
     "exportedSymbolNames": 197,
-    "deps": [
-      "geometry",
-      "material",
-      "render-graph"
-    ],
-    "barrels": [
-      "src/renderer/index.ts"
-    ],
+    "deps": ["geometry", "material", "render-graph"],
+    "barrels": ["src/renderer/index.ts"],
     "importedByFiles": 7
   },
   {
@@ -19,13 +13,8 @@
     "files": 13,
     "lines": 2456,
     "exportedSymbolNames": 116,
-    "deps": [
-      "core",
-      "domain"
-    ],
-    "barrels": [
-      "src/geometry/index.ts"
-    ],
+    "deps": ["core", "domain"],
+    "barrels": ["src/geometry/index.ts"],
     "importedByFiles": 31
   },
   {
@@ -52,16 +41,8 @@
     "files": 8,
     "lines": 1759,
     "exportedSymbolNames": 120,
-    "deps": [
-      "composition",
-      "geometry",
-      "material",
-      "motion",
-      "renderer"
-    ],
-    "barrels": [
-      "src/preset/index.ts"
-    ],
+    "deps": ["composition", "geometry", "material", "motion", "renderer"],
+    "barrels": ["src/preset/index.ts"],
     "importedByFiles": 8
   },
   {
@@ -69,14 +50,8 @@
     "files": 8,
     "lines": 1552,
     "exportedSymbolNames": 80,
-    "deps": [
-      "core",
-      "domain",
-      "geometry"
-    ],
-    "barrels": [
-      "src/field/index.ts"
-    ],
+    "deps": ["core", "domain", "geometry"],
+    "barrels": ["src/field/index.ts"],
     "importedByFiles": 5
   },
   {
@@ -84,17 +59,8 @@
     "files": 8,
     "lines": 1380,
     "exportedSymbolNames": 52,
-    "deps": [
-      "domain",
-      "geometry",
-      "preset",
-      "render-graph",
-      "renderer",
-      "scene"
-    ],
-    "barrels": [
-      "src/core/index.ts"
-    ],
+    "deps": ["domain", "geometry", "preset", "render-graph", "renderer", "scene"],
+    "barrels": ["src/core/index.ts"],
     "importedByFiles": 21
   },
   {
@@ -102,15 +68,8 @@
     "files": 7,
     "lines": 1217,
     "exportedSymbolNames": 85,
-    "deps": [
-      "core",
-      "domain",
-      "field",
-      "geometry"
-    ],
-    "barrels": [
-      "src/composition/index.ts"
-    ],
+    "deps": ["core", "domain", "field", "geometry"],
+    "barrels": ["src/composition/index.ts"],
     "importedByFiles": 3
   },
   {
@@ -118,14 +77,8 @@
     "files": 7,
     "lines": 955,
     "exportedSymbolNames": 75,
-    "deps": [
-      "geometry",
-      "pipeline",
-      "scene"
-    ],
-    "barrels": [
-      "src/render-graph/index.ts"
-    ],
+    "deps": ["geometry", "pipeline", "scene"],
+    "barrels": ["src/render-graph/index.ts"],
     "importedByFiles": 4
   },
   {
@@ -133,15 +86,8 @@
     "files": 8,
     "lines": 803,
     "exportedSymbolNames": 83,
-    "deps": [
-      "color",
-      "core",
-      "domain",
-      "geometry"
-    ],
-    "barrels": [
-      "src/material/index.ts"
-    ],
+    "deps": ["color", "core", "domain", "geometry"],
+    "barrels": ["src/material/index.ts"],
     "importedByFiles": 10
   },
   {
@@ -149,10 +95,7 @@
     "files": 2,
     "lines": 801,
     "exportedSymbolNames": 20,
-    "deps": [
-      "core",
-      "renderer"
-    ],
+    "deps": ["core", "renderer"],
     "barrels": [],
     "importedByFiles": 0
   },
@@ -161,14 +104,8 @@
     "files": 5,
     "lines": 640,
     "exportedSymbolNames": 40,
-    "deps": [
-      "domain",
-      "field",
-      "geometry"
-    ],
-    "barrels": [
-      "src/motion/index.ts"
-    ],
+    "deps": ["domain", "field", "geometry"],
+    "barrels": ["src/motion/index.ts"],
     "importedByFiles": 3
   },
   {
@@ -177,9 +114,7 @@
     "lines": 620,
     "exportedSymbolNames": 48,
     "deps": [],
-    "barrels": [
-      "src/worker/index.ts"
-    ],
+    "barrels": ["src/worker/index.ts"],
     "importedByFiles": 1
   },
   {
@@ -188,9 +123,7 @@
     "lines": 522,
     "exportedSymbolNames": 36,
     "deps": [],
-    "barrels": [
-      "src/performance/index.ts"
-    ],
+    "barrels": ["src/performance/index.ts"],
     "importedByFiles": 2
   },
   {
@@ -227,10 +160,7 @@
     "files": 5,
     "lines": 455,
     "exportedSymbolNames": 31,
-    "deps": [
-      "core",
-      "css"
-    ],
+    "deps": ["core", "css"],
     "barrels": [
       "src/adapter/auto/index.ts",
       "src/adapter/index.ts",
@@ -245,12 +175,8 @@
     "files": 4,
     "lines": 403,
     "exportedSymbolNames": 24,
-    "deps": [
-      "domain"
-    ],
-    "barrels": [
-      "src/pipeline/index.ts"
-    ],
+    "deps": ["domain"],
+    "barrels": ["src/pipeline/index.ts"],
     "importedByFiles": 8
   },
   {
@@ -259,9 +185,7 @@
     "lines": 386,
     "exportedSymbolNames": 52,
     "deps": [],
-    "barrels": [
-      "src/domain/index.ts"
-    ],
+    "barrels": ["src/domain/index.ts"],
     "importedByFiles": 18
   },
   {
@@ -269,10 +193,7 @@
     "files": 3,
     "lines": 273,
     "exportedSymbolNames": 20,
-    "deps": [
-      "performance",
-      "preset"
-    ],
+    "deps": ["performance", "preset"],
     "barrels": [
       "src/tools/index.ts",
       "src/tools/perf-panel/index.ts",
@@ -285,12 +206,8 @@
     "files": 3,
     "lines": 230,
     "exportedSymbolNames": 18,
-    "deps": [
-      "core"
-    ],
-    "barrels": [
-      "src/css/index.ts"
-    ],
+    "deps": ["core"],
+    "barrels": ["src/css/index.ts"],
     "importedByFiles": 2
   },
   {
@@ -298,13 +215,8 @@
     "files": 4,
     "lines": 226,
     "exportedSymbolNames": 26,
-    "deps": [
-      "geometry",
-      "preset"
-    ],
-    "barrels": [
-      "src/plugin/index.ts"
-    ],
+    "deps": ["geometry", "preset"],
+    "barrels": ["src/plugin/index.ts"],
     "importedByFiles": 1
   },
   {
@@ -312,12 +224,8 @@
     "files": 1,
     "lines": 177,
     "exportedSymbolNames": 8,
-    "deps": [
-      "preset"
-    ],
-    "barrels": [
-      "src/marketplace/index.ts"
-    ],
+    "deps": ["preset"],
+    "barrels": ["src/marketplace/index.ts"],
     "importedByFiles": 1
   },
   {
@@ -325,13 +233,8 @@
     "files": 3,
     "lines": 83,
     "exportedSymbolNames": 12,
-    "deps": [
-      "domain",
-      "material"
-    ],
-    "barrels": [
-      "src/color/index.ts"
-    ],
+    "deps": ["domain", "material"],
+    "barrels": ["src/color/index.ts"],
     "importedByFiles": 2
   }
 ]

@@ -37,28 +37,28 @@
 
 ## 1. 索引表（20 条）
 
-| Debt ID | 标题（缩写）                                      | 类型               | 等级     | 影响模块（实测）                        | 偿还阶段      | 关联 GAP                  | 关联 RSK |
-| ------- | ------------------------------------------------- | ------------------ | -------- | --------------------------------------- | ------------- | ------------------------- | -------- |
-| TD-001  | `runtime.ts` 单文件承担 4 类职责 + 60 分支 switch | Runtime Debt       | Critical | `core/runtime.ts` 609 行 / 60 分支      | M1-15         | GAP-001、GAP-007          | 003、019 |
-| TD-002  | 每帧重采样 + 重复坐标缩放 + 每帧 layer sort       | Performance Debt   | High     | `renderer/canvas2d.ts` 368 行           | M3            | GAP-004、GAP-031          | 022、023 |
-| TD-003  | 场景构建器与 preset 数据脱钩（无随机源）          | Domain Debt        | High     | `scene/math-scene-builders.ts` 785 行   | M2            | GAP-040、GAP-047          | 001、019 |
-| TD-004  | 契约无 `implements` + 语义类型 4 份重复定义       | API Debt           | High     | `preset/`、`core/types.ts`              | M1-01         | GAP-011、GAP-012、GAP-025 | 018、016 |
-| TD-005  | 12 个零引用 barrel 文件且内容已漂移               | Maintenance Debt   | Medium   | 12 × `index.ts`                         | M1-02         | GAP-026                   | 016      |
-| TD-006  | 8 个整目录 4,985 行（30.4%，格式化后 5,019 / 29.1%，见 GAP-056）从未接入运行时        | Architecture Debt  | High     | `field`/`composition`/`worker`/…        | M2～M5        | GAP-013、GAP-014、GAP-050 | 001、007 |
-| TD-007  | 测试仅 node 环境，无浏览器 / 契约 / 集成层        | Test Debt          | High     | `vitest.config.ts`（environment: node） | M7            | GAP-015                   | 013、022 |
-| TD-008  | 墙钟断言位于默认 `npm test`，门禁不稳定           | Test Debt          | Medium   | `src/benchmarks/perf.bench.test.ts`     | M0-13 / M7-08 | GAP-028                   | 013      |
-| TD-009  | 规范无索引 + 断链 + 命名混乱 + 重复文件           | Documentation Debt | Medium   | `docs/` 110 md / 109 id                 | M0-09（F-2）  | GAP-021、GAP-035          | 012      |
-| TD-010  | 无 CI/CD、无发布流水线                            | Maintenance Debt   | High     | `.github/`（不存在）                    | M0-13（G-1）  | GAP-022                   | 015      |
-| TD-011  | `Scene`/`ArtCurve` 含闭包，不可结构化克隆         | Concurrency Debt   | High     | `core/types.ts`、`geometry`             | M2-09         | GAP-030                   | 007      |
-| TD-012  | 默认 `seed = Date.now()`，默认路径不可复现        | Domain Debt        | High     | `core/config.ts`                        | M1-01         | GAP-033                   | 011      |
-| TD-013  | 发布类型声明不可被消费者独立编译                  | Maintenance Debt   | High     | `dist/*.d.ts`、`@webgpu/types`          | M8-02/03      | GAP-042、GAP-043          | 015      |
-| TD-014  | 导出面稳定性标注覆盖率仅 1.1%                     | API Debt           | Medium   | 376 导出 / 4 `@experimental`            | M1-01/02      | GAP-053                   | 016      |
-| TD-015  | 视觉质量评价体系完全缺失                          | Test Debt          | Medium   | 无对应模块                              | M5 / M7       | GAP-020、GAP-016          | 011      |
-| TD-016  | `css/` 无规范条目、`marketplace/` 无实现支撑      | Documentation Debt | Medium   | `css/` 228 行、`marketplace/` 176 行    | M1            | GAP-051、GAP-050          | 012      |
-| TD-017  | 依赖方向违规 4 条 + `core ↔ geometry` 运行时环    | Architecture Debt  | High     | `scene`/`css`/`renderer`/`geometry`     | M1            | GAP-036、GAP-049          | 003      |
-| TD-018  | 依赖漏洞审计在当前 registry 下不可执行            | Security Debt      | Medium   | `package-lock.json`、npmmirror          | M0-13 / M8-04 | GAP-022                   | 014      |
-| TD-019  | Legacy builder 迁移残留（flow 已走 pipeline，59 preset 仍 switch） | Architecture Debt | Medium | `src/core/runtime.ts`、`src/scene/semantic-scene.ts` | M1-15 | GAP-008、GAP-001 | 003 |
-| TD-020  | Pattern/Layout/Color 契约名 ↔ field/composition/material 目录名映射 | Domain Debt | Low | `src/field`、`src/composition`、`src/color` | M8-06 | GAP-008 | 003 |
+| Debt ID | 标题（缩写）                                                                   | 类型               | 等级     | 影响模块（实测）                                     | 偿还阶段      | 关联 GAP                  | 关联 RSK |
+| ------- | ------------------------------------------------------------------------------ | ------------------ | -------- | ---------------------------------------------------- | ------------- | ------------------------- | -------- |
+| TD-001  | `runtime.ts` 单文件承担 4 类职责 + 60 分支 switch                              | Runtime Debt       | Critical | `core/runtime.ts` 609 行 / 60 分支                   | M1-15         | GAP-001、GAP-007          | 003、019 |
+| TD-002  | 每帧重采样 + 重复坐标缩放 + 每帧 layer sort                                    | Performance Debt   | High     | `renderer/canvas2d.ts` 368 行                        | M3            | GAP-004、GAP-031          | 022、023 |
+| TD-003  | 场景构建器与 preset 数据脱钩（无随机源）                                       | Domain Debt        | High     | `scene/math-scene-builders.ts` 785 行                | M2            | GAP-040、GAP-047          | 001、019 |
+| TD-004  | 契约无 `implements` + 语义类型 4 份重复定义                                    | API Debt           | High     | `preset/`、`core/types.ts`                           | M1-01         | GAP-011、GAP-012、GAP-025 | 018、016 |
+| TD-005  | 12 个零引用 barrel 文件且内容已漂移                                            | Maintenance Debt   | Medium   | 12 × `index.ts`                                      | M1-02         | GAP-026                   | 016      |
+| TD-006  | 8 个整目录 4,985 行（30.4%，格式化后 5,019 / 29.1%，见 GAP-056）从未接入运行时 | Architecture Debt  | High     | `field`/`composition`/`worker`/…                     | M2～M5        | GAP-013、GAP-014、GAP-050 | 001、007 |
+| TD-007  | 测试仅 node 环境，无浏览器 / 契约 / 集成层                                     | Test Debt          | High     | `vitest.config.ts`（environment: node）              | M7            | GAP-015                   | 013、022 |
+| TD-008  | 墙钟断言位于默认 `npm test`，门禁不稳定                                        | Test Debt          | Medium   | `src/benchmarks/perf.bench.test.ts`                  | M0-13 / M7-08 | GAP-028                   | 013      |
+| TD-009  | 规范无索引 + 断链 + 命名混乱 + 重复文件                                        | Documentation Debt | Medium   | `docs/` 110 md / 109 id                              | M0-09（F-2）  | GAP-021、GAP-035          | 012      |
+| TD-010  | 无 CI/CD、无发布流水线                                                         | Maintenance Debt   | High     | `.github/`（不存在）                                 | M0-13（G-1）  | GAP-022                   | 015      |
+| TD-011  | `Scene`/`ArtCurve` 含闭包，不可结构化克隆                                      | Concurrency Debt   | High     | `core/types.ts`、`geometry`                          | M2-09         | GAP-030                   | 007      |
+| TD-012  | 默认 `seed = Date.now()`，默认路径不可复现                                     | Domain Debt        | High     | `core/config.ts`                                     | M1-01         | GAP-033                   | 011      |
+| TD-013  | 发布类型声明不可被消费者独立编译                                               | Maintenance Debt   | High     | `dist/*.d.ts`、`@webgpu/types`                       | M8-02/03      | GAP-042、GAP-043          | 015      |
+| TD-014  | 导出面稳定性标注覆盖率仅 1.1%                                                  | API Debt           | Medium   | 376 导出 / 4 `@experimental`                         | M1-01/02      | GAP-053                   | 016      |
+| TD-015  | 视觉质量评价体系完全缺失                                                       | Test Debt          | Medium   | 无对应模块                                           | M5 / M7       | GAP-020、GAP-016          | 011      |
+| TD-016  | `css/` 无规范条目、`marketplace/` 无实现支撑                                   | Documentation Debt | Medium   | `css/` 228 行、`marketplace/` 176 行                 | M1            | GAP-051、GAP-050          | 012      |
+| TD-017  | 依赖方向违规 4 条 + `core ↔ geometry` 运行时环                                 | Architecture Debt  | High     | `scene`/`css`/`renderer`/`geometry`                  | M1            | GAP-036、GAP-049          | 003      |
+| TD-018  | 依赖漏洞审计在当前 registry 下不可执行                                         | Security Debt      | Medium   | `package-lock.json`、npmmirror                       | M0-13 / M8-04 | GAP-022                   | 014      |
+| TD-019  | Legacy builder 迁移残留（flow 已走 pipeline，59 preset 仍 switch）             | Architecture Debt  | Medium   | `src/core/runtime.ts`、`src/scene/semantic-scene.ts` | M1-15         | GAP-008、GAP-001          | 003      |
+| TD-020  | Pattern/Layout/Color 契约名 ↔ field/composition/material 目录名映射            | Domain Debt        | Low      | `src/field`、`src/composition`、`src/color`          | M8-06         | GAP-008                   | 003      |
 
 > **`Rendering Debt` 与 `Capacity` 类目的处理**：§9.1 的 `Rendering Debt`（后端一致性 / 资源问题）
 > 在 M0 没有可登记的实例 —— 只有 1 个后端接入运行时，跨后端一致性与 GPU 资源面**尚不存在**
@@ -129,6 +129,12 @@
   `src/render-graph/compile.ts` 把合成顺序**一次性物化**为有序 `RenderPass.commandIds`
   （替代 `canvas2d.ts:88` 的每帧 `sort`）。但 Canvas2D **尚未**消费 Execution Plan（后端接线
   留 M3-02），浏览器帧耗时收益须按 RSK-IMP-022 边界在 M3 实测，故偿还阶段维持 **M3** 不变。
+- **M3-02 进度**：分量 ③（每帧 layer sort）随 Canvas2D 消费 Execution Plan **结构消除**——
+  `render-bridge` 产出 `ordered` 场景，`canvas2d.ts:88` 改 `scene.ordered ? scene.layers : [...].sort(...)`，
+  flow 路径每帧 `sort` 调用降为 0（`render-path.baseline` observe-only 记录，不设阈值）。
+  分量 ①（`sample(300)` 缓存）、②（`points.map` 缩放 hoist）及 typed 缓冲 / 合批 / `OffscreenCanvas`
+  **显式推迟 M5**：node 环境无法诚实度量帧收益（RSK-IMP-022），且 `check-forbidden.mjs` 无阶段感知
+  禁入这些构造（用户已选「不改门禁、暂缓优化」）。偿还阶段维持 **M3** 不变（仅分量③已偿还）。
 
 #### TD-003 — 场景构建器与 preset 数据脱钩（52 个 builder 无随机源）
 

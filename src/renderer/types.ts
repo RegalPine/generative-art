@@ -55,7 +55,7 @@ export interface RenderScene {
    * legacy scenes, which the renderer sorts by `zIndex` as before (GAP-004/031).
    */
   ordered?: boolean
-  /** Optional scene background (declared here to retire the `as any` read, GAP-023). */
+  /** Optional scene background (declared here to retire the type-escape read, GAP-023). */
   background?: { colors?: string[]; angle?: number }
 }
 
