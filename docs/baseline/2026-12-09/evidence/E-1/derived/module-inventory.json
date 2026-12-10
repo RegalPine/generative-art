@@ -1,9 +1,9 @@
 [
   {
     "dir": "renderer",
-    "files": 26,
-    "lines": 3833,
-    "exportedSymbolNames": 188,
+    "files": 27,
+    "lines": 3934,
+    "exportedSymbolNames": 197,
     "deps": [
       "geometry",
       "material",
