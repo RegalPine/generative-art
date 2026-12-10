@@ -468,4 +468,43 @@ createMockMarketplaceAPI(): MarketplaceAPI
 |--------|-------------|
 | `@regalpine/generative-art` | Main package (all exports) |
 | `@regalpine/generative-art/auto` | Auto-init (tree-shakeable) |
-| `@regalpine/generative-art/styles.css` | Default CSS |
+
+> 当前 `package.json#exports` 只声明 `.` 与 `./auto` 两个入口（与 `check-exports-artifacts.mjs`
+> 报的 `subpath=2` 一致）。`./styles.css` **未**在 exports 中声明，也**不**随包发布 —— 引用它会解析失败
+> （历史声明见 GAP-009，已 `resolved`）。样式随主入口内联，无独立 CSS 子路径。
+
+---
+
+## Public API & Compatibility Governance（M8-04）
+
+本包的公共 API 契约由**可执行快照**权威定义，不是自由文本：
+
+- **`src/public-api.snapshot.test.ts`** 锁定 `src/index.ts` 的导出名集合 ——
+  **175 项 type-only 快照** + **两张 inline snapshot**（导出名清单）。任何导出增删/改名都会使其变红。
+- 因此**「API 变更」在物理上无法静默发生**：滚动快照 = 一次显式的、需在 commit/PR 里论证的评审动作。
+  「API Diff = 空集」本身即是一项可核验的交付成果（见 CHANGELOG M8-04 节）。
+
+### 兼容性策略（Semantic Versioning）
+
+遵循 [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html)：
+
+| 变更类型 | 版本位 | 快照影响 | 处置 |
+|----------|--------|----------|------|
+| Bug fix / 内部重构（导出集合不变） | PATCH `x.y.Z` | 无 | 常规；`check-dist-ast-equivalence` 守运行时等价 |
+| 新增向后兼容导出（`export` 新符号） | MINOR `x.Y.0` | 滚动 175 快照 +1 | 强制评审：新符号必须进快照并说明稳定性 |
+| 破坏性变更（删/改导出名、改签名语义、改默认值） | MAJOR `X.0.0` | 滚动快照 | **需 ADR + 弃用流程**；默认值类属破坏性契约变更（如 seed）由用户裁定 |
+
+`0.y.z` 阶段（当前 `0.1.0`，**从未发布 registry**）MINOR/MAJOR 边界从宽，但快照门不变。
+
+### 弃用流程（Deprecation）
+
+破坏性移除**不得**一次删除，按下述顺序：
+
+1. **标记**：旧导出加 `@deprecated` JSDoc，指明替代路径与目标移除版本；**不**从快照删除（保持集合不变）。
+2. **过渡期**：至少跨 **一个 MINOR** 保留旧路径，运行期可发一次性告警（不抛错，避免破坏 byte-for-byte 等价）。
+3. **移除**：到达承诺版本后，随 MAJOR 从快照删除，并在 CHANGELOG 的 `Removed` 段落列明。
+4. **留痕**：弃用/移除都必须在 `CHANGELOG.md` 与相关 `docs/adr/ADR-IMP-*.md` 双登记；
+   `docs/registers/capability-matrix.md` 的对应 GAQ 条目状态同步。
+
+> 纪律：本节是**流程约束**，非新增校验器。执行仍靠现有四道护栏（导出快照、`check-exports-artifacts`、
+> `check-dist-ast-equivalence`、`tally-*` 治理门）+ PR 评审，不另造 API-diff 工具（避免治理自我繁殖）。
