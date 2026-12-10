@@ -62,18 +62,45 @@ console.log(VOCAB.map((v) => `${v}=${counts[v] ?? 0}`).join('  '))
 if (unmatched.length) console.log('unmatched rows:', unmatched.join(' | '))
 const gap = sum === rows ? '✓ 全部行均已归类' : '✗ 存在未归类行，§4 数字需复核'
 console.log(gap)
-// 未接入运行时目录的行数合计（E-1 生产口径），校验 §4 的 4,985 / 30.4%
-const NOT_INTEGRATED = {
-  field: 1465,
-  composition: 1185,
-  worker: 619,
-  motion: 580,
-  performance: 516,
-  plugin: 216,
-  css: 228,
-  marketplace: 176,
-}
-const total = Object.values(NOT_INTEGRATED).reduce((a, b) => a + b, 0)
-console.log(
-  `未接入目录=${Object.keys(NOT_INTEGRATED).length} 行=${total} 占比=${((total / 16408) * 100).toFixed(1)}%`,
+// 未接入运行时的目录集合（语义事实，稳定）。**行数必须从 E-1/E-2 派生 JSON 读取**：
+// 行数是以「物理行」为口径的度量，对格式化敏感 —— B-6 的 `npm run format` 把 4,985/16,408
+// （30.4%）改成 5,019/17,238（29.1%）。写死数字会让本脚本在下一个 commit 就给出失真结论。
+// A-6 基线值（锚 `5b35032`）保留在输出里作为对照，供人工判读漂移方向。
+const NOT_INTEGRATED_DIRS = [
+  'field',
+  'composition',
+  'worker',
+  'motion',
+  'performance',
+  'plugin',
+  'css',
+  'marketplace',
+]
+const BASELINE = { lines: 4985, total: 16408, pct: '30.4' }
+const invPath = path.join(
+  REPO,
+  'docs/baseline/2026-12-09/evidence/E-1/derived/module-inventory.json',
 )
+const graphPath = path.join(
+  REPO,
+  'docs/baseline/2026-12-09/evidence/E-2/derived/dependency-graph.json',
+)
+const missing = []
+let byDir = {}
+let productionLineCount = 0
+try {
+  byDir = Object.fromEntries(
+    JSON.parse(fs.readFileSync(invPath, 'utf8')).map((m) => [m.dir, m.lines]),
+  )
+  productionLineCount = JSON.parse(fs.readFileSync(graphPath, 'utf8')).productionLineCount
+} catch (e) {
+  missing.push(`派生 JSON 不可读（${e.message}）`)
+}
+for (const d of NOT_INTEGRATED_DIRS) if (byDir[d] === undefined) missing.push(d)
+const total = NOT_INTEGRATED_DIRS.reduce((a, d) => a + (byDir[d] ?? 0), 0)
+const pct = productionLineCount ? ((total / productionLineCount) * 100).toFixed(1) : 'n/a'
+console.log(
+  `未接入目录=${NOT_INTEGRATED_DIRS.length} 行=${total} 占比=${pct}%（当前 HEAD）｜` +
+    `A-6 基线 ${BASELINE.lines} / ${BASELINE.total} = ${BASELINE.pct}%（锚 5b35032）`,
+)
+if (missing.length) console.log(`✗ 行数无法从 E-1/E-2 派生 JSON 求得：${missing.join('、')}`)

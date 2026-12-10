@@ -2,7 +2,7 @@
   "generatedBy": "docs/baseline/2026-12-09/evidence/tools/scan-dependencies.mjs",
   "method": "静态解析 src/ 下全部非测试 .ts 的相对 from/import 说明符，解析到文件后归并为 src/<top-dir> 节点级有向图",
   "productionFileCount": 106,
-  "productionLineCount": 16408,
+  "productionLineCount": 17238,
   "nodeCount": 16,
   "edgeCount": 48,
   "edges": [
@@ -13,14 +13,14 @@
       "evidence": [
         "src/auto.ts:14",
         "src/auto.ts:15",
-        "src/index.ts:191",
-        "src/index.ts:192",
-        "src/index.ts:193",
-        "src/index.ts:194",
-        "src/index.ts:195",
-        "src/index.ts:196",
-        "src/index.ts:197",
-        "src/index.ts:198"
+        "src/index.ts:337",
+        "src/index.ts:338",
+        "src/index.ts:339",
+        "src/index.ts:340",
+        "src/index.ts:341",
+        "src/index.ts:342",
+        "src/index.ts:343",
+        "src/index.ts:348"
       ]
     },
     {
@@ -28,13 +28,13 @@
       "to": "composition",
       "occurrences": 7,
       "evidence": [
-        "src/index.ts:74",
-        "src/index.ts:78",
-        "src/index.ts:79",
-        "src/index.ts:80",
-        "src/index.ts:86",
-        "src/index.ts:91",
-        "src/index.ts:96"
+        "src/index.ts:131",
+        "src/index.ts:138",
+        "src/index.ts:139",
+        "src/index.ts:140",
+        "src/index.ts:151",
+        "src/index.ts:162",
+        "src/index.ts:171"
       ]
     },
     {
@@ -50,8 +50,8 @@
         "src/index.ts:7",
         "src/index.ts:8",
         "src/index.ts:9",
-        "src/index.ts:14",
-        "src/index.ts:23"
+        "src/index.ts:25",
+        "src/index.ts:34"
       ]
     },
     {
@@ -59,9 +59,9 @@
       "to": "css",
       "occurrences": 3,
       "evidence": [
-        "src/index.ts:180",
-        "src/index.ts:181",
-        "src/index.ts:182"
+        "src/index.ts:317",
+        "src/index.ts:322",
+        "src/index.ts:323"
       ]
     },
     {
@@ -69,14 +69,14 @@
       "to": "field",
       "occurrences": 8,
       "evidence": [
-        "src/index.ts:48",
-        "src/index.ts:49",
-        "src/index.ts:50",
-        "src/index.ts:51",
-        "src/index.ts:56",
-        "src/index.ts:57",
-        "src/index.ts:64",
-        "src/index.ts:68"
+        "src/index.ts:81",
+        "src/index.ts:82",
+        "src/index.ts:83",
+        "src/index.ts:84",
+        "src/index.ts:93",
+        "src/index.ts:94",
+        "src/index.ts:110",
+        "src/index.ts:119"
       ]
     },
     {
@@ -84,18 +84,18 @@
       "to": "geometry",
       "occurrences": 12,
       "evidence": [
-        "src/index.ts:28",
-        "src/index.ts:32",
-        "src/index.ts:33",
-        "src/index.ts:34",
-        "src/index.ts:35",
-        "src/index.ts:36",
-        "src/index.ts:37",
-        "src/index.ts:38",
-        "src/index.ts:39",
-        "src/index.ts:40",
-        "src/index.ts:41",
-        "src/index.ts:42"
+        "src/index.ts:46",
+        "src/index.ts:58",
+        "src/index.ts:59",
+        "src/index.ts:60",
+        "src/index.ts:61",
+        "src/index.ts:62",
+        "src/index.ts:63",
+        "src/index.ts:64",
+        "src/index.ts:65",
+        "src/index.ts:66",
+        "src/index.ts:67",
+        "src/index.ts:68"
       ]
     },
     {
@@ -103,8 +103,8 @@
       "to": "marketplace",
       "occurrences": 2,
       "evidence": [
-        "src/index.ts:247",
-        "src/index.ts:251"
+        "src/index.ts:428",
+        "src/index.ts:435"
       ]
     },
     {
@@ -112,16 +112,16 @@
       "to": "material",
       "occurrences": 10,
       "evidence": [
-        "src/index.ts:117",
-        "src/index.ts:120",
-        "src/index.ts:121",
-        "src/index.ts:124",
-        "src/index.ts:129",
-        "src/index.ts:132",
-        "src/index.ts:134",
-        "src/index.ts:135",
-        "src/index.ts:137",
-        "src/index.ts:138"
+        "src/index.ts:212",
+        "src/index.ts:220",
+        "src/index.ts:221",
+        "src/index.ts:227",
+        "src/index.ts:237",
+        "src/index.ts:245",
+        "src/index.ts:247",
+        "src/index.ts:248",
+        "src/index.ts:250",
+        "src/index.ts:251"
       ]
     },
     {
@@ -129,10 +129,10 @@
       "to": "motion",
       "occurrences": 4,
       "evidence": [
-        "src/index.ts:101",
-        "src/index.ts:105",
-        "src/index.ts:110",
-        "src/index.ts:111"
+        "src/index.ts:180",
+        "src/index.ts:187",
+        "src/index.ts:198",
+        "src/index.ts:199"
       ]
     },
     {
@@ -140,16 +140,16 @@
       "to": "performance",
       "occurrences": 10,
       "evidence": [
-        "src/index.ts:201",
-        "src/index.ts:202",
-        "src/index.ts:203",
-        "src/index.ts:204",
-        "src/index.ts:205",
-        "src/index.ts:206",
-        "src/index.ts:207",
-        "src/index.ts:208",
-        "src/index.ts:209",
-        "src/index.ts:210"
+        "src/index.ts:351",
+        "src/index.ts:352",
+        "src/index.ts:353",
+        "src/index.ts:354",
+        "src/index.ts:355",
+        "src/index.ts:356",
+        "src/index.ts:361",
+        "src/index.ts:362",
+        "src/index.ts:363",
+        "src/index.ts:364"
       ]
     },
     {
@@ -157,10 +157,10 @@
       "to": "plugin",
       "occurrences": 4,
       "evidence": [
-        "src/index.ts:185",
-        "src/index.ts:186",
-        "src/index.ts:187",
-        "src/index.ts:188"
+        "src/index.ts:326",
+        "src/index.ts:327",
+        "src/index.ts:328",
+        "src/index.ts:329"
       ]
     },
     {
@@ -168,18 +168,18 @@
       "to": "preset",
       "occurrences": 12,
       "evidence": [
-        "src/index.ts:158",
-        "src/index.ts:159",
-        "src/index.ts:160",
-        "src/index.ts:166",
-        "src/index.ts:167",
-        "src/index.ts:168",
-        "src/index.ts:169",
-        "src/index.ts:170",
-        "src/index.ts:174",
-        "src/index.ts:175",
-        "src/index.ts:176",
-        "src/index.ts:177"
+        "src/index.ts:277",
+        "src/index.ts:278",
+        "src/index.ts:279",
+        "src/index.ts:290",
+        "src/index.ts:297",
+        "src/index.ts:298",
+        "src/index.ts:299",
+        "src/index.ts:300",
+        "src/index.ts:306",
+        "src/index.ts:307",
+        "src/index.ts:308",
+        "src/index.ts:309"
       ]
     },
     {
@@ -187,18 +187,18 @@
       "to": "renderer",
       "occurrences": 16,
       "evidence": [
-        "src/index.ts:144",
-        "src/index.ts:145",
-        "src/index.ts:146",
-        "src/index.ts:147",
-        "src/index.ts:148",
-        "src/index.ts:149",
-        "src/index.ts:150",
-        "src/index.ts:151",
-        "src/index.ts:153",
-        "src/index.ts:154",
-        "src/index.ts:155",
-        "src/index.ts:225"
+        "src/index.ts:263",
+        "src/index.ts:264",
+        "src/index.ts:265",
+        "src/index.ts:266",
+        "src/index.ts:267",
+        "src/index.ts:268",
+        "src/index.ts:269",
+        "src/index.ts:270",
+        "src/index.ts:272",
+        "src/index.ts:273",
+        "src/index.ts:274",
+        "src/index.ts:390"
       ]
     },
     {
@@ -206,10 +206,10 @@
       "to": "tools",
       "occurrences": 4,
       "evidence": [
-        "src/index.ts:241",
-        "src/index.ts:242",
-        "src/index.ts:243",
-        "src/index.ts:244"
+        "src/index.ts:418",
+        "src/index.ts:419",
+        "src/index.ts:424",
+        "src/index.ts:425"
       ]
     },
     {
@@ -217,12 +217,12 @@
       "to": "worker",
       "occurrences": 6,
       "evidence": [
-        "src/index.ts:213",
-        "src/index.ts:214",
-        "src/index.ts:215",
-        "src/index.ts:220",
-        "src/index.ts:221",
-        "src/index.ts:222"
+        "src/index.ts:367",
+        "src/index.ts:368",
+        "src/index.ts:369",
+        "src/index.ts:381",
+        "src/index.ts:382",
+        "src/index.ts:383"
       ]
     },
     {
@@ -304,8 +304,8 @@
       "occurrences": 3,
       "evidence": [
         "src/core/math.ts:5",
-        "src/core/runtime.ts:16",
-        "src/core/runtime.ts:20"
+        "src/core/runtime.ts:23",
+        "src/core/runtime.ts:24"
       ]
     },
     {
@@ -313,7 +313,7 @@
       "to": "preset",
       "occurrences": 1,
       "evidence": [
-        "src/core/runtime.ts:15"
+        "src/core/runtime.ts:22"
       ]
     },
     {
@@ -321,8 +321,8 @@
       "to": "renderer",
       "occurrences": 2,
       "evidence": [
-        "src/core/runtime.ts:13",
-        "src/core/runtime.ts:14"
+        "src/core/runtime.ts:20",
+        "src/core/runtime.ts:21"
       ]
     },
     {
@@ -330,7 +330,7 @@
       "to": "scene",
       "occurrences": 1,
       "evidence": [
-        "src/core/runtime.ts:74"
+        "src/core/runtime.ts:78"
       ]
     },
     {

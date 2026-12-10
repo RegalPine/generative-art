@@ -2,7 +2,7 @@
   {
     "dir": "renderer",
     "files": 22,
-    "lines": 3151,
+    "lines": 3270,
     "exportedSymbolNames": 171,
     "deps": [
       "geometry",
@@ -16,7 +16,7 @@
   {
     "dir": "geometry",
     "files": 12,
-    "lines": 2408,
+    "lines": 2382,
     "exportedSymbolNames": 115,
     "deps": [
       "core"
@@ -27,23 +27,9 @@
     "importedByFiles": 25
   },
   {
-    "dir": "field",
-    "files": 7,
-    "lines": 1465,
-    "exportedSymbolNames": 79,
-    "deps": [
-      "core",
-      "geometry"
-    ],
-    "barrels": [
-      "src/field/index.ts"
-    ],
-    "importedByFiles": 4
-  },
-  {
     "dir": "preset",
     "files": 8,
-    "lines": 1449,
+    "lines": 1759,
     "exportedSymbolNames": 120,
     "deps": [
       "composition",
@@ -58,24 +44,23 @@
     "importedByFiles": 7
   },
   {
-    "dir": "composition",
-    "files": 6,
-    "lines": 1185,
-    "exportedSymbolNames": 84,
+    "dir": "field",
+    "files": 7,
+    "lines": 1510,
+    "exportedSymbolNames": 79,
     "deps": [
       "core",
-      "field",
       "geometry"
     ],
     "barrels": [
-      "src/composition/index.ts"
+      "src/field/index.ts"
     ],
-    "importedByFiles": 2
+    "importedByFiles": 4
   },
   {
     "dir": "core",
     "files": 8,
-    "lines": 1130,
+    "lines": 1295,
     "exportedSymbolNames": 52,
     "deps": [
       "geometry",
@@ -87,6 +72,21 @@
       "src/core/index.ts"
     ],
     "importedByFiles": 21
+  },
+  {
+    "dir": "composition",
+    "files": 6,
+    "lines": 1168,
+    "exportedSymbolNames": 84,
+    "deps": [
+      "core",
+      "field",
+      "geometry"
+    ],
+    "barrels": [
+      "src/composition/index.ts"
+    ],
+    "importedByFiles": 2
   },
   {
     "dir": "benchmarks",
@@ -103,7 +103,7 @@
   {
     "dir": "scene",
     "files": 1,
-    "lines": 784,
+    "lines": 801,
     "exportedSymbolNames": 52,
     "deps": [
       "core",
@@ -115,7 +115,7 @@
   {
     "dir": "material",
     "files": 7,
-    "lines": 734,
+    "lines": 733,
     "exportedSymbolNames": 82,
     "deps": [
       "core",
@@ -129,7 +129,7 @@
   {
     "dir": "worker",
     "files": 5,
-    "lines": 619,
+    "lines": 620,
     "exportedSymbolNames": 48,
     "deps": [],
     "barrels": [
@@ -140,7 +140,7 @@
   {
     "dir": "motion",
     "files": 4,
-    "lines": 580,
+    "lines": 566,
     "exportedSymbolNames": 38,
     "deps": [
       "field",
@@ -154,7 +154,7 @@
   {
     "dir": "performance",
     "files": 6,
-    "lines": 516,
+    "lines": 522,
     "exportedSymbolNames": 36,
     "deps": [],
     "barrels": [
@@ -165,7 +165,7 @@
   {
     "dir": "adapter",
     "files": 5,
-    "lines": 434,
+    "lines": 455,
     "exportedSymbolNames": 31,
     "deps": [
       "core",
@@ -183,7 +183,7 @@
   {
     "dir": ".",
     "files": 2,
-    "lines": 266,
+    "lines": 450,
     "exportedSymbolNames": 378,
     "deps": [
       "adapter",
@@ -208,7 +208,7 @@
   {
     "dir": "tools",
     "files": 3,
-    "lines": 266,
+    "lines": 273,
     "exportedSymbolNames": 20,
     "deps": [
       "performance",
@@ -224,7 +224,7 @@
   {
     "dir": "css",
     "files": 3,
-    "lines": 228,
+    "lines": 230,
     "exportedSymbolNames": 18,
     "deps": [
       "core"
@@ -237,7 +237,7 @@
   {
     "dir": "plugin",
     "files": 4,
-    "lines": 216,
+    "lines": 226,
     "exportedSymbolNames": 26,
     "deps": [
       "geometry",
@@ -251,7 +251,7 @@
   {
     "dir": "marketplace",
     "files": 1,
-    "lines": 176,
+    "lines": 177,
     "exportedSymbolNames": 8,
     "deps": [
       "preset"

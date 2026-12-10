@@ -1,0 +1,46 @@
+# gen-backlog.py 硬编码 GAP 条数 → 新增 GAP-055 后崩溃（复现取证）
+#
+# 复现方式（在临时目录还原 HEAD 版脚本 + 当前登记册，不触碰真实仓库产物）：
+#   mkdir -p /tmp/repro/docs/baseline/2026-12-09/evidence/E-6 /tmp/repro/docs/registers
+#   cp docs/registers/architecture-gaps.md /tmp/repro/docs/registers/
+#   git show HEAD:docs/baseline/2026-12-09/evidence/E-6/gen-backlog.py \
+#     > /tmp/repro/docs/baseline/2026-12-09/evidence/E-6/gen-backlog.py
+#   cd /tmp/repro && python3 docs/baseline/2026-12-09/evidence/E-6/gen-backlog.py
+# 之所以必须保持目录深度：脚本用 pathlib.parents[5] 推导仓库根。
+
+## 1. HEAD 版脚本实测崩溃（exit=1）
+```
+Traceback (most recent call last):
+  File "/tmp/repro/docs/baseline/2026-12-09/evidence/E-6/gen-backlog.py", line 618, in <module>
+    main()
+    ~~~~^^
+  File "/tmp/repro/docs/baseline/2026-12-09/evidence/E-6/gen-backlog.py", line 600, in main
+    assert len(rows) == 54, f"解析到 {len(rows)} 条，期望 54"
+           ^^^^^^^^^^^^^^^
+AssertionError: 解析到 55 条，期望 54
+```
+
+## 2. 硬编码位置（HEAD 版行号）
+```
+600:     assert len(rows) == 54, f"解析到 {len(rows)} 条，期望 54"
+602:     assert ids == [f"GAP-{i:03d}" for i in range(1, 55)], "GAP id 序列不连续或顺序异常"
+```
+
+## 3. 修复（动态化，工作区版本）
+```
+607: assert rows, "未解析到任何 GAP 索引行（`architecture-gaps.md` §1）"
+609: assert ids == [f"GAP-{i:03d}" for i in range(1, len(rows) + 1)], "GAP id 序列不连续或顺序异常"
+```
+
+## 4. 修复后在真实仓库重跑（exit=0）
+```
+✓ 写出 docs/registers/migration-backlog.md（330 行）
+  GAP 条目=55  分阶段=M0:14 M1:23 M2:4 M3:3 M4:1 M5:4 M6:2 M7:2 M8:2
+  合计阶段=55  验收条件形态=解除条件:50 §8.3 达成度:5
+  ✓ 55/55 均有 workPackageIds；GAP-001～010 均有 WP + 验收条件
+```
+
+## 5. 结论
+生成器是 Backlog 的唯一事实来源（登记册为输入），但其自检把「本次条数」写死为常量；
+M0 期间登记册本身在增长（GAP-054/055），故任何硬编码条数都会在下一步失效。改为由输入推导后，
+重跑幂等：两次运行输出字节一致（见下）。

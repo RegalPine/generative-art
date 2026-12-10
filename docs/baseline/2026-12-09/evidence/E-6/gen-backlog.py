@@ -168,10 +168,10 @@ def build(rows):
     o = []
     w = o.append
     w(
-        """# Migration Backlog（E-6 / M0-14 ＋ F-1 禁止优化清单）
+        f"""# Migration Backlog（E-6 / M0-14 ＋ F-1 禁止优化清单）
 
 - 基线 commit：`c913c36`｜生成时间：2026-12-10
-- 唯一数据源：`docs/registers/architecture-gaps.md`（GAP-001～054，共 **54** 条）
+- 唯一数据源：`docs/registers/architecture-gaps.md`（GAP-001～{len(rows):03d}，共 **{len(rows)}** 条）
 - 生成器（可重跑）：`docs/baseline/2026-12-09/evidence/E-6/gen-backlog.py`
 - 阶段名与 Gate 权威源：`docs/writing-block (95).md:591-599`（GAQ-12-03 §8 阶段矩阵）
 - 上游文档：`IMPLEMENTATION_PLAN.md` §2.4｜`risks.md`｜`technical-debt.md`｜`docs/adr/`
@@ -180,8 +180,8 @@ def build(rows):
 
 ## 0. 速览
 
-| 阶段 | 主归属条数 | P0 | P1 | P2 | Critical | High | Medium |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |"""
+| 阶段 | 主归属条数 | P0 | P1 | P2 | Critical | High | Medium | Low |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"""
     )
     for s in sorted(by_stage):
         v = by_stage[s]
@@ -189,7 +189,7 @@ def build(rows):
         w(
             f"| {STAGE_NAME[s]} | **{len(v)}** | {f('priority','P0')} | "
             f"{f('priority','P1')} | {f('priority','P2')} | {f('severity','Critical')} | "
-            f"{f('severity','High')} | {f('severity','Medium')} |"
+            f"{f('severity','High')} | {f('severity','Medium')} | {f('severity','Low')} |"
         )
     total = len(rows)
     w(
@@ -198,7 +198,8 @@ def build(rows):
         f"{sum(1 for r in rows if r['priority']=='P2')} | "
         f"{sum(1 for r in rows if r['severity']=='Critical')} | "
         f"{sum(1 for r in rows if r['severity']=='High')} | "
-        f"{sum(1 for r in rows if r['severity']=='Medium')} |"
+        f"{sum(1 for r in rows if r['severity']=='Medium')} | "
+        f"{sum(1 for r in rows if r['severity']=='Low')} |"
     )
     empty = [f"M{s}" for s in range(0, 9) if s not in by_stage]
     multi = sum(1 for r in rows if len(r["stages"]) > 1)
@@ -546,9 +547,9 @@ RESULT: PASS
 ## 6. 与计划及登记册的偏差（如实披露，不自行抹平）
 
 1. **范围偏差**：计划 E-6（`:350`）写「GAP-001～037 → 按 M1～M8 归类」，但登记册在 M0 执行
-   期间已增长至 **GAP-054**（GAP-038～053 来自一手实测，GAP-054 来自 F-6 ADR 建档）。
+   期间已增长至 **GAP-{len(rows):03d}**（GAP-038～053 来自一手实测，GAP-054 来自 F-6 ADR 建档，GAP-055 来自 B-6 工具链冲突）。
    依 ADR-IMP-020 §6 第 5 条「登记册新增 Gap 必须同批进入 Backlog」，本表覆盖
-   **GAP-001～054**。**该范围扩大需在 G-2 由用户复核确认**，不是本批擅自加严。
+   **GAP-001～{len(rows):03d}**。**该范围扩大需在 G-2 由用户复核确认**，不是本批擅自加严。
 2. **阶段覆盖偏差**：计划要求按 **M1～M8** 归类，但实测有 **{len(by_stage[0])} 条主归属为 M0**
    （M0 期间已修复或已排入 M0 计划项）。把它们塞进 M1～M8 会制造虚假待办，故增设
    §3.0 一节并注明「已修复 ≠ 已关闭（⑤⑥ 留 G-2）」。
@@ -579,8 +580,14 @@ node docs/baseline/2026-12-09/evidence/E-6/check-forbidden.mjs
 node docs/baseline/2026-12-09/evidence/tools/tally-gaps.mjs
 
 # M0 关键词命中复核（须逐条判读，脚本只列明细）
-git diff -U0 5b35032..HEAD -- src | grep -nE '^\\+.*(Float32Array|Path2D|structuredClone|shadowBlur)'
+node docs/baseline/2026-12-09/evidence/E-6/check-forbidden.mjs
 ```
+
+> **口径警告（B-6 之后生效）**：不要用 `git diff -U0 5b35032..HEAD -- src | grep -nE '^\\+.*(Float32Array|…)'`
+> 这类**累积 diff** 命令做命中复核。B-6 的纯格式化 commit 会把既有实现行重新排版，这些行在累积 diff
+> 里全部变成 `+` 行 ⇒ 命中从未改动过的既有实现（实测 2 条假阳性，`src/renderer/webgl/gradient.ts`）。
+> 正确口径是**逐 commit** 扫描并跳过 `style:` 格式化 commit，已由 `check-forbidden.mjs` 实现；
+> 取证见 `evidence/B-6/raw/forbidden-false-positive.txt`。
 """
     )
     text = "\n".join(o) + "\n"
@@ -597,9 +604,9 @@ git diff -U0 5b35032..HEAD -- src | grep -nE '^\\+.*(Float32Array|Path2D|structu
 
 def main():
     rows = parse()
-    assert len(rows) == 54, f"解析到 {len(rows)} 条，期望 54"
+    assert rows, "未解析到任何 GAP 索引行（`architecture-gaps.md` §1）"
     ids = [r["id"] for r in rows]
-    assert ids == [f"GAP-{i:03d}" for i in range(1, 55)], "GAP id 序列不连续或顺序异常"
+    assert ids == [f"GAP-{i:03d}" for i in range(1, len(rows) + 1)], "GAP id 序列不连续或顺序异常"
     text = build(rows)
     OUT.write_text(text, encoding="utf-8")
 
@@ -611,7 +618,7 @@ def main():
     print(f"  合计阶段={sum(stage_cnt.values())}  验收条件形态=" + " ".join(f"{k}:{n}" for k, n in kind.items()))
     bad = [r["id"] for r in rows if not r["wp"]]
     assert not bad, f"无 WP 的 Gap: {bad}"
-    print("  ✓ 54/54 均有 workPackageIds；GAP-001～010 均有 WP + 验收条件")
+    print(f"  ✓ {len(rows)}/{len(rows)} 均有 workPackageIds；GAP-001～010 均有 WP + 验收条件")
 
 
 if __name__ == "__main__":

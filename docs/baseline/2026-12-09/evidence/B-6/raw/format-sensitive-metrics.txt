@@ -1,0 +1,37 @@
+# B-6 的第三类副作用：以「物理行数」为口径的基线结论失真（GAP-056 取证）
+#
+# 1. 派生 JSON 的语义不变式（忽略行号与数组顺序后逐项一致）
+✓ E-1/derived/module-inventory.json：结构一致，差异全部为行号/由行数导致的排序
+✓ E-2/derived/dependency-graph.json：结构一致，差异全部为行号/由行数导致的排序
+
+# 2. 行数口径的漂移（`git diff` 可见，脚本 `scan-dependencies.mjs` 重算）
+
+| 指标 | A-6/E-2 基线（HEAD 收录值 = 格式化前生成） | B-6 后重算 |
+| --- | --- | --- |
+| 生产总行数 `productionLineCount` | 16408 | 17238 |
+| 8 个未接入目录合计 | 4985 | 5019 |
+| 占比 | 30.4% | 29.1% |
+
+逐项（基线 → 现在）：
+```
+field         1465 →  1510
+composition   1185 →  1168
+worker         619 →   620
+motion         580 →   566
+performance    516 →   522
+plugin         216 →   226
+css            228 →   230
+marketplace    176 →   177
+```
+
+# 3. 受影响的手写常量（实测 3 处）
+```
+docs/baseline/2026-12-09/evidence/E-6/gen-backlog.py:600  assert len(rows) == 54   ← 崩溃（条数）
+docs/baseline/2026-12-09/evidence/tools/tally-capability.mjs:78  total / 16408      ← 分母写死（行数）
+docs/registers/{capability-matrix.md:220, technical-debt.md:47/184, risks.md:105}  4,985 / 30.4%  ← 引用同一口径
+
+# 4. 处置
+- tally-capability.mjs 改为从 E-1/E-2 派生 JSON 取数，并同行打印 A-6 基线对照；
+- gen-backlog.py 条数动态化（见 gen-backlog-hardcode.txt）；
+- 登记册中的 30.4% 保留为**基线快照**并补注锚点与格式化后重算值（行数指标不追改），
+  结论本身（8 个整目录从未接入运行时）不受排版影响。

@@ -1,0 +1,21 @@
+# 复现 check-forbidden.mjs 修复前的假阳性（累积 diff 口径）
+
+## 1. 累积 diff 下被禁正则命中的 + 行
+$ git diff -U0 5b35032..HEAD -- src | grep -nE "^\+.*(new Float32Array|new Path2D)"
+5333:+  const positions = new Float32Array([x, y, x + w, y, x, y + h, x + w, y, x + w, y + h, x, y + h])
+5343:+  const uvs = new Float32Array([0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1])
+
+## 2. 命中文件在 M0 区间的全部 commit（证明只有格式化 commit 碰过）
+$ git log --oneline 5b35032..HEAD -- src/renderer/webgl/gradient.ts
+113dc56 style: apply prettier (no logic change)（B-6 / PR-16b）
+
+## 3. 该文件在 113dc56 中的 +/- 对照（同一语句仅换行位置不同）
+$ git show 113dc56 -- src/renderer/webgl/gradient.ts | grep -nE "^[+-].*new Float32Array"
+41:-  const positions = new Float32Array([
+50:-  const uvs = new Float32Array([
+58:+  const positions = new Float32Array([x, y, x + w, y, x, y + h, x + w, y, x + w, y + h, x, y + h])
+60:+  const uvs = new Float32Array([0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1])
+
+## 4. 结论
+累积 diff 把 113dc56 重新排版的既有行计为 + 行 ⇒ 2 条假阳性；
+逐 commit 扫描 + 跳过 style: commit 后命中数=0（见 check-forbidden 输出）。

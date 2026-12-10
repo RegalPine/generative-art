@@ -14,7 +14,7 @@
  *
  * 两处 **显式且如实声明** 的归一化（本批实测 prettier 确实会改，但均不改变语义）：
  *   1. 冗余括号节点 **脱壳不计**：`ParenthesizedExpression`（值位置）与 `ParenthesizedType`
- *      （类型位置）。prettier 会按运算符优先级增删冗余括号，实测 8 个文件受影响，例：
+ *      （类型位置）。prettier 会按运算符优先级增删冗余括号，实测 7 个文件受影响，例：
  *      `usage ?? (GPUBufferUsage.UNIFORM | …)` 去括号、`(await response.json()) as T` 加括号、
  *      `(typeof SEMANTIC_ATTRS)[number]` 加类型括号。去/加的都是语法上本就冗余的括号。
  *   2. `EmptyStatement` 节点 **不计**：`semi: false` 下 prettier 会在「上一行以 `)` 结尾、

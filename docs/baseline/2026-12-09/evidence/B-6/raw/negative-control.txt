@@ -1,0 +1,34 @@
+# check-forbidden.mjs 的阴性对照 —— 证明「跳过格式化 commit」没有把门禁削弱成常绿
+#
+# 做法：`git worktree add --detach /tmp/fbtest HEAD` 后，向生产路径注入一条真实被禁实现
+# （src/renderer/canvas2d.ts 新增 `return new Path2D()`）并提交，再在该 worktree 里跑校验器。
+# 期望：RESULT: FAIL / exit=1，且明细首条指向注入行。
+#
+# $ cd /tmp/fbtest && git log --oneline -2
+9f0a3e9 (HEAD) test: 阴性对照（注入被禁实现）
+113dc56 (main) style: apply prettier (no logic change)（B-6 / PR-16b）
+#
+# $ ls .git-blame-ignore-revs
+ls: .git-blame-ignore-revs: No such file or directory      ← 关键前提，见文末判读
+#
+# $ node docs/baseline/2026-12-09/evidence/E-6/check-forbidden.mjs; echo exit=$?
+F-1 清单行数=15（期望 15）
+被禁实现关键词命中：生产路径=3 测量/快照=0
+引用的 GAP id 悬空数=0
+
+违规明细（3 条）：
+  1. 生产路径新增被禁实现 [Path2D 复用] src/renderer/canvas2d.ts: return new Path2D()
+  2. 生产路径新增被禁实现 [Float32Array 几何缓冲] src/renderer/webgl/gradient.ts: const positions = new Float32Array([x, y, x + w, y, x, y + h, x + w, y, x + w, y + h, x, y + h])
+  3. 生产路径新增被禁实现 [Float32Array 几何缓冲] src/renderer/webgl/gradient.ts: const uvs = new Float32Array([0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1])
+
+RESULT: FAIL
+exit=1
+
+## 判读
+- **门禁仍有效**：注入的 `new Path2D` 被抓住并作为第 1 条明细打印，exit=1。
+- 多出的第 2、3 条是**同一次实验暴露的第二层信息**：`--detach` 检出的 worktree 里
+  `.git-blame-ignore-revs` 尚未入库（本文件写下时它还是未跟踪文件），脚本读不到该文件 ⇒
+  跳过集为空 ⇒ 格式化 commit 未被跳过 ⇒ 复现了修复前的 2 条假阳性。
+  这同时证明「跳过依据确实来自该文件」，而非硬编码放过。
+- 因此本实验在 `.git-blame-ignore-revs` **入库后**必须重跑一次（期望命中数=1，仅注入项）；
+  见 negative-control-post.txt。

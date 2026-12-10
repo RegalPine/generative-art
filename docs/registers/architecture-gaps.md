@@ -4,7 +4,7 @@
 - 数据模型：GAQ-13-02 §8.1 `ArchitectureGap`（本文件逐条给出全部字段）
 - 分类词表：GAQ-13-02 §6.1（14 类）｜严重性 §6.2｜优先级 §7.2｜处理策略 §7.3｜状态 §8.2
 - 权威来源分工：**GAP-001～022** 定义于 `docs/IMPLEMENTATION_PLAN.md` §2.4（初稿，状态 `identified`，E1/E2）；
-  **GAP-023～037** 由 M0 计划 E-4 点名新增；**GAP-038～055** 由 M0 执行期间的一手实测新增
+  **GAP-023～037** 由 M0 计划 E-4 点名新增；**GAP-038～056** 由 M0 执行期间的一手实测新增（GAP-056 源自 B-6 的口径副作用）
 - 能力现状见 → `capability-matrix.md`；风险见 → `risks.md`；工作包映射见 → `migration-backlog.md`
 
 ## 0. 字段与词表约定
@@ -31,7 +31,7 @@
 > ② 相关契约符合要求；③ 相关测试通过；④ 证据已归档；⑤ 相关规范已同步；⑥ 验收责任人批准。
 > M0 对已修的 Gap 满足 ①②③④，**⑤⑥ 留待 G-2 / M8-06**。
 
-## 1. 索引表（55 条）
+## 1. 索引表（56 条）
 
 | ID      | 标题                                                                                      | 类别                           | 严重性   | 优先级 | 策略               | 目标                      | 状态                                | 证据     |
 | ------- | ----------------------------------------------------------------------------------------- | ------------------------------ | -------- | ------ | ------------------ | ------------------------- | ----------------------------------- | -------- |
@@ -90,6 +90,7 @@
 | GAP-053 | 376 导出仅 4 处 `@experimental`、0 处 `@internal`/`@deprecated`（标注覆盖率 1.1%）        | Documentation Drift            | Medium   | P1     | remediate          | M1-01 / M1-02 前置        | identified                          | E3       |
 | GAP-054 | ADR-IMP-001～008 只有「标题 + 一句决定」，未按 GAQ-13-01 §4.3 十五段建档                  | Documentation Drift            | Medium   | P1     | remediate          | M8（与 018/019 同批）     | identified                          | E2       |
 | GAP-055 | `prettier semi:false` 与 ESLint `no-extra-semi` 互斥，两门禁不可同时绿    | Verification Gap             | Low      | P2     | remediate          | M1（随 flat config）      | identified                          | E3       |
+| GAP-056 | 治理证据内嵌手写基线常量（条数/行数），格式化或代码增长即失真             | Verification Gap             | Low      | P2     | remediate          | M1（随派生链重建）       | identified                          | E3       |
 
 **分布**（脚本 `docs/baseline/2026-12-09/evidence/tools/tally-gaps.mjs` 实测，非手写估算）：
 严重性 **Critical 5｜High 26｜Medium 23｜Low 0**；优先级 **P0 22｜P1 27｜P2 5**；
@@ -689,18 +690,32 @@
 - **与 `03-lint-format-report.md:88` 禁令的边界**：该条禁止「放宽 `.eslintrc.json` 规则让 lint 通过」，针对的是用放宽阈值掩盖真实问题（如把 `no-unused-vars` 降为 `warn`）。本条不同：被关规则与项目自身格式化器**定义互斥**，其报告对象（prettier 强制插入的 ASI 分号）按 `no-extra-semi` 自身语义即为误报；且 `@typescript-eslint/no-extra-semi`（TS 变体）从未启用，关闭核心规则不引入新的漏检面。
 - 解除条件：互斥规则集由 `eslint-config-prettier`（或 flat config 等价物）统一提供，`no-extra-semi` 不再需要手工 `off`。在此之前，M1+ 每次出现同类冲突都应回到本条追加现场，而不是继续 `eslint-disable`。
 
+### 2.7 B-6 后续核验新增（GAP-056）
+
+#### GAP-056 — 治理证据内嵌手写基线常量，格式化即失真
+
+- category: Verification Gap｜severity: Low｜priority: P2｜status: identified
+- targetElements: M0 产出的全部定量结论（条数、行数、占比）要么由脚本从派生数据即时计算，要么显式标注其锚点 commit，使后续任何变更都能判定「结论失效」还是「数字待刷新」
+- actualElements: B-6 全量格式化后实测到三类失真：① `evidence/E-6/gen-backlog.py:600` 断言 `len(rows) == 54`，登记册新增 GAP-055 后**直接崩溃**（`AssertionError: 解析到 55 条`，`exit 1`）；② `evidence/tools/tally-capability.mjs:78` 用字面量 `16408` 与逐项行数硬编码求「8 个未接入目录 = 4,985 行 / 30.4%」，格式化后同一脚本重算得 **5,019 / 17,238 = 29.1%**；③ `E-1/derived/module-inventory.json`、`E-2/derived/dependency-graph.json` 的**行号锚点**全部漂移（`src/index.ts:191` → `:337` 等），且 E-1 因 `sort(lines desc)` 出现条目换序。三者共同说明「物理行数」是**格式化敏感口径**
+- affectedPackages: `docs/baseline/2026-12-09/evidence/E-6/gen-backlog.py`, `docs/baseline/2026-12-09/evidence/tools/tally-capability.mjs`, `docs/registers/capability-matrix.md`, `docs/registers/technical-debt.md`, `docs/registers/risks.md`｜affectedSpecifications: GAQ-12-03 §6（门禁可复现）、GAQ-13-02 §8.1（登记字段可核验）｜owner: 包维护者
+- evidenceIds: `evidence/B-6/raw/format-sensitive-metrics.txt`（派生 JSON 语义不变式 + 行数漂移实测）；`evidence/B-6/raw/gen-backlog-hardcode.txt`（条数硬编码崩溃复现）｜等级 **E3**
+- description: 失真只发生在**度量口径**层：忽略行号与数组顺序后，两份派生 JSON 与格式化前**逐项一致**（已用脚本证明），即依赖图、模块清单、违规清单的语义结论均未变；「8 个整目录从未接入运行时」这一发现也不受排版影响。真正的缺陷是寄存器把易变数字当常量抄写。｜rootCause: M0 的证据链是「脚本产派生 JSON → 人工摘要进 Markdown 登记册」，摘要环节没有可执行的回填机制，故登记册里的数字是一次性快照。｜impact: 若不处置，M1+ 每次代码增长都会让登记册结论看起来「已过期」，评审者无法区分事实变化与口径变化；CI 若直接跑这些脚本还会因常量断言而假失败。｜resolutionStrategy: remediate｜workPackageIds: **M1**（随派生链重建：登记册定量结论改为脚本生成或加基线对照行）
+- 本批已处置的部分：`gen-backlog.py` 条数动态化（`assert rows` + `range(1, len(rows) + 1)`，并重验重跑幂等）；`tally-capability.mjs` 改为从 `E-1`/`E-2` 派生 JSON 取数并**同行打印** A-6 基线对照；登记册中 `4,985 / 30.4%` 保留为基线快照并补注「格式化后重算 5,019 / 17,238 = 29.1%」与锚点。
+- 解除条件：登记册的定量结论具备可重算路径（脚本或 CI 步骤输出与文件内容比对），且任何以「行数」为口径的指标都注明锚点 commit。在此之前，M1+ 的代码量变化都应视为**口径漂移**而非结论变化。
+
+
 ## 3. 登记册自检（可复现）
 
 **唯一权威命令**：`node docs/baseline/2026-12-09/evidence/tools/tally-gaps.mjs`
 实测输出（本文件定稿时）：
 
 ```
-小节数=55 索引行数=55 evidenceIds行数=55
-ID 范围=1..55 缺号=无
+小节数=56 索引行数=56 evidenceIds行数=56
+ID 范围=1..56 缺号=无
 重复 ID=无
-严重性: {"Critical":5,"High":26,"Medium":23,"Low":1}
-优先级: {"P0":22,"P1":27,"P2":6}
-状态: {"deferred":4,"identified":36,"analyzing":1,"resolved":8,"planned":2,"in-progress":4}
+严重性: {"Critical":5,"High":26,"Medium":23,"Low":2}
+优先级: {"P0":22,"P1":27,"P2":7}
+状态: {"deferred":4,"identified":37,"analyzing":1,"resolved":8,"planned":2,"in-progress":4}
 字段缺失小节数=0
 词表违规数=0
 ✓ 自检通过
@@ -718,6 +733,12 @@ ID 范围=1..55 缺号=无
 > `tally-gaps.mjs`（及 `tally-debt` / `tally-capability` / `tally-risks` / `scan-dependencies`）
 > 原本无论自检通过与否都 `exit 0` —— 打印 `✗ 自检未通过` 却不返回非零码，等于**无法作为门禁**。
 > 该缺陷已列入 G-1 前置修复（补 `process.exit(ok ? 1 : 0)`），修复前后各留一手输出为证。
+>
+> **B-6 第五次刷新（GAP-056）**：B-6 之后重跑 E-1/E-2 派生脚本发现**行数口径失真**
+> （`productionLineCount` 16,408 → 17,238；未接入合计 4,985 → 5,019；占比 30.4% → 29.1%），
+> 同时 `gen-backlog.py` 的条数常量断言崩溃。两处已修（改为从派生 JSON 取值 / 条数动态化），
+> 并登记 **GAP-056** 使「登记册定量结论缺少可重算路径」这一类问题在 M1 有主。新条数使
+> `identified` 36 → 37、`P2` 6 → 7、`Low` 1 → 2。下方表格的「合计 54」随之改为 56。
 
 > **GAP-054 的加入过程（如实保留）**：首次加入后脚本报
 > `字段缺失小节数=1 / GAP-054 : 缺 resolutionStrategy:,workPackageIds:`，
@@ -727,12 +748,12 @@ ID 范围=1..55 缺号=无
 
 | 检查项                                                | 判据                                                                                                                                                                        | 结果                                                                       |
 | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| ID 连续无缺号、无重复                                 | GAP-001～054                                                                                                                                                                | ✓（`缺号=无`、`重复 ID=无`）                                               |
-| §1 行数 = §2 小节数 = `evidenceIds` 行数              | 三者相等                                                                                                                                                                    | **54 = 54 = 54** ✓                                                         |
+| ID 连续无缺号、无重复                                 | GAP-001～056                                                                                                                                                                | ✓（`缺号=无`、`重复 ID=无`）                                               |
+| §1 行数 = §2 小节数 = `evidenceIds` 行数              | 三者相等                                                                                                                                                                    | **56 = 56 = 56** ✓                                                         |
 | 每条含 §8.1 必填字段（11 键）                         | `category`/`severity`/`priority`/`status`/`targetElements`/`actualElements`/`affectedPackages`/`affectedSpecifications`/`evidenceIds`/`resolutionStrategy`/`workPackageIds` | **缺失 0** ✓                                                               |
 | `category` ∈ §6.1 十四类                              | 逐条比对                                                                                                                                                                    | ✓                                                                          |
 | `severity` ∈ §6.2、`priority` ∈ §7.2、`status` ∈ §8.2 | 逐条比对                                                                                                                                                                    | ✓（**GAP-022 原写 `blocked` 被自检拒绝，已改 `deferred` + `blocked-on`**） |
-| 每条含 `evidenceIds` + **证据等级**                   | 等级用 E1–E4                                                                                                                                                                | ✓（按主等级：**E1×2｜E2×35｜E3×7｜E3+E4×1｜E4×9**，合计 54）               |
+| 每条含 `evidenceIds` + **证据等级**                   | 等级用 E1–E4                                                                                                                                                                | ✓（按主等级：**E1×2｜E2×35｜E3×9｜E3+E4×1｜E4×9**，合计 56）               |
 | 无「伪关闭」                                          | `resolved` 条目均注明 §8.3 达成度与遗留项                                                                                                                                   | ✓（GAP-029/039 额外写明「基线已建 / 未跨平台验证」）                       |
 
 **证据等级分布**：`E1` = 无任何运行/构建证据（仅声明）；`E2` = 静态核实；
@@ -748,7 +769,7 @@ ID 范围=1..55 缺号=无
 | 「`validatePreset` 可能对 60 preset 报 error」 | **0 error / 52 warning**（无 Known Defect，但根因更严重） | GAP-044          |
 | 「20 个 `src/` 目录」                          | **17 个 + 根文件节点**                                    | GAP-026 邻域     |
 | 「orbital 7 layer」                            | 实测 **5 layer**                                          | GAP-045          |
-| 「README 109 文件 / 16,699 行」                | **106 文件 / 16,408 行**（生产口径）                      | GAP-017          |
+| 「README 109 文件 / 16,699 行」                | **106 文件 / 16,408 行**（生产口径，锚 `5b35032`；B-6 格式化后同口径重算为 17,238 行，见 GAP-056）                      | GAP-017          |
 
 ## 4. 与其他登记册的引用关系
 

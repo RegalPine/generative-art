@@ -44,7 +44,7 @@
 | TD-003  | 场景构建器与 preset 数据脱钩（无随机源）          | Domain Debt        | High     | `scene/math-scene-builders.ts` 785 行   | M2            | GAP-040、GAP-047          | 001、019 |
 | TD-004  | 契约无 `implements` + 语义类型 4 份重复定义       | API Debt           | High     | `preset/`、`core/types.ts`              | M1-01         | GAP-011、GAP-012、GAP-025 | 018、016 |
 | TD-005  | 12 个零引用 barrel 文件且内容已漂移               | Maintenance Debt   | Medium   | 12 × `index.ts`                         | M1-02         | GAP-026                   | 016      |
-| TD-006  | 8 个整目录 4,985 行（30.4%）从未接入运行时        | Architecture Debt  | High     | `field`/`composition`/`worker`/…        | M2～M5        | GAP-013、GAP-014、GAP-050 | 001、007 |
+| TD-006  | 8 个整目录 4,985 行（30.4%，格式化后 5,019 / 29.1%，见 GAP-056）从未接入运行时        | Architecture Debt  | High     | `field`/`composition`/`worker`/…        | M2～M5        | GAP-013、GAP-014、GAP-050 | 001、007 |
 | TD-007  | 测试仅 node 环境，无浏览器 / 契约 / 集成层        | Test Debt          | High     | `vitest.config.ts`（environment: node） | M7            | GAP-015                   | 013、022 |
 | TD-008  | 墙钟断言位于默认 `npm test`，门禁不稳定           | Test Debt          | Medium   | `src/benchmarks/perf.bench.test.ts`     | M0-13 / M7-08 | GAP-028                   | 013      |
 | TD-009  | 规范无索引 + 断链 + 命名混乱 + 重复文件           | Documentation Debt | Medium   | `docs/` 110 md / 109 id                 | M0-09（F-2）  | GAP-021、GAP-035          | 012      |
@@ -181,7 +181,7 @@
   `composition` 1,185 + `worker` 619 + `motion` 580 + `performance` 516 + `css` 228 +
   `plugin` 216 + `marketplace` 176 = **4,985 行**（E-1 生产行数口径）
 - Root Cause: 按目标架构先行铺目录，但 `runtime.ts` 从未接线（GAP-013/014/050）。
-- Impact: 占生产代码 16,408 行的 **30.4%**；对应公共导出符号 **177 / 376 = 47.1%**
+- Impact: 占生产代码 16,408 行的 **30.4%**（口径锚 `5b35032`；B-6 格式化后重算 5,019 / 17,238 = 29.1%，结论不变 → GAP-056）；对应公共导出符号 **177 / 376 = 47.1%**
   （含部分接入目录约 55%～60%）→ 计划 R-03 的「约 60%」得到证实。
   这些代码在 CI 中**除少数 bench 外无执行证据**，属最大面积的未验证代码。
 - Workaround: E-1 目录清单 + E-3 符号表使范围可精确圈定；`capability-matrix.md`

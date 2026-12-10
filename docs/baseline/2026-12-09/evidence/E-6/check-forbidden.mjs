@@ -40,7 +40,10 @@ if (rows.length !== 15) {
 }
 
 rows.forEach((line) => {
-  const c = line.split('|').slice(1, -1).map((s) => s.trim())
+  const c = line
+    .split('|')
+    .slice(1, -1)
+    .map((s) => s.trim())
   const [no, item, pre, gaps, unlock] = c
   if (c.length !== 6) {
     fail(`第 ${no} 行列数为 ${c.length}，期望 6（#/禁止项/前置/关联GAP/解禁阶段/M0实测）`)
@@ -70,34 +73,70 @@ const IMPL_PATTERNS = [
   ['glow sprite 图集替换 shadowBlur', /\bglowSprite\b/i],
 ]
 
-let diff = ''
+/* 逐 commit 扫描新增行，**跳过纯格式化 commit**。
+ *
+ * 为什么不能再用 `git diff BASE..HEAD`：B-6 的 `style: apply prettier` commit 把
+ * 既有代码行重新排版，这些行在累积 diff 里全部变成 `+` 行 → 被禁实现的正则会命中
+ * **从未被改动过的既有实现**（实测 2 条假阳性，`src/renderer/webgl/gradient.ts` 的
+ * `new Float32Array`）。跳过依据取 `.git-blame-ignore-revs`（其收录规则本身要求
+ * 「等价性由脚本证明的纯格式 commit」），并要求 subject 以 `style:` 开头 —— 双条件，
+ * 避免该文件被误用成「让门禁闭嘴」的开关。 */
+const IGNORE_FILE = path.join(ROOT, '.git-blame-ignore-revs')
+let formatRevs = new Set()
 try {
-  // execFileSync + argv 数组：BASE 虽是常量，但走 shell 字符串没有收益
-  diff = execFileSync('git', ['diff', '-U0', `${BASE}..HEAD`, '--', 'src'], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-  })
-} catch (e) {
-  fail(`git diff 执行失败：${e.message}`)
+  formatRevs = new Set(
+    readFileSync(IGNORE_FILE, 'utf8')
+      .split('\n')
+      .map((l) => l.trim())
+      .filter((l) => /^[0-9a-f]{40}$/.test(l)),
+  )
+} catch {
+  info.push('ℹ 无 .git-blame-ignore-revs（未跳过任何 commit，全部按新增扫描）')
+}
+
+const log = execFileSync('git', ['log', '--reverse', '--format=%H\t%s', `${BASE}..HEAD`], {
+  cwd: ROOT,
+  encoding: 'utf8',
+})
+let file = ''
+const hits = []
+const skipped = []
+for (const line of log.split('\n').filter(Boolean)) {
+  const [sha, subject] = line.split('\t')
+  if (formatRevs.has(sha)) {
+    if (!subject.startsWith('style: ')) {
+      fail(`.git-blame-ignore-revs 收录了非 style: commit ${sha.slice(0, 7)}「${subject}」`)
+    } else {
+      skipped.push(`${sha.slice(0, 7)} ${subject}`)
+      continue
+    }
+  }
+  let diff = ''
+  try {
+    diff = execFileSync('git', ['show', '-U0', '--format=medium', sha, '--', 'src'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    })
+  } catch (e) {
+    fail(`git show ${sha.slice(0, 7)} 执行失败：${e.message}`)
+    continue
+  }
+  for (const l of diff.split('\n')) {
+    const f = /^\+\+\+ b\/(.*)$/.exec(l)
+    if (f) {
+      file = f[1]
+      continue
+    }
+    if (!l.startsWith('+') || l.startsWith('+++')) continue
+    for (const [name, re] of IMPL_PATTERNS) {
+      if (re.test(l)) hits.push({ name, file, text: l.slice(1, 120).trim() })
+    }
+  }
 }
 
 // 非生产代码白名单：基准 harness 与导出快照属于「测量既有行为」，见 §1.3 判定表
 const NON_PROD = /(^|\/)src\/benchmarks\/|\.test\.ts$|snapshot/
-
-let file = ''
-const hits = []
-for (const line of diff.split('\n')) {
-  const f = /^\+\+\+ b\/(.*)$/.exec(line)
-  if (f) {
-    file = f[1]
-    continue
-  }
-  if (!line.startsWith('+') || line.startsWith('+++')) continue
-  for (const [name, re] of IMPL_PATTERNS) {
-    if (re.test(line)) hits.push({ name, file, text: line.slice(1, 120).trim() })
-  }
-}
 
 const implHits = hits.filter((h) => !NON_PROD.test(h.file))
 const inertHits = hits.filter((h) => NON_PROD.test(h.file))
@@ -111,6 +150,9 @@ inertHits.forEach((h) => info.push(`非生产代码命中（已判定为测量/�
 for (const m of info) console.log(`  ℹ ${m}`)
 console.log(`F-1 清单行数=${rows.length}（期望 15）`)
 console.log(`被禁实现关键词命中：生产路径=${implHits.length} 测量/快照=${inertHits.length}`)
+console.log(
+  `已跳过的纯格式化 commit=${skipped.length}${skipped.length ? '：' + skipped.join('；') : ''}`,
+)
 console.log(`引用的 GAP id 悬空数=${fails.filter((f) => /不存在的 GAP/.test(f)).length}`)
 
 if (fails.length) {

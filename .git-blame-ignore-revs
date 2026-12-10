@@ -1,0 +1,18 @@
+# git blame 忽略列表（M0 计划 B-6 / GAQ-12-02 §9.4 精神）
+#
+# 用途：把「纯格式化 commit」从 `git blame` 归属中剔除，避免整仓代码被记为
+#   由格式化作者所写，从而保住 blame 的溯源价值。
+#
+# 启用（每个 clone 一次性；GitHub 的 blame 视图会自动读取本文件）：
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+#
+# 收录规则：只允许 **纯格式 / 纯重命名** 的 commit，且等价性必须由脚本证明，
+#   不接受人工断言。任何含逻辑改动的 commit 一律不得写入 —— 那会连真实变更
+#   的作者一起抹掉。
+# 等价性证据目录：docs/baseline/2026-12-09/evidence/B-6/{raw,derived}/
+
+# B-6：npm run format —— 62 个 src/**/*.ts，1866+/899-，非 src 文件 0 改动
+#   证明：check-ast-equivalence.mjs → 96948 个 AST 结构签名项与父提交
+#         1eb3fa8fb1d333fc4ee8b564eaba101242f382d3 逐位一致
+#   产物：4/4 个 JS AST 签名一致；.d.ts/.d.cts 6/6 逐字节不变
+113dc56899cd2f8cf4f4ec3543ad95f0772a6ba2
