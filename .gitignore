@@ -21,4 +21,5 @@ coverage/
 tests/test-results/
 tests/playwright-report/
 tests/browser/.out/
+tests/.out/
 __pycache__/

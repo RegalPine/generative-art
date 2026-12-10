@@ -1,0 +1,19 @@
+{
+  "//": "M7-07 golden-image manifest (GAQ-12-03 §6 evidence, §20 approval). Regenerate ONLY via `cd tests && npx playwright test visual --update-snapshots` after an approved change; raw goldens must never be silently overwritten to mask a regression. Cross-platform pixels are NOT byte-comparable → status landed-unverified until a GPU/pinpoint-stable environment yields an approved reproducible set; CI visual lane stays NON-BLOCKING (continue-on-error).",
+  "generator": "playwright toHaveScreenshot",
+  "engine": "canvas2d",
+  "dpr": 1,
+  "browser": "chromium (Desktop Chrome, deviceScaleFactor 1, viewport 1280x720)",
+  "frameStrategy": "one-shot rAF stub fired at t=0 ⇒ single deterministic frame",
+  "inputHashFn": "stableStringify(preset,seed,renderer,dpr) per docs/testing/FIXTURE_GOVERNANCE.md (reuses src/pipeline/hash.ts; no new hash lib)",
+  "status": "landed-unverified",
+  "fixtures": [
+    { "fixtureId": "flow-seed20261209", "preset": "flow", "seed": 20261209, "renderer": "canvas2d", "dpr": 1, "golden": "canvas2d/dpr1/flow-seed20261209.png", "maxDiffPixelRatio": 0.01 },
+    { "fixtureId": "waves-seed20261209", "preset": "waves", "seed": 20261209, "renderer": "canvas2d", "dpr": 1, "golden": "canvas2d/dpr1/waves-seed20261209.png", "maxDiffPixelRatio": 0.01 },
+    { "fixtureId": "mesh-seed20261209", "preset": "mesh", "seed": 20261209, "renderer": "canvas2d", "dpr": 1, "golden": "canvas2d/dpr1/mesh-seed20261209.png", "maxDiffPixelRatio": 0.01 }
+  ],
+  "notVerifiable": [
+    { "row": "webgl", "blockedBy": "RSK-IMP-022 (no real GPU on CI runner)" },
+    { "row": "webgpu", "blockedBy": "RSK-IMP-022 (no real GPU on CI runner)" }
+  ]
+}

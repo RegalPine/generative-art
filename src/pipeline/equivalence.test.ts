@@ -141,3 +141,57 @@ describe('INCREMENTAL with no semantic change recomputes only dynamic layers', (
     expect(incr.recomputed).toEqual(['motion'])
   })
 })
+
+// M7-03 (GAQ-09-03, M7-AC-003): failure & cancellation must never corrupt committed state.
+// The pipeline commits transactionally — any throw mid-run leaves `getCommitted()` untouched.
+function makeFailingStage(): SemanticStage<unknown>[] {
+  const boom: SemanticStage<unknown> = {
+    id: 'geometry',
+    version: '1',
+    dependencies: [],
+    determinism: 'DETERMINISTIC',
+    cacheable: true,
+    kind: 'static',
+    buildInput: () => ({}),
+    execute: () => {
+      throw new Error('stage boom')
+    },
+  }
+  return [boom]
+}
+
+describe('Pipeline failure & cancellation (M7-03, GAQ-09-03)', () => {
+  it('a throwing stage surfaces as a PipelineError and commits nothing', () => {
+    const pipeline = createSemanticPipeline(makeFailingStage())
+    let caught: unknown
+    try {
+      pipeline.run(toInput(1, { density: 0.5 }), { mode: 'FULL' })
+    } catch (err) {
+      caught = err
+    }
+    expect(caught).toBeInstanceOf(Error)
+    // STAGE_FAILED wraps the underlying cause message.
+    expect((caught as Error).message).toContain('geometry')
+    expect(pipeline.getCommitted()).toEqual({})
+  })
+
+  it('a pre-aborted signal cancels before executing any stage', () => {
+    const pipeline = createSemanticPipeline(makeStages())
+    const controller = new AbortController()
+    controller.abort()
+    expect(() => pipeline.run(toInput(1, { density: 0.5 }), { signal: controller.signal })).toThrow(
+      /cancel/i,
+    )
+    expect(pipeline.getCommitted()).toEqual({})
+  })
+
+  it('a successful run commits all layers and exposes a frozen results snapshot', () => {
+    const pipeline = createSemanticPipeline(makeStages())
+    const result = pipeline.run(toInput(2, { density: 0.4 }), { mode: 'FULL' })
+    const committed = pipeline.getCommitted()
+    expect(Object.keys(committed).length).toBeGreaterThan(0)
+    // The result handed to callers is frozen (immutable snapshot); the internal commit is not.
+    expect(Object.isFrozen(result.results)).toBe(true)
+    expect(result.results.geometry).toBeDefined()
+  })
+})

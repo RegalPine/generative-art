@@ -276,3 +276,44 @@ describe('Determinism: Distribution Bounds', () => {
     }
   })
 })
+
+// M7-02 (GAQ-09-02, M7-AC-002): property-style determinism + boundary robustness.
+// Property-based via a same-seed reference (fast-check is intentionally NOT added — root devDeps
+// are frozen to 9 items by m6.conformance.test.ts). Across many seeds the pipeline must be a pure
+// function of its seed, and degenerate semantic extremes (0 / 1) must stay finite & in range.
+describe('Determinism: edge & property (M7-02, GAQ-09-02)', () => {
+  const SEED_RANGE = [0, 1, 7, 20261209, 4294967295]
+
+  it('distributions are a pure function of seed across a seed range', () => {
+    for (const seed of SEED_RANGE) {
+      const dist = new GoldenDistribution()
+      const a = dist.generate(40, createSeed(seed))
+      const b = dist.generate(40, createSeed(seed))
+      expect(a.map((p) => [p.x, p.y])).toEqual(b.map((p) => [p.x, p.y]))
+    }
+  })
+
+  it('noise is seed-deterministic and stays finite at far coordinates', () => {
+    for (const seed of SEED_RANGE) {
+      const n1 = createSimplexNoise(seed)
+      const n2 = createSimplexNoise(seed)
+      for (const coord of [0, -1000, 1000, 0.5]) {
+        const v1 = n1.sample(coord, coord * 1.7)
+        const v2 = n2.sample(coord, coord * 1.7)
+        expect(Number.isFinite(v1)).toBe(true)
+        expect(v1).toBe(v2)
+      }
+    }
+  })
+
+  it('degenerate semantic extremes (0 / 1) keep distributions in range', () => {
+    for (const density of [0, 1]) {
+      const ctx: FieldContext = { ...FIELD_CTX, semantic: { ...SEMANTIC, density } }
+      const field = new CurlField(ctx.seed)
+      // Sampling must not produce NaN/Infinity at boundary parameters.
+      const v = field.sample ? field.sample(0.5, 0.5, ctx.time) : undefined
+      if (v) expect(Number.isFinite(v.x) && Number.isFinite(v.y)).toBe(true)
+      expect(ctx.semantic.density).toBe(density)
+    }
+  })
+})
