@@ -3,13 +3,67 @@
   "entries": {
     ".": {
       "file": "src/index.ts",
-      "total": 403,
+      "total": 592,
       "byCategory": {
-        "type": 167,
-        "value": 235,
+        "value": 416,
+        "type": 175,
         "both": 1
       },
       "names": [
+        {
+          "name": "ADAPTER_ERROR_CATEGORIES",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/adapter/contract.ts"
+        },
+        {
+          "name": "ADAPTER_ERROR_CODES",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/adapter/contract.ts"
+        },
+        {
+          "name": "ADAPTER_LIFECYCLE_STATES",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/adapter/controller.ts"
+        },
+        {
+          "name": "ADAPTER_STATE_VERSION",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/adapter/ssr.ts"
+        },
+        {
+          "name": "ADAPTER_TRANSITIONS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/adapter/controller.ts"
+        },
+        {
+          "name": "AdapterEngineConfig",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/adapter/contract.ts"
+        },
+        {
+          "name": "AdapterError",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/adapter/contract.ts"
+        },
+        {
+          "name": "adapterErrorCode",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/contract.ts"
+        },
+        {
+          "name": "AdapterSsrError",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/adapter/ssr.ts"
+        },
         {
           "name": "AdaptiveConfig",
           "flagBits": 64,
@@ -23,10 +77,40 @@
           "declaredIn": "src/performance/adaptive.ts"
         },
         {
+          "name": "adoptRecord",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/marketplace/repository.ts"
+        },
+        {
           "name": "ALL_BLEND_MODES",
           "flagBits": 2,
           "category": "value",
           "declaredIn": "src/material/blend.ts"
+        },
+        {
+          "name": "ALL_EXTENSION_STATES",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/extension/states.ts"
+        },
+        {
+          "name": "ALLOWED_ENVIRONMENT_FIELDS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/adapter/ssr.ts"
+        },
+        {
+          "name": "allowedAdapterTransitions",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/controller.ts"
+        },
+        {
+          "name": "allowedTransitions",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/states.ts"
         },
         {
           "name": "applyCompositePipeline",
@@ -63,6 +147,84 @@
           "flagBits": 64,
           "category": "type",
           "declaredIn": "src/geometry/sampling.ts"
+        },
+        {
+          "name": "assertAdapterTransition",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/controller.ts"
+        },
+        {
+          "name": "assertDescriptor",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/types.ts"
+        },
+        {
+          "name": "assertEngineCompatible",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/plugin/manifest.ts"
+        },
+        {
+          "name": "assertExtensionTransition",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/states.ts"
+        },
+        {
+          "name": "assertGrantable",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/permissions.ts"
+        },
+        {
+          "name": "assertImportSafe",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/ssr.ts"
+        },
+        {
+          "name": "assertManifest",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/types.ts"
+        },
+        {
+          "name": "assertPackagePath",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/marketplace/package.ts"
+        },
+        {
+          "name": "assertPluginManifest",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/plugin/manifest.ts"
+        },
+        {
+          "name": "assertPluginTransition",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/plugin/lifecycle.ts"
+        },
+        {
+          "name": "assertRegistryResolvable",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/registry.ts"
+        },
+        {
+          "name": "assertSemver",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/semver.ts"
+        },
+        {
+          "name": "assertSupportedOwnership",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/ownership.ts"
         },
         {
           "name": "assignDepth",
@@ -161,6 +323,24 @@
           "declaredIn": "src/geometry/sampling.ts"
         },
         {
+          "name": "buildExtensionDiagnosticReport",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/diagnostics.ts"
+        },
+        {
+          "name": "buildViewport",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/size-observer.ts"
+        },
+        {
+          "name": "BUILT_IN_PRESET_IDS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/preset/stability.ts"
+        },
+        {
           "name": "BUILT_IN_PRESETS",
           "flagBits": 2,
           "category": "value",
@@ -171,6 +351,36 @@
           "flagBits": 16,
           "category": "value",
           "declaredIn": "src/preset/version.ts"
+        },
+        {
+          "name": "canDisposeEngine",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/ownership.ts"
+        },
+        {
+          "name": "canMigratePreset",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/migration.ts"
+        },
+        {
+          "name": "canTransitionAdapter",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/controller.ts"
+        },
+        {
+          "name": "canTransitionExtension",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/states.ts"
+        },
+        {
+          "name": "canTransitionPlugin",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/plugin/lifecycle.ts"
         },
         {
           "name": "Canvas2DRenderer",
@@ -221,6 +431,30 @@
           "declaredIn": "src/performance/tier.ts"
         },
         {
+          "name": "classifyPresetStability",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/stability.ts"
+        },
+        {
+          "name": "classOf",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/scheduling.ts"
+        },
+        {
+          "name": "CLEANUP_PHASES",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/adapter/ownership.ts"
+        },
+        {
+          "name": "clonePresetData",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/migration.ts"
+        },
+        {
           "name": "ClusterDistribution",
           "flagBits": 32,
           "category": "value",
@@ -239,10 +473,22 @@
           "declaredIn": "src/domain/outputs.ts"
         },
         {
+          "name": "compareSemver",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/semver.ts"
+        },
+        {
           "name": "compareVersions",
           "flagBits": 16,
           "category": "value",
           "declaredIn": "src/preset/version.ts"
+        },
+        {
+          "name": "compileRange",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/semver.ts"
         },
         {
           "name": "composeMatrix",
@@ -317,6 +563,30 @@
           "declaredIn": "src/worker/motion.ts"
         },
         {
+          "name": "configSignature",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/config-diff.ts"
+        },
+        {
+          "name": "CONTEXT_PERMISSIONS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/extension/permissions.ts"
+        },
+        {
+          "name": "copyManifest",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/types.ts"
+        },
+        {
+          "name": "createAdapterLifecycleController",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/controller.ts"
+        },
+        {
           "name": "createAdaptivePerformance",
           "flagBits": 16,
           "category": "value",
@@ -353,6 +623,12 @@
           "declaredIn": "src/renderer/postprocess.ts"
         },
         {
+          "name": "createCleanupLedger",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/ownership.ts"
+        },
+        {
           "name": "createCSSObserver",
           "flagBits": 16,
           "category": "value",
@@ -371,6 +647,18 @@
           "declaredIn": "src/renderer/postprocess.ts"
         },
         {
+          "name": "createDeferredSurface",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/ssr.ts"
+        },
+        {
+          "name": "createDependencyGraph",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/graph.ts"
+        },
+        {
           "name": "createDistribution",
           "flagBits": 16,
           "category": "value",
@@ -381,6 +669,36 @@
           "flagBits": 16,
           "category": "value",
           "declaredIn": "src/renderer/postprocess.ts"
+        },
+        {
+          "name": "createDprProvider",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/size-observer.ts"
+        },
+        {
+          "name": "createEngineEventDispatcher",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/events.ts"
+        },
+        {
+          "name": "createExtensionDiagnosticSink",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/diagnostics.ts"
+        },
+        {
+          "name": "createExtensionRegistry",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/registry.ts"
+        },
+        {
+          "name": "createExtensionStateTracker",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/states.ts"
         },
         {
           "name": "createFieldWorker",
@@ -431,6 +749,18 @@
           "declaredIn": "src/material/effects.ts"
         },
         {
+          "name": "createGuardedContext",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/permissions.ts"
+        },
+        {
+          "name": "createInMemoryPresetRepository",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/marketplace/repository.ts"
+        },
+        {
           "name": "createLifecycleStateMachine",
           "flagBits": 16,
           "category": "value",
@@ -479,10 +809,52 @@
           "declaredIn": "src/tools/perf-panel/index.ts"
         },
         {
+          "name": "createPermissionGate",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/permissions.ts"
+        },
+        {
+          "name": "createPluginLifecycleManager",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/plugin/lifecycle.ts"
+        },
+        {
+          "name": "createPluginRegistry",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/plugin/registry.ts"
+        },
+        {
           "name": "createPresetLoader",
           "flagBits": 16,
           "category": "value",
           "declaredIn": "src/marketplace/index.ts"
+        },
+        {
+          "name": "createPresetMigrationCatalog",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/migration.ts"
+        },
+        {
+          "name": "createRangeMatcher",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/semver.ts"
+        },
+        {
+          "name": "createReactBinding",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/react/hooks.ts"
+        },
+        {
+          "name": "createRemotePresetRepository",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/marketplace/repository.ts"
         },
         {
           "name": "createRenderer",
@@ -491,10 +863,22 @@
           "declaredIn": "src/renderer/selector.ts"
         },
         {
+          "name": "createResourceLedger",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/plugin/lifecycle.ts"
+        },
+        {
           "name": "createResponsiveManager",
           "flagBits": 16,
           "category": "value",
           "declaredIn": "src/css/responsive.ts"
+        },
+        {
+          "name": "createRuntimeEngine",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/react/hooks.ts"
         },
         {
           "name": "createScheduler",
@@ -527,6 +911,24 @@
           "declaredIn": "src/field/noise.ts"
         },
         {
+          "name": "createSizeObserver",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/size-observer.ts"
+        },
+        {
+          "name": "createStateBridge",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/bridge.ts"
+        },
+        {
+          "name": "createUpdateScheduler",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/scheduling.ts"
+        },
+        {
           "name": "createVignetteEffect",
           "flagBits": 16,
           "category": "value",
@@ -537,6 +939,18 @@
           "flagBits": 16,
           "category": "value",
           "declaredIn": "src/adapter/vue/index.ts"
+        },
+        {
+          "name": "createVueBinding",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/vue/composables.ts"
+        },
+        {
+          "name": "createWebComponentElement",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/web-component/index.ts"
         },
         {
           "name": "createWebGLRenderer",
@@ -599,6 +1013,24 @@
           "declaredIn": "src/geometry/curve.ts"
         },
         {
+          "name": "declaresPermission",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/plugin/manifest.ts"
+        },
+        {
+          "name": "decodeHydrationPayload",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/ssr.ts"
+        },
+        {
+          "name": "decodePresetPackage",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/marketplace/package.ts"
+        },
+        {
           "name": "DEFAULT_ADAPTIVE_CONFIG",
           "flagBits": 2,
           "category": "value",
@@ -623,6 +1055,12 @@
           "declaredIn": "src/composition/advanced.ts"
         },
         {
+          "name": "DEFAULT_ENTRY_LIMIT",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/plugin/manifest.ts"
+        },
+        {
           "name": "DEFAULT_HIERARCHY",
           "flagBits": 2,
           "category": "value",
@@ -633,6 +1071,18 @@
           "flagBits": 2,
           "category": "value",
           "declaredIn": "src/material/resolver.ts"
+        },
+        {
+          "name": "DEFAULT_MAX_DPR",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/adapter/size-observer.ts"
+        },
+        {
+          "name": "DEFAULT_PACKAGE_LIMITS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/marketplace/package.ts"
         },
         {
           "name": "DEFAULT_PERF_PANEL_CONFIG",
@@ -671,6 +1121,18 @@
           "declaredIn": "src/geometry/generator.ts"
         },
         {
+          "name": "defineWebComponent",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/web-component/index.ts"
+        },
+        {
+          "name": "dependencyChainTo",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/graph.ts"
+        },
+        {
           "name": "DepthAssignment",
           "flagBits": 64,
           "category": "type",
@@ -687,6 +1149,12 @@
           "flagBits": 16,
           "category": "value",
           "declaredIn": "src/domain/seed.ts"
+        },
+        {
+          "name": "descriptorToManifest",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/types.ts"
         },
         {
           "name": "destroyCanvasAdapter",
@@ -707,10 +1175,22 @@
           "declaredIn": "src/renderer/capabilities.ts"
         },
         {
+          "name": "detectCycles",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/graph.ts"
+        },
+        {
           "name": "detectDevice",
           "flagBits": 16,
           "category": "value",
           "declaredIn": "src/performance/detect.ts"
+        },
+        {
+          "name": "detectEnvironment",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/ssr.ts"
         },
         {
           "name": "detectInitialTier",
@@ -723,6 +1203,12 @@
           "flagBits": 64,
           "category": "type",
           "declaredIn": "src/performance/detect.ts"
+        },
+        {
+          "name": "diffConfiguration",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/config-diff.ts"
         },
         {
           "name": "Distribution",
@@ -747,6 +1233,12 @@
           "flagBits": 64,
           "category": "type",
           "declaredIn": "src/renderer/postprocess.ts"
+        },
+        {
+          "name": "domainOf",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/events.ts"
         },
         {
           "name": "DomainWarpConfig",
@@ -779,10 +1271,142 @@
           "declaredIn": "src/composition/distributions.ts"
         },
         {
+          "name": "edgesFromNodes",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/graph.ts"
+        },
+        {
+          "name": "EMPTY_PRESET_MIGRATIONS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/preset/migration.ts"
+        },
+        {
+          "name": "encodeHydrationPayload",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/ssr.ts"
+        },
+        {
+          "name": "encodePresetPackage",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/marketplace/package.ts"
+        },
+        {
+          "name": "ENGINE_EVENT_DOMAINS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/adapter/events.ts"
+        },
+        {
+          "name": "ENGINE_OWNERSHIPS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/adapter/ownership.ts"
+        },
+        {
+          "name": "entryLimitOf",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/plugin/manifest.ts"
+        },
+        {
+          "name": "evaluatePermission",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/permissions.ts"
+        },
+        {
+          "name": "EVENT_SCHEMA_VERSION",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/adapter/events.ts"
+        },
+        {
+          "name": "EXPERIMENTAL_PRESET_IDS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/preset/stability.ts"
+        },
+        {
           "name": "ExtendedBlendMode",
           "flagBits": 524288,
           "category": "type",
           "declaredIn": "src/material/blend.ts"
+        },
+        {
+          "name": "Extension",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/extension/types.ts"
+        },
+        {
+          "name": "EXTENSION_DIAGNOSTIC_CAPACITY",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/extension/diagnostics.ts"
+        },
+        {
+          "name": "EXTENSION_HONESTY_STATEMENT",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/extension/diagnostics.ts"
+        },
+        {
+          "name": "EXTENSION_KINDS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/extension/types.ts"
+        },
+        {
+          "name": "EXTENSION_STATES",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/extension/types.ts"
+        },
+        {
+          "name": "EXTENSION_TRANSITIONS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/extension/states.ts"
+        },
+        {
+          "name": "ExtensionContext",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/extension/types.ts"
+        },
+        {
+          "name": "ExtensionError",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/extension/errors.ts"
+        },
+        {
+          "name": "extensionErrorReason",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/errors.ts"
+        },
+        {
+          "name": "ExtensionManifest",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/extension/types.ts"
+        },
+        {
+          "name": "extensionMetricViolations",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/diagnostics.ts"
+        },
+        {
+          "name": "extensionStateRank",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/states.ts"
         },
         {
           "name": "FalloffType",
@@ -845,10 +1469,28 @@
           "declaredIn": "src/composition/types.ts"
         },
         {
+          "name": "FORBIDDEN_IMPLICIT_DESCRIPTIONS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/extension/permissions.ts"
+        },
+        {
+          "name": "FORBIDDEN_IMPLICIT_PERMISSIONS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/extension/permissions.ts"
+        },
+        {
           "name": "ForceFieldConfig",
           "flagBits": 64,
           "category": "type",
           "declaredIn": "src/field/types.ts"
+        },
+        {
+          "name": "formatSemver",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/semver.ts"
         },
         {
           "name": "formatValidationResult",
@@ -879,6 +1521,12 @@
           "flagBits": 64,
           "category": "type",
           "declaredIn": "src/field/fractal.ts"
+        },
+        {
+          "name": "freezeManifest",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/types.ts"
         },
         {
           "name": "GenerativeArt",
@@ -1013,6 +1661,18 @@
           "declaredIn": "src/composition/distributions.ts"
         },
         {
+          "name": "GUARDED_MEMBERS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/extension/permissions.ts"
+        },
+        {
+          "name": "hasRequiredCycle",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/graph.ts"
+        },
+        {
           "name": "HierarchyAssignment",
           "flagBits": 64,
           "category": "type",
@@ -1031,16 +1691,52 @@
           "declaredIn": "src/composition/advanced.ts"
         },
         {
+          "name": "HostHooks",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/adapter/contract.ts"
+        },
+        {
+          "name": "HostRef",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/adapter/contract.ts"
+        },
+        {
+          "name": "hydrateFromSerialized",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/ssr.ts"
+        },
+        {
+          "name": "HYDRATION_SCHEMA_VERSION",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/adapter/ssr.ts"
+        },
+        {
           "name": "identityMatrix",
           "flagBits": 16,
           "category": "value",
           "declaredIn": "src/geometry/curve.ts"
         },
         {
+          "name": "importLedger",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/ssr.ts"
+        },
+        {
           "name": "inferPerformanceProfile",
           "flagBits": 16,
           "category": "value",
           "declaredIn": "src/preset/performance.ts"
+        },
+        {
+          "name": "INITIAL_EXTENSION_STATE",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/extension/states.ts"
         },
         {
           "name": "installPlugin",
@@ -1067,6 +1763,60 @@
           "declaredIn": "src/material/blend.ts"
         },
         {
+          "name": "isBrowserEnvironment",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/ssr.ts"
+        },
+        {
+          "name": "isCyclicNode",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/graph.ts"
+        },
+        {
+          "name": "isEngineCompatible",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/plugin/manifest.ts"
+        },
+        {
+          "name": "isExtensionError",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/errors.ts"
+        },
+        {
+          "name": "isExtensionKind",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/types.ts"
+        },
+        {
+          "name": "isExtensionState",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/types.ts"
+        },
+        {
+          "name": "isForbiddenImplicitPermission",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/permissions.ts"
+        },
+        {
+          "name": "isGradedPreset",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/stability.ts"
+        },
+        {
+          "name": "isManifestLike",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/types.ts"
+        },
+        {
           "name": "isOffscreenCanvasAvailable",
           "flagBits": 16,
           "category": "value",
@@ -1077,6 +1827,42 @@
           "flagBits": 16,
           "category": "value",
           "declaredIn": "src/preset/performance.ts"
+        },
+        {
+          "name": "isServerEnvironment",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/ssr.ts"
+        },
+        {
+          "name": "isStability",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/types.ts"
+        },
+        {
+          "name": "isTerminalAdapterState",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/controller.ts"
+        },
+        {
+          "name": "isTerminalExtensionState",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/states.ts"
+        },
+        {
+          "name": "isVerifiedPreset",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/stability.ts"
+        },
+        {
+          "name": "isVersionRange",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/types.ts"
         },
         {
           "name": "isWebComponentRegistered",
@@ -1091,6 +1877,12 @@
           "declaredIn": "src/renderer/webgpu/pipeline.ts"
         },
         {
+          "name": "layerOfPath",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/marketplace/package.ts"
+        },
+        {
           "name": "LayoutStageOutput",
           "flagBits": 64,
           "category": "type",
@@ -1101,6 +1893,12 @@
           "flagBits": 16,
           "category": "value",
           "declaredIn": "src/core/math.ts"
+        },
+        {
+          "name": "LIFECYCLE_FIELDS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/adapter/config-diff.ts"
         },
         {
           "name": "LifecycleState",
@@ -1127,10 +1925,28 @@
           "declaredIn": "src/preset/registry.ts"
         },
         {
+          "name": "listPresetsByStability",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/stability.ts"
+        },
+        {
+          "name": "listPresetSchemasByStability",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/stability.ts"
+        },
+        {
           "name": "MagneticField",
           "flagBits": 32,
           "category": "value",
           "declaredIn": "src/field/advanced.ts"
+        },
+        {
+          "name": "manifestFromPlugin",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/plugin/manifest.ts"
         },
         {
           "name": "MarketplaceAPI",
@@ -1211,16 +2027,46 @@
           "declaredIn": "src/domain/outputs.ts"
         },
         {
+          "name": "MAX_ENTRY_LIMIT",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/plugin/manifest.ts"
+        },
+        {
+          "name": "MERGEABLE",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/adapter/scheduling.ts"
+        },
+        {
           "name": "mergeResponsiveConfig",
           "flagBits": 16,
           "category": "value",
           "declaredIn": "src/css/responsive.ts"
         },
         {
+          "name": "mergeSemantic",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/config-diff.ts"
+        },
+        {
+          "name": "mergeSizeObservation",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/scheduling.ts"
+        },
+        {
           "name": "MESH_PRESET",
           "flagBits": 2,
           "category": "value",
           "declaredIn": "src/preset/built-in.ts"
+        },
+        {
+          "name": "migratePreset",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/migration.ts"
         },
         {
           "name": "MorphMotion",
@@ -1325,6 +2171,18 @@
           "declaredIn": "src/material/effects.ts"
         },
         {
+          "name": "NON_DISCARDABLE",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/adapter/scheduling.ts"
+        },
+        {
+          "name": "NON_MERGEABLE_RESIZE_REASONS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/adapter/scheduling.ts"
+        },
+        {
           "name": "normalizeConfig",
           "flagBits": 16,
           "category": "value",
@@ -1337,6 +2195,12 @@
           "declaredIn": "src/field/operations.ts"
         },
         {
+          "name": "normalizeGrants",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/permissions.ts"
+        },
+        {
           "name": "normalizeSemantic",
           "flagBits": 16,
           "category": "value",
@@ -1347,6 +2211,12 @@
           "flagBits": 16,
           "category": "value",
           "declaredIn": "src/core/config.ts"
+        },
+        {
+          "name": "OBSERVED_ATTRS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/adapter/web-component/index.ts"
         },
         {
           "name": "OffscreenRenderer",
@@ -1397,6 +2267,30 @@
           "declaredIn": "src/composition/distributions.ts"
         },
         {
+          "name": "OWNERSHIP_RIGHTS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/adapter/ownership.ts"
+        },
+        {
+          "name": "PACKAGE_FORMAT_VERSION",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/marketplace/package.ts"
+        },
+        {
+          "name": "PACKAGE_LAYERS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/marketplace/package.ts"
+        },
+        {
+          "name": "packageChecksum",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/marketplace/package.ts"
+        },
+        {
           "name": "ParallaxMotion",
           "flagBits": 32,
           "category": "value",
@@ -1425,6 +2319,12 @@
           "flagBits": 16,
           "category": "value",
           "declaredIn": "src/material/color.ts"
+        },
+        {
+          "name": "parseSemver",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/semver.ts"
         },
         {
           "name": "parseVersion",
@@ -1487,10 +2387,28 @@
           "declaredIn": "src/pipeline/pipeline.ts"
         },
         {
+          "name": "planPresetMigrations",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/migration.ts"
+        },
+        {
           "name": "Plugin",
           "flagBits": 64,
           "category": "type",
           "declaredIn": "src/plugin/types.ts"
+        },
+        {
+          "name": "PLUGIN_LIFECYCLE_STATES",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/plugin/lifecycle.ts"
+        },
+        {
+          "name": "PLUGIN_LIFECYCLE_TRANSITIONS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/plugin/lifecycle.ts"
         },
         {
           "name": "PluginContext",
@@ -1499,16 +2417,52 @@
           "declaredIn": "src/plugin/types.ts"
         },
         {
+          "name": "PluginDependencyError",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/plugin/errors.ts"
+        },
+        {
           "name": "PluginEntry",
           "flagBits": 64,
           "category": "type",
           "declaredIn": "src/plugin/types.ts"
         },
         {
+          "name": "PluginError",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/plugin/errors.ts"
+        },
+        {
+          "name": "pluginErrorCode",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/plugin/errors.ts"
+        },
+        {
+          "name": "PluginInstallError",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/plugin/errors.ts"
+        },
+        {
+          "name": "PluginManifest",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/plugin/manifest.ts"
+        },
+        {
           "name": "PluginMeta",
           "flagBits": 64,
           "category": "type",
           "declaredIn": "src/plugin/types.ts"
+        },
+        {
+          "name": "PluginPermissionError",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/plugin/errors.ts"
         },
         {
           "name": "pluginRegistry",
@@ -1583,10 +2537,22 @@
           "declaredIn": "src/motion/additional.ts"
         },
         {
+          "name": "PRESET_STABILITY_SUMMARY",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/preset/stability.ts"
+        },
+        {
           "name": "PresetCacheEntry",
           "flagBits": 64,
           "category": "type",
           "declaredIn": "src/marketplace/index.ts"
+        },
+        {
+          "name": "presetContentHash",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/marketplace/repository.ts"
         },
         {
           "name": "PresetFileResult",
@@ -1595,10 +2561,40 @@
           "declaredIn": "src/tools/preset-validator/index.ts"
         },
         {
+          "name": "presetIdOf",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/config-diff.ts"
+        },
+        {
           "name": "PresetLoader",
           "flagBits": 32,
           "category": "value",
           "declaredIn": "src/marketplace/index.ts"
+        },
+        {
+          "name": "PresetMigrationError",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/preset/migration.ts"
+        },
+        {
+          "name": "presetMigrationErrorCode",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/migration.ts"
+        },
+        {
+          "name": "PresetPackageError",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/marketplace/package.ts"
+        },
+        {
+          "name": "presetPackageErrorCode",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/marketplace/package.ts"
         },
         {
           "name": "PresetReference",
@@ -1625,10 +2621,34 @@
           "declaredIn": "src/renderer/capabilities.ts"
         },
         {
+          "name": "PresetRepository",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/marketplace/repository.ts"
+        },
+        {
+          "name": "PresetRepositoryError",
+          "flagBits": 32,
+          "category": "value",
+          "declaredIn": "src/marketplace/repository.ts"
+        },
+        {
+          "name": "presetRepositoryErrorCode",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/marketplace/repository.ts"
+        },
+        {
           "name": "PresetSchema",
           "flagBits": 64,
           "category": "type",
           "declaredIn": "src/preset/types.ts"
+        },
+        {
+          "name": "presetStabilityTable",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/preset/stability.ts"
         },
         {
           "name": "ProtectedRegion",
@@ -1665,6 +2685,18 @@
           "flagBits": 32,
           "category": "value",
           "declaredIn": "src/composition/distribution.ts"
+        },
+        {
+          "name": "readDpr",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/size-observer.ts"
+        },
+        {
+          "name": "REBUILD_FIELDS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/adapter/config-diff.ts"
         },
         {
           "name": "RectMask",
@@ -1805,6 +2837,12 @@
           "declaredIn": "src/material/resolver.ts"
         },
         {
+          "name": "resolvePixelRatio",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/size-observer.ts"
+        },
+        {
           "name": "ResponsiveBreakpoint",
           "flagBits": 64,
           "category": "type",
@@ -1871,6 +2909,12 @@
           "declaredIn": "src/motion/additional.ts"
         },
         {
+          "name": "SAMPLEABLE",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/adapter/scheduling.ts"
+        },
+        {
           "name": "sampleGrain",
           "flagBits": 16,
           "category": "value",
@@ -1881,6 +2925,12 @@
           "flagBits": 16,
           "category": "value",
           "declaredIn": "src/geometry/sampling.ts"
+        },
+        {
+          "name": "satisfiesRange",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/semver.ts"
         },
         {
           "name": "satisfiesVersion",
@@ -2051,6 +3101,12 @@
           "declaredIn": "src/domain/semantic.ts"
         },
         {
+          "name": "semanticSignature",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/config-diff.ts"
+        },
+        {
           "name": "SemanticStage",
           "flagBits": 64,
           "category": "type",
@@ -2067,6 +3123,24 @@
           "flagBits": 16,
           "category": "value",
           "declaredIn": "src/material/resolver.ts"
+        },
+        {
+          "name": "SEMVER_EXACT",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/extension/types.ts"
+        },
+        {
+          "name": "serializeAdapterState",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/ssr.ts"
+        },
+        {
+          "name": "severityOf",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/events.ts"
         },
         {
           "name": "ShadowEffect",
@@ -2093,6 +3167,12 @@
           "declaredIn": "src/geometry/spline.ts"
         },
         {
+          "name": "STABILITIES",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/extension/types.ts"
+        },
+        {
           "name": "StageContext",
           "flagBits": 64,
           "category": "type",
@@ -2109,6 +3189,18 @@
           "flagBits": 32,
           "category": "value",
           "declaredIn": "src/field/operations.ts"
+        },
+        {
+          "name": "summarizeCleanup",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/ownership.ts"
+        },
+        {
+          "name": "SUPPORTED_ENGINE_OWNERSHIPS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/adapter/ownership.ts"
         },
         {
           "name": "SymmetryConfig",
@@ -2129,6 +3221,12 @@
           "declaredIn": "src/geometry/sampling.ts"
         },
         {
+          "name": "TERMINAL_EXTENSION_STATES",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/extension/states.ts"
+        },
+        {
           "name": "TIER_LABELS",
           "flagBits": 2,
           "category": "value",
@@ -2139,6 +3237,24 @@
           "flagBits": 64,
           "category": "type",
           "declaredIn": "src/performance/tier.ts"
+        },
+        {
+          "name": "toLogicalSize",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/size-observer.ts"
+        },
+        {
+          "name": "toPhysicalSize",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/size-observer.ts"
+        },
+        {
+          "name": "topoSort",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/extension/graph.ts"
         },
         {
           "name": "TransformField",
@@ -2211,6 +3327,12 @@
           "flagBits": 16,
           "category": "value",
           "declaredIn": "src/tools/preset-validator/index.ts"
+        },
+        {
+          "name": "validateSize",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/size-observer.ts"
         },
         {
           "name": "ValidationError",
@@ -2291,6 +3413,12 @@
           "declaredIn": "src/field/fields.ts"
         },
         {
+          "name": "VERIFIED_PRESET_IDS",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/preset/stability.ts"
+        },
+        {
           "name": "Viewport",
           "flagBits": 64,
           "category": "type",
@@ -2349,6 +3477,12 @@
           "flagBits": 32,
           "category": "value",
           "declaredIn": "src/renderer/webgpu.ts"
+        },
+        {
+          "name": "withDpr",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/adapter/size-observer.ts"
         },
         {
           "name": "WorkerFieldPayload",
@@ -2455,7 +3589,7 @@
   },
   "capabilityMarkers": {
     "@deprecated": 2,
-    "@experimental": 1,
+    "@experimental": 4,
     "@internal": 0
   }
 }

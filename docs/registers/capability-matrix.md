@@ -114,32 +114,47 @@
 | 真实渲染路径性能基线       | `benchmarks/` + `perf-baseline.json`（4 场景 / seed 20261209 / M1 / node 24.13.0） | **Integrated**（M0 新建，D-1～D-6） | E4（node-only，见 §1 边界） | **GAP-029**（已闭合）、GAP-045、GAP-048                                                           |
 | 资源治理（缓存/句柄/释放） | 不存在                                                                             | **Missing**                         | E2                          | GAP-014 邻域（M4/M5）                                                                             |
 | 性能预算体系 (M5-01)          | `performance/budget.ts`（`PerformanceBudget`/`budgetsForTier` 派生自 `getTierConfig`/`evaluateBudget` 五态） | **Implemented（node,provisional/uncalibrated）** | E2（`budget.test.ts`） | GAP-013 邻域（`PROVISIONAL_FRAME_BUDGETS` 全 `provenance:'estimated'`；一条 `'measured'` 都不发） |
-| 指标采集与采样 (M5-02)        | `performance/{perf-clock,metrics,diagnostics}.ts`（`M5_METRIC_CATALOGUE` + 有界 ring `createCollector` + 采样策略 always/probabilistic/rate-limited） | **Implemented（node 契约,未接入 rAF）** | E2（`metrics.test.ts`/`diagnostics.test.ts`） | GAP-032 邻域；`gaq.performance.*` 词表与 `render-path.bench.ts:40-54` 对齐 |
+| 指标采集与采样 (M5-02)        | `performance/{perf-clock,metrics,diagnostics}.ts`（`M5_METRIC_CATALOGUE` + 有界 ring `createCollector` + 采样策略 always/probabilistic/rate-limited；M6 起 `createCollector` 被 `src/extension/diagnostics.ts` 消费、`PerfClock` 被 `src/adapter/**` 消费） | **Implemented（node 契约,未接入 rAF）** | E2（`metrics.test.ts`/`diagnostics.test.ts`） | GAP-032 邻域；`gaq.performance.*` 词表与 `render-path.bench.ts:40-54` 对齐 |
 | 帧时统计 P50/P95/P99/Dropped/Long (M5-02) | `performance/frame-stats.ts`（`computeFrameStats`/`percentile` 纯函数,空样本返 `NaN` 不返 0） | **Implemented（node 内核,未回流 `FPSMonitor`）** | E2（`frame-stats.test.ts` 反例 `[16.67×99,500]`） | **GAP-032**（kernel 已交付,回流公共出口属 M5-06 接线窗口） |
-| 内存预算 / Resource Cache / GcProbe (M5-05) | `performance/{memory,cache}.ts`（`probeGcCapability` 注入接缝 + `PressureLevel` 六档 + `Reservation` 幂等 + `contentHashOf` FNV-1a + LRU/cost-aware `BoundedCache`） | **Implemented（node 契约,`--expose-gc` 未接入）** | E2（`memory.test.ts`/`cache.test.ts`/`stress.test.ts`） | **GAP-048**（真实采集延后 M7-08） |
+| 内存预算 / Resource Cache / GcProbe (M5-05) | `performance/{memory,cache}.ts`（`probeGcCapability` 注入接缝 + `PressureLevel` 六档 + `Reservation` 幂等 + `contentHashOf` FNV-1a + LRU/cost-aware `BoundedCache`；M6 起 `createBoundedCache` 被 `src/marketplace/index.ts` 消费） | **Implemented（node 契约,`--expose-gc` 未接入）** | E2（`memory.test.ts`/`cache.test.ts`/`stress.test.ts`） | **GAP-048**（真实采集延后 M7-08） |
 | 自适应质量决策内核 (M5-06)    | `performance/{quality-policy,degradation}.ts`（`M5_DEGRADATION_TABLE` 决策表化 + Hysteresis 分离阈值 + user-lock `LockSet`/`NON_DEGRADABLE_PARAMETERS` + 单步 ±1 + 五态 `PerfCondition` + `DecisionEvent` 可观测） | **Implemented（node 决策表,未接入 Runtime）** | E2（`quality-policy.test.ts`/`degradation.test.ts`/`runtime.characterization.test.ts`） | **GAP-013**（`runtime.ts:207` 硬编码 tier 0 现态由 characterization 锁定,接线延后 M7） |
 
 ### GAQ-07 Extension（Preset / Plugin / Marketplace）
 
 | 能力                        | 实现位置                                                           | 状态                           | 证据                                                | 关联 Gap                            |
 | --------------------------- | ------------------------------------------------------------------ | ------------------------------ | --------------------------------------------------- | ----------------------------------- |
-| Preset Registry（60 内置）  | `preset/` 8 文件 / 1,449 行                                        | **Integrated**（仅按 id 查找） | E4（C-3 基线：`{total:60, errors:0, warnings:52}`） | **GAP-007**                         |
+| Preset Registry（60 内置）  | `preset/` 8 文件 / 1,449 行（M6 起 10 文件 / 2,201 行,新增分级与迁移）                                        | **Integrated**（仅按 id 查找） | E4（C-3 基线：`{total:60, errors:0, warnings:52}`） | **GAP-007**                         |
 | `PresetSchema` 被执行链消费 | `runtime.ts:175-186` 只判空后走 60 分支 `switch`                   | **Missing**（消费侧）          | E2                                                  | **GAP-007 / 030 / 031**             |
 | `PresetRegistry.getAll()`   | 未实现；`PresetRegistryImpl` 无 `implements`                       | **Broken**                     | E3（导出面快照可查）                                | **GAP-011 / 018**（→ M1-16）        |
 | Preset 校验                 | `preset/validation.ts:81-85`（12 项白名单）注册链从不调用          | **Partial**                    | E4（C-3 量化 52 warning）                           | **GAP-044**                         |
-| Plugin Registry             | `plugin/` 4 文件 / 216 行                                          | **Implemented（未接入）**      | E1                                                  | GAP-036 邻域（无生命周期/权限模型） |
+| Plugin Registry             | `plugin/` 4 文件 / 216 行（M6 起 7 文件 / 1,152 行,见下六行）                                          | **Implemented（未接入）**      | E1                                                  | GAP-036 邻域（无生命周期/权限模型） |
 | 能力协商 / 版本迁移         | `preset/{negotiation,version}.ts`                                  | **Implemented（未接入）**      | E1                                                  | GAP-037                             |
-| Marketplace                 | `marketplace/` 176 行（mock API），仅 `src/index.ts:247` re-export | **Implemented（零调用点）**    | E2                                                  | **GAP-050**                         |
+| Marketplace                 | `marketplace/` 176 行（mock API），仅 `src/index.ts:247` re-export （M6 起 3 文件 / 1,623 行,`src/index.ts` 的 re-export 由 `:247` 移至 `:662` 并新增 `marketplace/{repository,package}` 出口,见下行） | **Implemented（零调用点）**    | E2                                                  | **GAP-050**                         |
+| Extension 契约与 10 态状态机 (M6-01) | `extension/{types,states,errors}.ts`（`EXTENSION_TRANSITIONS` 表驱动 10 态 + `assertExtensionTransition` + `ExtensionErrorReason` 七类 code + `assertManifest` 只读副本） | **Implemented（node 内核,不接线 `runtime.ts`）** | E2（`states.test.ts`/`types.test.ts`） | GAP-007 邻域（`Stability` 走旁挂查找表,Schema 未加字段） |
+| Preset 分级与版本迁移 (M6-02) | `preset/{stability,migration}.ts`（`VERIFIED_PRESET_IDS` 8 项 + `PRESET_STABILITY_SUMMARY` 8/52/60 差额显式化 + `migratePreset` 纯函数链,浅展开不用运行时克隆） | **Implemented（node,只落机制）** | E2（`stability.test.ts`/`migration.test.ts`） | **GAP-007**（消费侧未动）、ADR-IMP-015 保持 Proposed |
+| Plugin 生命周期 / 回滚 / 资源账本 (M6-03/04) | `plugin/{manifest,lifecycle,errors}.ts` + 就地改造 `plugin/registry.ts`（`install` 前置 validate + 快照受影响 Map + 失败回滚；`uninstall` 传可撤销 context；`ResourceLedger` 逐 key 逆序回收；`Date.now()` → 注入 `PerfClock`） | **Implemented（node 契约,失败注入可证）** | E2（`lifecycle.test.ts`/`registry.characterization.test.ts`） | GAP-036 邻域（原「无生命周期/权限模型」已交付；Worker 隔离域未做） |
+| Extension Registry 与依赖解析 (M6-05/06) | `extension/{registry,graph,semver}.ts`（三张二级索引 + `generation` 计数器整体失效缓存 + 迭代 Kahn / 迭代 DFS 返回**环路径集合** + `satisfiesRange` 区间） | **Implemented（node 内核,待宿主接线）** | E2（`registry.test.ts`/`graph.test.ts`：200 descriptor × 50 resolve ⇒ `resolveCount=1`） | GAP-044（诊断链记录,注册链仍未闭合） |
+| 权限守卫与扩展诊断 (M6-05) | `extension/{permissions,diagnostics}.ts`（PermissionId 命名空间 + `createGuardedContext` Proxy 包既有 `PluginContext`,拒绝必产审计事件 + `buildExtensionDiagnosticReport()` schema `gaq.ext-metrics/1`） | **Partial**（拒绝与审计可证；隔离执行域仅到类型层） | E2（`permissions.test.ts`/`diagnostics.test.ts`） | 无（AC-004 判 partial,Worker 沙箱延后 M7） |
+| Marketplace Repository / package / 有界 loader (M6-07) | `marketplace/{repository,package}.ts` + `marketplace/index.ts` 有界化（`InMemory`/`Remote`（fetch-like 注入）两实现 + `encode/decodePresetPackage` + manifest 白名单 + LRU/TTL/并发去重） | **Partial**（node 侧契约可证；真实分发服务端缺失） | E2（`repository.test.ts`/`package.test.ts`：同 URL × 8 并发 ⇒ fetch ≤ 1） | **GAP-050**（in-progress） |
 
 ### GAQ-08 Adapter
 
 | 能力          | 实现位置                                           | 状态                                  | 证据                              | 关联 Gap                                                              |
 | ------------- | -------------------------------------------------- | ------------------------------------- | --------------------------------- | --------------------------------------------------------------------- |
-| `./auto` 入口 | `src/auto.ts:14-15` re-export `autoInit`           | **Repaired-in-M0**（B-2 / `980a711`） | E3 + E4（`auto.test.ts` 5 tests） | **GAP-010 已闭合**；残留 **GAP-041**（无实参调用抛 `ReferenceError`） |
-| React Adapter | `adapter/react*`（canvas 适配函数，非 hooks/组件） | **Partial**                           | E1                                | **GAP-019**（M6-08）                                                  |
-| Vue Adapter   | 同上                                               | **Partial**                           | E1                                | **GAP-019**                                                           |
-| Web Component | `adapter/` 内 208 行                               | **Partial**                           | E1                                | GAP-019 邻域（属性同步待验证）                                        |
+| `./auto` 入口 | `src/auto.ts:14-15` re-export `autoInit`           | **Repaired-in-M0**（B-2 / `980a711`） | E3 + E4（`auto.test.ts` 5 tests,`KNOWN DEFECT` 用例已按授权翻转） | **GAP-010 已闭合**；**GAP-041 已于 M6-16 闭合**（无实参在非浏览器环境返回空实例集,不再抛 `ReferenceError`） |
+| React Adapter | `adapter/react*`（canvas 适配函数，非 hooks/组件；M6-08 起另有注入式 hooks 绑定,见下行） | **Partial**                           | E1（旧薄壳）+ E2（`react/hooks.test.ts`） | **GAP-019** → in-progress（M6-08）                                    |
+| Vue Adapter   | 同上（M6-09 起另有注入式 composables,见下行）      | **Partial**                           | E1（旧薄壳）+ E2（`vue/composables.test.ts`） | **GAP-019** → in-progress（M6-09）                                    |
+| Web Component | `adapter/` 内 208 行 → M6-10 就地升级为委托 `adapter/controller.ts` + 调度器（`ensureSurface()` 幂等 + 同批属性只 init 一次 + RO 回调走合并） | **Partial**                           | E2（`contract-suite.test.ts` 替身路径） | GAP-019 邻域（真实 upgrade 时序 / Shadow DOM 待 M7-09 浏览器矩阵）    |
 | CSS 变量接入  | `css/` 3 文件 / 228 行                             | **Implemented（未接入）**             | E1                                | GAP-051（`css/` 在 109 份规范中**无对应条目**）                       |
+| Adapter 统一生命周期控制器与所有权 (M6-11) | `adapter/{contract,controller,ownership}.ts`（`AdapterLifecycleState` **11 态**转移表 + 幂等 mount/destroy + `generation` 陈旧回调丢弃 + `EngineOwnership` owned/borrowed/shared + 清理器逆序/异常隔离 + `CleanupReport`） | **Implemented（node,三宿主共用一套底座）** | E2（`controller.test.ts` 11 态全覆盖） | GAP-019 邻域；§12.4「不复制 Core」由 `m6.conformance.test.ts` ③ 段源级锁定 |
+| 更新调度与事件合并 (M6-15) | `adapter/scheduling.ts`（`createUpdateScheduler` 三档 coalescing + `NON_DISCARDABLE` 永不过滤集 + `flushScheduled` 防重入 + `cancelGeneration` + `mergeSizeObservation`） | **Implemented（node,注入 clock/timer,零墙钟断言）** | E2（`scheduling.test.ts`：同帧同 semantic × 100 ⇒ `update()` 恰 1） | GAP-028 邻域（本切片一个墙钟阈值断言都不加） |
+| 尺寸观测与 DPR 抖动抑制 (M6-12) | `adapter/size-observer.ts`（`createSizeObserver` RO 缺失降级 + `readDpr(win, maxDpr)` + 合并窗口,observer 计数与 `disconnect` 恰一次可断言） | **Partial**（替身 RO 可证；真实 `contentRect` 属 Browser Test） | E2（`size-observer.test.ts`） | 无（M7-09 浏览器矩阵补 E5/E6） |
+| 状态桥接与 EngineEvent 订阅 (M6-14) | `adapter/{bridge,events}.ts`（`EngineEvent` 9 字段 + `subscribe(filter, priority)` + 回调异常隔离 + 重入保护 + `latestSnapshot()` 同引用稳定快照） | **Implemented（node 契约）** | E2（`bridge.test.ts`/`events.test.ts`） | 无 |
+| SSR / Hydration 最小面 (M6-13) | `adapter/ssr.ts`（`isBrowserEnvironment` 纯 `typeof` 探测不引用全局标识符 + `assertImportSafe` + `createDeferredSurface` mount 期才检查宿主 + `serializeAdapterState`/`hydrateFromSerialized` 带 `serializationVersion`） | **Partial**（导入安全 = 真实 verified；hydration 矩阵 = not-verified） | E4（`ssr.test.ts` 在无 DOM 的 node 里动态 import 公共入口不抛） | **GAP-041**（已闭合）；余留项见 `M6_DEFERRED_WP` |
+| React 注入式绑定 (M6-08) | `adapter/react/hooks.ts`（`createReactBinding(HostHooks)` → `useGenerativeArtController`,零框架包引用；重复 render 不重复初始化、unmount 恰一次 destroy、props 变更走 update、host 缺失返 `unavailable`） | **Partial**（绑定层真实；无渲染树,受零新依赖裁定约束） | E2（`hooks.test.ts` + `contract-suite.test.ts` 7/7） | **GAP-019** |
+| Vue 注入式绑定 (M6-09) | `adapter/vue/composables.ts`（`createVueBinding({ref,watchEffect,onScopeDispose})` → `useGenerativeArt`,`mount/dispose/disposed` + 响应式源 `{get()}` 契约；watchEffect 重跑 N 次只产 1 次 flush） | **Partial**（同上,响应式为替身） | E2（`composables.test.ts` + `contract-suite.test.ts` 7/7） | **GAP-019** |
+| Web Component Adapter 接入控制器 (M6-10) | `adapter/web-component/index.ts` 就地升级（惰性建类 + `typeof HTMLElement` 守卫保留;`connect/disconnect/attributeChanged/adoptedCallback` 全委托 controller + 调度器;新增 `adapterState()`/`adapterStats()` 只读面） | **Partial**（替身 customElements 证注册契约；Shadow DOM 隔离不可证） | E2（`contract-suite.test.ts` 5 passed + 2 有据 N/A） | 无（AC-008 判 partial） |
+| Adapter 契约套件 (M6-17) | `adapter/contract-suite.ts`（GAQ-09-01 §4.1 的 7 个 test 方法逐字实现,`ADAPTER_CONTRACT_TESTS` 顺序即规范顺序；N/A 必须带理由否则判 failed） | **Implemented（react/vue 全过,wce/auto 带据 N/A）** | E2（`contract-suite.test.ts` 第 8 段四宿主路径） | 无（AC-010 判 partial） |
 
 ### GAQ-09 Testing
 
@@ -207,21 +222,34 @@
 
 统计口径：§2 全部表格数据行，**每行取其状态列**（无状态列的行不计）；
 用脚本 `docs/baseline/2026-12-09/evidence/tools/tally-capability.mjs` 逐行解析
-（实测输出 `rows=78 classified=78 unmatched=0`），结果可复现。
+（实测输出 `rows=101 classified=101 unmatched=0`），结果可复现。
 
 | 状态                                            | 数量   |
 | ----------------------------------------------- | ------ |
-| Missing                                         | **17** |
-| Partial                                         | **20** |
-| Implemented（含未接入 / 不可独立测 / 零调用点） | **15** |
+| Missing                                         | **16** |
+| Partial                                         | **27** |
+| Implemented（含未接入 / 不可独立测 / 零调用点） | **32** |
 | Broken                                          | **8**  |
 | Integrated                                      | **13** |
 | Repaired-in-M0                                  | **4**  |
 | In-progress（治理类，E-4/E-5 自身）             | **1**  |
-| **合计能力项**                                  | **78** |
+| **合计能力项**                                  | **101** |
 
-→ **`Missing` + `Implemented（未接入）` + `Broken` = 17 + 15 + 8 = 40 项，占 51.3%**；
-即过半能力项「不存在 / 存在但未接线 / 声明与实现不符」。
+→ **`Missing` + `Implemented` + `Broken` = 16 + 32 + 8 = 56 项，占 55.4%**；
+即过半能力项「不存在 / 存在但未接线 / 声明与实现不符」。M6 追加的 15 行不改这一结论：
+新增 8 项 `Implemented` 全部落在 node 内核 / 注入契约层（控制器与调度器被三宿主共用,但没有浏览器与
+框架运行时证据）,新增 7 项 `Partial` 的缺口逐条写明在括号口径里。
+
+> **M6 追加行（本表随之刷新）**：GAQ-07 +6 行、GAQ-08 +9 行,实测 `rows 86 → 101`、
+> `Implemented 24 → 32`、`Partial 20 → 27`；**未新增状态词**（仍用 §1 既有七档）,`Missing`/`Broken`/
+> `Integrated`/`Repaired-in-M0`/`In-progress` 计数不变。既有行的 `实现位置`/`关联 Gap` 单元格按实测
+> 事实追加 M6 注（`preset/` 8→10 文件、`plugin/` 4→7 文件、`marketplace/` 176 行→3 文件、
+> React/Vue/WCE 的旧薄壳定位、GAP-041 闭合）,**状态词一律未改**。
+> ⚠ **同时发现并更正本表的既有失真**：M6 开工前本表写 `rows=78｜Missing 17｜Implemented 15`，
+> 而 `git show HEAD` 的同一脚本口径实测为 **`rows=86｜Missing 16｜Implemented 24`** —— 差 8 行,
+> 系 M5 追加行时只改了 GAQ-06 表格、未回填 §4（`tally-capability.mjs` 只校验「每行可归类」,
+> 不比对 §4 手写数字,故未拦截）。本轮按实测一次改正并留此归因,同 GAP-056 一类问题,
+> 不新增条目。复算命令：`node docs/baseline/2026-12-09/evidence/tools/tally-capability.mjs`。
 
 > **B-3 提交2 的两处改行（本表随之刷新）**：① 「包元数据（version / LICENSE / repository）」
 > `Partial` → `Repaired-in-M0`（`LICENSE` 已建、`version` 取 `0.1.0`、`npm pack` 含 `LICENSE`）；
@@ -236,6 +264,7 @@
   > **口径注（GAP-056）**：行数是**格式化敏感**度量。B-6 全量格式化后同脚本重算为
   > 5,019 / 17,238 = **29.1%**；「8 个整目录从未接入运行时」的结论不变。`tally-capability.mjs` 已改为
   > 从 `E-1`/`E-2` 派生 JSON 取数并打印基线对照。
+  > **M6 注（引用关系变化,结论方向不变）**：`plugin` 与 `marketplace` 自 M6 起分别出现生产引用点（`src/extension/registry.ts` + `src/plugin/lifecycle.ts`；`src/marketplace/{repository,package}.ts` 经 `src/index.ts` 出口）,但两者仍未被 Core 运行时调用,「未接入渲染主链路」的判断对这两个目录**依然成立**;余下 6 个目录（`field`/`composition`/`worker`/`motion`/`performance`/`css`）无任何新增引用点。占比以脚本重算为准。
 - 对应公共导出符号 **177 / 376 = 47.1%**（E-3 §3），含部分接入目录后落在 **55%～60%** →
   计划 R-03 的「约 60%」**成立**，且这是 M1 收窄导出面的主要工作量来源。
 - `Integrated` 的 13 项集中在 `core` / `geometry` / `scene` / `preset` / `renderer/canvas2d`

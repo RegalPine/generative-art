@@ -232,7 +232,7 @@ RESULT: PASS
 | ID | 标题 | 严重性 / 优先级 | 映射 WP | 依赖 GAP | 验收条件 | 规模 |
 | --- | --- | --- | --- | --- | --- | --- |
 | GAP-019 | React / Vue Adapter 非 hooks/组件实现。 | Medium / P1 | M6-08、M6-09、M6-10、M6-11。 | — | M6-16 验证通过（含 SSR/Hydration）。 | M |
-| GAP-041 | autoInit() 无实参调用抛 ReferenceError（默认参数在模块求值期之外才安全）。 | High / P1 | M6-16。 | — | 显式传 root 可正常工作 + 无实参在非浏览器环境安全降级，两者均有测试。 | M |
+| GAP-041 | autoInit() 无实参调用抛 ReferenceError（默认参数在模块求值期之外才安全）。 | High / P1 | M6-16。 | — | 显式传 root 可正常工作 + 无实参在非浏览器环境安全降级，两者均有测试。 | —（M0 已闭环） |
 
 ### 3.7 M7 完整质量验证体系（G6 补充验收 / G7 前置） —— 2 条
 

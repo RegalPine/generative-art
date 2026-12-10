@@ -219,6 +219,17 @@
 - 关联：GAP-013、GAP-014、GAP-050｜RSK-IMP-001、RSK-IMP-007
 - M0 禁止改动依据：F-1「Worker 卸载 `buildScene`」「`performance/adaptive` + `tier` 接入」条目。
 - **M5 进度（阶段 token M2～M5 不动）**：`performance` → M5-01/02/05/06 **决策内核已建**（8 新文件：`budget.ts` / `perf-clock.ts` / `metrics.ts` / `frame-stats.ts` / `diagnostics.ts` / `quality-policy.ts` / `degradation.ts` / `memory.ts` + `cache.ts` + `conformance/types.ts`；10 测试文件含 3 characterization 锚 + 端到端 conformance + stress）；`runtime.ts:207` 接线延后至有真实质量消费者 + 浏览器 E4 → 本目录仍属 `Implemented`（**非 `Integrated`**）。既有 6 文件 `performance/{index,tier,detect,monitor,adaptive,quality}.ts` **逐字未动**，167 快照不变；新符号不出口 `src/index.ts`。双路径待收敛：既有 `AdaptivePerformance`（公共出口,粗状态机 FPS 阈值→tier 加减）与新 `AdaptiveGovernor`（内部决策表,GAQ-06-06 §4.1 五档 priority + user-lock + Hysteresis + 单步 ±1）在 M5-06 接线时收敛为单一入口；本批不替换以保持 167 与 characterization 锚。
+- **M6 进度（阶段 token M2～M5 不动，本条不新增 TD 行）**：`plugin` / `marketplace` 两个目录自 M6 起**首次出现生产引用点** ——
+  `src/plugin/` 4 文件 / 216 行 → **7 文件 / 1,152 行**（新增 `manifest.ts`/`lifecycle.ts`/`errors.ts`，`registry.ts` 就地改造为
+  前置 validate + 快照回滚 + 可撤销 context + 注入 `PerfClock`），被 `src/extension/registry.ts` 与 `src/index.ts` 引用；
+  `src/marketplace/` 1 文件 / 176 行 → **3 文件 / 1,623 行**（新增 `repository.ts`/`package.ts`，loader 的无界 Map 换
+  `createBoundedCache` + TTL 注入时钟 + `beginCreate/endCreate` 并发去重），经 `src/index.ts:662+` 出口。
+  `src/extension/`（9 文件 / 3,541 行）与 `src/adapter/` 新增的 `contract/controller/ownership/events/bridge/scheduling/size-observer/ssr/contract-suite`
+  **以 `adapter/controller.ts` 为唯一共享底座**（React/Vue/WCE 三宿主 + `./auto` 入口跑同一个 `AdapterContractSuite`），
+  落实 GAQ-12-01 §12.4「Adapter 不得复制 Core Runtime」——这也是本条 Impact 里「存在但无人调用」第三态的**首个反向证据**。
+  但 **`src/core/runtime.ts` 全程未改**（冻结清单第 1 项），`field`/`composition`/`worker`/`motion`/`performance`/`css`
+  六个目录无任何新增引用点，`plugin`/`marketplace` 也仍未被 Core 运行时调用 ⇒ **TD-006 状态与影响面判断不变**，
+  「未接入渲染主链路」对这 8 个目录依然成立（`capability-matrix.md` §4 的 `Implemented` 而非 `Integrated` 标注同步保持）。
 
 #### TD-007 — 测试仅 node 环境，无浏览器 / 契约 / 集成层
 
@@ -363,6 +374,13 @@
 - Target Milestone: M1（随 ADR-IMP-009）/ M6-07
 - Acceptance Criteria: 每个 `src/` 目录都能映射到 ≥ 1 个 GAQ 编号，或被移除。
 - 关联：GAP-050、GAP-051｜RSK-IMP-012
+- **M6 进度（状态词与目标阶段不动，不新增 TD 行）**：本条点名的 **M6-07 已执行**,`marketplace/` 一侧的事实已改变 ——
+  由「176 行 mock API + 零实现支撑」变为 **3 文件 / 1,623 行**（`repository.ts` 提供 `InMemory`/`Remote`（fetch-like 注入）
+  两实现、`package.ts` 提供 encode/decode + manifest 白名单校验、`index.ts` 的无界 Map 换有界缓存），GAP-050
+  `identified → in-progress`；但**真实分发服务端仍缺**（`not-verified` + blockedReason），且 marketplace 仍未被
+  Core 运行时调用 ⇒ 「零生产调用点」改为「仅经 `src/index.ts` 出口被消费者调用」,**本条不关闭**。
+  `css/` 一侧 M6 **完全未触碰**（无新增引用点、无规范条目），GAP-051 保持 `identified`；「随 ADR-IMP-009 决定归属」
+  仍待 M1/M8 收口。
 
 #### TD-017 — 依赖方向违规 4 条 + `core ↔ geometry` 运行时环
 

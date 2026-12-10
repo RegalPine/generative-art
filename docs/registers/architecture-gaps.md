@@ -53,7 +53,7 @@
 | GAP-016 | `visual-regression.test.ts` 命名与能力不符                                                | Documentation Drift            | Medium   | P1     | remediate          | M0                        | **resolved**                                                                                                                       | E2       |
 | GAP-017 | README 指标与实际不符                                                                     | Documentation Drift            | Medium   | P1     | remediate          | M0-10（F-3）              | **resolved**（M0 / F-3）                                                                                                           | E2       |
 | GAP-018 | 版本不一致、缺 LICENSE、repository 为空                                                   | Contract Drift                 | High     | P1     | remediate          | M0-04                     | **resolved**（M0 / B-3 提交2）                                                                                                     | E3       |
-| GAP-019 | React / Vue Adapter 非 hooks/组件实现                                                     | Incomplete Implementation      | Medium   | P1     | refactor           | M6-08/09                  | identified                                                                                                                         | E1       |
+| GAP-019 | React / Vue Adapter 非 hooks/组件实现                                                     | Incomplete Implementation      | Medium   | P1     | refactor           | M6-08/09                  | in-progress（M6-08/09：注入式 hooks/composables 绑定 + 四宿主跑同一契约套件交付,真框架渲染树需宿主运行时）                                                                                                                         | E1       |
 | GAP-020 | 视觉质量评价体系完全缺失                                                                  | Missing Capability             | Medium   | P2     | new                | M5-08、M5-09（前置 M2-03 快照;完整 10 维 + 专家评审延后 M7-10） | in-progress                                                                                                                        | E2       |
 | GAP-021 | 规范文件命名混乱、重复、无索引 + `@/*` 死别名                                             | Documentation Drift            | Medium   | P1     | remediate          | M0-09（F-2）/ M1          | in-progress                                                                                                                        | E2       |
 | GAP-022 | 无 CI/CD、无发布流水线、无依赖安全审计                                                    | Verification Gap               | High     | P1     | new                | M0-13（G-1）/ M8 收口     | **deferred**（blocked-on 推送凭证）                                                                                                | E2       |
@@ -75,16 +75,16 @@
 | GAP-038 | `CHANGELOG` 声明 `[2.0.0]` 与 registry 实际状态不一致                                     | Contract Drift                 | High     | P1     | remediate          | M0-04 / M8-08             | **resolved**（M0 / B-3 提交2）                                                                                                     | E3       |
 | GAP-039 | `package-lock.json` 数据损坏，阻断 `npm ci`                                               | Verification Gap               | Critical | P0     | remediate          | M0-04（A-2）              | **resolved**（根因未查明）                                                                                                         | E3       |
 | GAP-040 | 51/60 个 preset 与 `seed` 完全无关（确定性声明名不副实）                                  | Semantic Drift                 | High     | P0     | redesign           | M1-16 / M2                | identified                                                                                                                         | E4       |
-| GAP-041 | `autoInit()` 无实参调用抛 `ReferenceError`（默认参数在模块求值期之外才安全）              | Incomplete Implementation      | High     | P1     | remediate          | M6-16                     | identified                                                                                                                         | E4       |
+| GAP-041 | `autoInit()` 无实参调用抛 `ReferenceError`（默认参数在模块求值期之外才安全）              | Incomplete Implementation      | High     | P1     | remediate          | M6-16                     | **resolved**（M6-16：无实参调用在非浏览器环境安全降级,`auto.test.ts` 授权断言已翻转;真实浏览器 DOM 属 M7 E2E）                                                                                                                         | E4       |
 | GAP-042 | tsup dts 拆分使发布产物数（14）多于 `files` 预期且名称不稳定                              | Compatibility Gap              | Medium   | P1     | remediate          | M1 / M8-02                | identified                                                                                                                         | E3       |
 | GAP-043 | 发布的 `d.ts` 依赖 `@webgpu/types` 全局，消费者侧不可独立编译                             | Compatibility Gap              | High     | P0     | remediate          | M8-03                     | identified                                                                                                                         | E3       |
-| GAP-044 | Preset 注册链从不调用校验 + 白名单 12 项 vs 60 preset（52 warning）                       | Verification Gap               | Medium   | P1     | remediate          | M1-16                     | identified                                                                                                                         | E4       |
+| GAP-044 | Preset 注册链从不调用校验 + 白名单 12 项 vs 60 preset（52 warning）                       | Verification Gap               | Medium   | P1     | remediate          | M1-16                     | in-progress（M6-05/06：注册链改为记录 validation 诊断,12 项白名单 vs 60 仍未收口,归因仍 M1-16）                                                                                                                         | E4       |
 | GAP-045 | D-1 ctx 方法清单为能力超集，4 场景仅触达 10/14                                            | Verification Gap               | Medium   | P2     | defer              | M3                        | identified                                                                                                                         | E2       |
 | GAP-046 | `vitest.config.ts:12` 排除 `src/**/index.ts` 致覆盖率虚高                                 | Verification Gap               | Medium   | P2     | remediate          | M7-01                     | identified                                                                                                                         | E2       |
 | GAP-047 | 场景构建函数全为 `runtime.ts` 私有，无单元级可测入口                                      | Incomplete Implementation      | High     | P1     | refactor           | M1-15                     | identified                                                                                                                         | E2       |
 | GAP-048 | 性能基线未在 `--expose-gc` 下采集，内存指标不可归因                                       | Verification Gap               | Medium   | P2     | defer              | M5-05（真实采集延后 M7-08） | in-progress                                                                                                                        | E2       |
 | GAP-049 | `core` 双角色 → `core ↔ geometry` **运行时**双向依赖 + `core ↔ scene` 模块图环路          | Dependency Violation           | High     | P0     | redesign           | M1（前置 ADR-IMP-009）    | identified                                                                                                                         | E2       |
-| GAP-050 | `marketplace/` 176 行仅由 `src/index.ts:247` re-export，零生产调用点                      | Missing Capability（对外承诺） | Medium   | P2     | accept-deviation   | M1-02 / M6-07             | identified                                                                                                                         | E2       |
+| GAP-050 | `marketplace/` 176 行仅由 `src/index.ts:247` re-export，零生产调用点                      | Missing Capability（对外承诺） | Medium   | P2     | accept-deviation   | M1-02 / M6-07             | in-progress（M6-07：Repository + 有界缓存交付,真实分发服务端仍缺）                                                                                                                         | E2       |
 | GAP-051 | `css/`（3 文件 / 228 行）在 109 份规范中无对应条目                                        | Documentation Drift            | Medium   | P1     | remediate          | M1（随 ADR-IMP-009 归类） | identified                                                                                                                         | E2       |
 | GAP-052 | `composition→core/seed`、`field→core/math` 等 VALUE 级下层→主干依赖，部分目录不在守卫范围 | Dependency Violation           | Medium   | P1     | remediate          | M1（随六层定义补守卫）    | identified                                                                                                                         | E2       |
 | GAP-053 | 376 导出仅 4 处 `@experimental`、0 处 `@internal`/`@deprecated`（标注覆盖率 1.1%）        | Documentation Drift            | Medium   | P1     | remediate          | M1-01 / M1-02 前置        | identified                                                                                                                         | E3       |
@@ -95,7 +95,7 @@
 
 **分布**（脚本 `docs/baseline/2026-12-09/evidence/tools/tally-gaps.mjs` 实测，非手写估算）：
 严重性 **Critical 5｜High 26｜Medium 24｜Low 2**；优先级 **P0 22｜P1 28｜P2 7**；
-状态 **identified 24｜resolved 15｜deferred 1｜in-progress 15｜planned 2**。
+状态 **identified 20｜resolved 16｜deferred 1｜in-progress 18｜planned 2**。
 合计 57 条，与 §2 小节数、`evidenceIds` 行数三者一致。
 
 > ⚠ **本行的历史与锚点（GAP-056 同类，B-3 提交2 复核时发现）**：上面这组数字此前停在
@@ -308,13 +308,14 @@
 
 #### GAP-019 — React / Vue Adapter 非 hooks / 组件实现
 
-- category: Incomplete Implementation｜severity: Medium｜priority: P1｜status: identified
+- category: Incomplete Implementation｜severity: Medium｜priority: P1｜status: **in-progress**（M6-08/09 注入式绑定已交付,框架运行时证据待宿主）
 - targetElements: GAQ-08-02（React hooks/组件 + SSR 安全）、GAQ-08-03（Vue 组件）
 - actualElements: `adapter/` 5 文件 / 434 行，提供的是 canvas 适配函数而非组件；仅 `auto` 经 B-2 可达
 - affectedPackages: `src/adapter`｜affectedSpecifications: GAQ-08-02、GAQ-08-03｜owner: Adapter 负责人
 - evidenceIds: `public-api-inventory.md` §3（`adapter` 11 值 + 4 类型，标 ⚠️ 仅 auto）；`capability-matrix.md` §2 GAQ-08 表｜等级 **E1**
 - description: 无框架侧运行证据，静态存在。｜rootCause: 早期占位实现｜impact: 框架用户实际无法按文档使用｜resolutionStrategy: refactor｜workPackageIds: **M6-08、M6-09、M6-10、M6-11**
 - 解除条件：M6-16 验证通过（含 SSR/Hydration）。
+- M6 进度注（状态 identified → in-progress,仍不归本切片关闭）：M6-08/09 交付注入式绑定 —— `src/adapter/react/hooks.ts`（`createReactBinding` / `useGenerativeArtController`）与 `src/adapter/vue/composables.ts`（`createVueBinding` / `useGenerativeArt`）只依赖鸭子契约 `HostHooks` / `ReactiveSource`，本层零框架包引用（`src/extension/m6.conformance.test.ts` ④ 段源级自证）；两者与 WCE、auto 共用 `src/adapter/controller.ts` 并跑同一 `AdapterContractSuite`（`src/adapter/contract-suite.test.ts` 第 8 段：react 7/7、vue 7/7、wce 5 passed + 2 有据 N/A、auto 3 passed + 4 有据 N/A）。既有 4+3 个命令式薄壳导出逐字未改。AC-006/007 判 `partial`：真实框架渲染树需宿主运行时，属「零新依赖」裁定的显式边界。
 
 #### GAP-020 — 视觉质量评价体系完全缺失
 
@@ -552,13 +553,14 @@
 
 #### GAP-041 — `autoInit()` 无实参调用抛 `ReferenceError`
 
-- category: Incomplete Implementation｜severity: High｜priority: P1｜status: identified
+- category: Incomplete Implementation｜severity: High｜priority: P1｜status: **resolved**（M6-16 修复;`verified` 需真实浏览器,故只记 resolved）
 - targetElements: `autoInit()` 默认在文档中承诺「自动扫描 DOM」
 - actualElements: 无实参调用在 node 环境抛 `ReferenceError`（`document` 为默认参数，调用时才求值）
 - affectedPackages: `src/adapter/auto/index.ts`, `src/auto.ts`｜affectedSpecifications: GAQ-08-01、GAQ-10-05 §14.3｜owner: Adapter 负责人
 - evidenceIds: `08-b2-c2-auto-entry-report.md` §5（含「M0 不修——修复会把『抛错』变为静默无操作」的取舍）；`src/auto.test.ts` 中标注 `KNOWN DEFECT GAP-041` + `TODO(M6-16)`｜等级 **E4**
 - description: 缺陷在 B-2 修复入口后才**可达**（此前模块为空）。｜rootCause: 默认参数直接引用 `document`｜impact: SSR/Node 消费者 `import` 后调用即崩｜resolutionStrategy: remediate｜workPackageIds: **M6-16**
 - 解除条件：显式传 `root` 可正常工作 + 无实参在非浏览器环境安全降级，两者均有测试。
+- M6 进度注（状态 identified → resolved）：M6-16 移除 `autoInit` 的 `= document` 默认参数，作用域改在函数体内解析；无 `document` 且无实参 ⇒ 返回空 `instances` + no-op `destroy`，不再抛 `ReferenceError`。§8.3 达成度：`src/auto.test.ts` 中原 `KNOWN DEFECT GAP-041` + `TODO(M6-16)` 用例已按计划逐字翻转为 `not.toThrow()` + `instances.size === 0`，describe 名改为 `GAP-041 fixed in M6-16`，全量用例零回归；`src/auto.ts`（16 行,公共导出面仍只有 `autoInit`）、`tsup.config.ts`、`package.json` 未动，`check-exports-artifacts.mjs` 的 `./auto` 断言仍 PASS。遗留：真实浏览器 DOM 下的自动扫描与 custom-elements 升级时序属 M7 E2E，按 §0 口径记 `resolved` 不记 `verified`。
 
 #### GAP-042 — tsup dts 拆分使发布产物数（14）多于预期且名称不稳定
 
@@ -584,13 +586,14 @@
 
 #### GAP-044 — Preset 注册链从不调用校验 + 白名单滞后
 
-- category: Verification Gap｜severity: Medium｜priority: P1｜status: identified
+- category: Verification Gap｜severity: Medium｜priority: P1｜status: **in-progress**（M6-05/06 在扩展注册链记录诊断;`preset/registry.ts` 自动注册链未动）
 - targetElements: 注册即校验（fail-fast）
 - actualElements: `registry.ts:66-68` 的自动注册循环**无 `validatePreset` 调用**；`validation.ts:81-85` 只认 **12 项** geometry type，与 60 个内置 preset 的专业曲线类型不符 → 实测 **52 条 warning / 0 error**
 - affectedPackages: `src/preset/{registry,validation}.ts`｜affectedSpecifications: GAQ-07-02｜owner: Extension 负责人
 - evidenceIds: `api-audit.md` §1 #11（C-3 输出 `{total:60, errors:0, warnings:52, byField:[['geometry.type',52]]}`）；`10-c-phase-guardrail-report.md`｜等级 **E4**
 - description: 校验函数存在但不在关键路径上，等价于无校验。｜rootCause: 白名单随早期 8 个 preset 写成，后续 52 个 preset 未回写｜impact: 用户自定义 preset 的错误不会被发现｜resolutionStrategy: remediate｜workPackageIds: **M1-16**
 - 解除条件：注册链调用校验且 60/60 无 warning；**计划原预期「会报 error」已被实测证伪**（0 error / 52 warning）。
+- M6 进度注（状态 identified → in-progress,归因仍 **M1-16**）：M6-05/06 让扩展侧注册链不再静默 —— `src/extension/registry.ts` 的冲突/版本/环检测经 `src/extension/diagnostics.ts` 落`registry.conflict`、`version.incompatible`、`dependency.cycle`、`permission.denied`、`lifecycle.rolled_back` 事件并汇总为 `buildExtensionDiagnosticReport()`（schema `gaq.ext-metrics/1`）；但 `src/preset/registry.ts:66-68` 的顶层自动注册链**仍不调用 `validatePreset`**，12 项 geometry 白名单 vs 60 preset 的 52 warning 未收口（本切片 `core/runtime.ts` 与 `preset/built-in.ts` 全程未改，`preset-baseline.test.ts` 三处硬锚逐字复核见 `m6.conformance.test.ts` ⑤ 段）→ 只推进到 `in-progress`。另发现 `package.json:36-39` 的 `sideEffects` 把该顶层注册声明为无副作用，存在 tree-shaking 掉注册的隐患，属 M8 包治理（ADR-IMP-017）范畴，本切片不改、不新增 GAP。
 
 #### GAP-045 — D-1 ctx 方法清单是能力超集，基准集覆盖率不足
 
@@ -646,13 +649,14 @@
 
 #### GAP-050 — `marketplace/` 仅由公共入口 re-export，零生产调用点
 
-- category: Missing Capability（对外承诺）｜severity: Medium｜priority: P2｜status: identified
+- category: Missing Capability（对外承诺）｜severity: Medium｜priority: P2｜status: **in-progress**（M6-07 Repository/package + loader 有界化交付,生产调用点仍为 1）
 - targetElements: 对外导出的能力应有可使用方法
 - actualElements: `marketplace/index.ts` 176 行（含 `createMockMarketplaceAPI`）**仅**被 `src/index.ts:247` re-export，生产代码 0 调用
 - affectedPackages: `src/marketplace`, `src/index.ts`｜affectedSpecifications: GAQ-07-07、GAQ-00-01 §3.5｜owner: Extension 负责人
 - evidenceIds: `module-inventory.md` §目录清单（`marketplace` 被引用文件数 = **1**）；`public-api-inventory.md` §3（8 符号）；`api-audit.md` §2（`internal-candidate`）｜等级 **E2**
 - description: mock API 出现在公共面等于承诺了未实现的分发能力。｜rootCause: 预研代码随导出面一并暴露｜impact: M1 收窄导出面的明确候选｜resolutionStrategy: accept-deviation（M0 只登记；M1 决定 `@internal` 或移除）｜workPackageIds: **M1-02、M6-07**
 - 解除条件：给出 `@internal` 标注 / 移除 / 真实实现三选一的 ADR 或 WP 结论。
+- M6 进度注（状态 identified → in-progress,归因仍 **M1-02**）：M6-07 交付 `src/marketplace/repository.ts`（`PresetRepository` + InMemory/Remote 两实现，fetch-like 由调用方注入，不依赖 DOM 全局）与 `package.ts`（`encodePresetPackage` / `decodePresetPackage` + manifest 白名单校验）；就地改造 `src/marketplace/index.ts`：无界 `Map` → `createBoundedCache`、TTL 走注入 `PerfClock`、同 URL 并发经 `beginCreate/endCreate` 去重（实测 8 并发 ⇒ fetch 调用 ≤ 1），3 个既有导出补 `@experimental` JSDoc 而符号名不变。导入结果**绝不写入全局 `presetRegistry`**，只提供调用方显式触发的 `adoptInto(registry)` ⇒ `preset-baseline` 的 60 项基线不受影响。真实服务端分发仍缺 → 已登记于 `M6_DEFERRED_WP` 与 AC-002/005 之外的 `not-verified` 半段；`@internal` 或移除的裁决仍归 M1-02。
 
 #### GAP-051 — `css/` 在 109 份规范中无对应条目
 
@@ -799,6 +803,17 @@ ID 范围=1..57 缺号=无
 > `evidence/B-3/raw/tally-decl-check-anchor-fix.txt`；教训登记于 `wp-tracker.md` §5.23。
 > ⚠ **本代码块本身仍不被校验**（校验项 7 只覆盖 §1 摘要行）—— 上面那句「`tally-gaps.mjs` 不校验它」
 > 对本块**依然成立**，快照块要变成派生件得等 §13 第 12 / 20 项裁决后重建派生链（GAP-056 同批）。
+>
+> **M6 第八次刷新（Step 13）**：上方代码块**按历史快照原样保留**（不重写历史），M6 收口后的实测口径以
+> 本行为准 —— `小节数=57 索引行数=57 evidenceIds行数=57`、`严重性 {Critical:5, High:26, Medium:24, Low:2}`、
+> `优先级 {P0:22, P1:28, P2:7}`、`状态 {in-progress:18, resolved:16, identified:20, planned:2, deferred:1}`、
+> `字段缺失小节数=0`、`词表违规数=0`、`§1 手写分布不符项=0`、`✓ 自检通过`。
+> 变化归因只有一条：M6 把 **GAP-041** 置 `resolved`（M6-16），把 **GAP-019 / GAP-044 / GAP-050** 置
+> `in-progress`（M6-08/09、M6-05/06、M6-07），故 `identified 24 → 20`、`resolved 15 → 16`、
+> `in-progress 15 → 18`；**条数 57 不变**（本切片 0 新增 GAP）。§1 摘要三行已同步为该实测值。
+> 另需说明一处**生成器固定文案**：`gen-backlog.py:151-152` 对任何 `resolved` 条目一律输出
+> `规模 = —（M0 已闭环）`,故 Backlog §3.6 的 GAP-041 行虽写着「M0」,**实际闭环阶段是 M6-16**；
+> 本轮不改生成器（避免为一条文案触碰治理工具链）,以本注为准。
 
 > **GAP-054 的加入过程（如实保留）**：首次加入后脚本报
 > `字段缺失小节数=1 / GAP-054 : 缺 resolutionStrategy:,workPackageIds:`，

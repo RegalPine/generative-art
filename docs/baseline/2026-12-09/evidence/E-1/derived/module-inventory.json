@@ -1,5 +1,24 @@
 [
   {
+    "dir": "adapter",
+    "files": 17,
+    "lines": 8302,
+    "exportedSymbolNames": 260,
+    "deps": [
+      "core",
+      "css",
+      "performance"
+    ],
+    "barrels": [
+      "src/adapter/auto/index.ts",
+      "src/adapter/index.ts",
+      "src/adapter/react/index.ts",
+      "src/adapter/vue/index.ts",
+      "src/adapter/web-component/index.ts"
+    ],
+    "importedByFiles": 2
+  },
+  {
     "dir": "renderer",
     "files": 27,
     "lines": 3934,
@@ -15,6 +34,19 @@
     "importedByFiles": 7
   },
   {
+    "dir": "extension",
+    "files": 9,
+    "lines": 3541,
+    "exportedSymbolNames": 141,
+    "deps": [
+      "performance",
+      "plugin",
+      "preset"
+    ],
+    "barrels": [],
+    "importedByFiles": 2
+  },
+  {
     "dir": "performance",
     "files": 16,
     "lines": 2936,
@@ -26,7 +58,7 @@
     "barrels": [
       "src/performance/index.ts"
     ],
-    "importedByFiles": 3
+    "importedByFiles": 21
   },
   {
     "dir": "geometry",
@@ -62,6 +94,23 @@
     "importedByFiles": 6
   },
   {
+    "dir": "preset",
+    "files": 10,
+    "lines": 2201,
+    "exportedSymbolNames": 145,
+    "deps": [
+      "composition",
+      "geometry",
+      "material",
+      "motion",
+      "renderer"
+    ],
+    "barrels": [
+      "src/preset/index.ts"
+    ],
+    "importedByFiles": 12
+  },
+  {
     "dir": "worker",
     "files": 12,
     "lines": 1941,
@@ -73,21 +122,19 @@
     "importedByFiles": 1
   },
   {
-    "dir": "preset",
-    "files": 8,
-    "lines": 1759,
-    "exportedSymbolNames": 120,
+    "dir": "marketplace",
+    "files": 3,
+    "lines": 1623,
+    "exportedSymbolNames": 53,
     "deps": [
-      "composition",
-      "geometry",
-      "material",
-      "motion",
-      "renderer"
+      "extension",
+      "performance",
+      "preset"
     ],
     "barrels": [
-      "src/preset/index.ts"
+      "src/marketplace/index.ts"
     ],
-    "importedByFiles": 8
+    "importedByFiles": 1
   },
   {
     "dir": "field",
@@ -120,7 +167,7 @@
     "barrels": [
       "src/core/index.ts"
     ],
-    "importedByFiles": 23
+    "importedByFiles": 28
   },
   {
     "dir": "composition",
@@ -137,6 +184,21 @@
       "src/composition/index.ts"
     ],
     "importedByFiles": 3
+  },
+  {
+    "dir": "plugin",
+    "files": 7,
+    "lines": 1152,
+    "exportedSymbolNames": 63,
+    "deps": [
+      "geometry",
+      "performance",
+      "preset"
+    ],
+    "barrels": [
+      "src/plugin/index.ts"
+    ],
+    "importedByFiles": 2
   },
   {
     "dir": "benchmarks",
@@ -183,6 +245,36 @@
     "importedByFiles": 11
   },
   {
+    "dir": ".",
+    "files": 2,
+    "lines": 743,
+    "exportedSymbolNames": 594,
+    "deps": [
+      "adapter",
+      "composition",
+      "core",
+      "css",
+      "domain",
+      "extension",
+      "field",
+      "geometry",
+      "marketplace",
+      "material",
+      "motion",
+      "performance",
+      "pipeline",
+      "plugin",
+      "preset",
+      "render-graph",
+      "renderer",
+      "scene",
+      "tools",
+      "worker"
+    ],
+    "barrels": [],
+    "importedByFiles": 0
+  },
+  {
     "dir": "evaluation",
     "files": 3,
     "lines": 743,
@@ -209,53 +301,6 @@
       "src/motion/index.ts"
     ],
     "importedByFiles": 3
-  },
-  {
-    "dir": ".",
-    "files": 2,
-    "lines": 485,
-    "exportedSymbolNames": 405,
-    "deps": [
-      "adapter",
-      "composition",
-      "core",
-      "css",
-      "domain",
-      "field",
-      "geometry",
-      "marketplace",
-      "material",
-      "motion",
-      "performance",
-      "pipeline",
-      "plugin",
-      "preset",
-      "render-graph",
-      "renderer",
-      "scene",
-      "tools",
-      "worker"
-    ],
-    "barrels": [],
-    "importedByFiles": 0
-  },
-  {
-    "dir": "adapter",
-    "files": 5,
-    "lines": 455,
-    "exportedSymbolNames": 31,
-    "deps": [
-      "core",
-      "css"
-    ],
-    "barrels": [
-      "src/adapter/auto/index.ts",
-      "src/adapter/index.ts",
-      "src/adapter/react/index.ts",
-      "src/adapter/vue/index.ts",
-      "src/adapter/web-component/index.ts"
-    ],
-    "importedByFiles": 2
   },
   {
     "dir": "pipeline",
@@ -309,33 +354,6 @@
       "src/css/index.ts"
     ],
     "importedByFiles": 2
-  },
-  {
-    "dir": "plugin",
-    "files": 4,
-    "lines": 226,
-    "exportedSymbolNames": 26,
-    "deps": [
-      "geometry",
-      "preset"
-    ],
-    "barrels": [
-      "src/plugin/index.ts"
-    ],
-    "importedByFiles": 1
-  },
-  {
-    "dir": "marketplace",
-    "files": 1,
-    "lines": 177,
-    "exportedSymbolNames": 8,
-    "deps": [
-      "preset"
-    ],
-    "barrels": [
-      "src/marketplace/index.ts"
-    ],
-    "importedByFiles": 1
   },
   {
     "dir": "color",

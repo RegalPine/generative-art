@@ -16,6 +16,250 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased] — M6 扩展体系与框架适配（端到端最小垂直切片 · node 内核 + 注入式 Adapter，尚未发布）
+
+> 本切片在 M5 已交付的性能/评价内核之上,为 M6「Extension 与 Framework Adapter」补上 **17 个工作包
+> （M6-01 ～ M6-17）全部落地**的可运行最小面:Extension 契约词汇表与 10 态状态机、Preset 分级与版本迁移、
+> Plugin 契约 / 生命周期 / 失败回滚 / 资源账本、Extension Registry 与依赖解析（迭代 Kahn + 迭代 DFS 环路径）、
+> 权限守卫与扩展诊断、Preset Repository 与包格式 + loader 有界化、Adapter 统一生命周期控制器（**11 态**）与所有权、
+> 尺寸/DPR/事件/状态桥/更新调度、React / Vue **注入式**绑定、Web Component Adapter 就地升级、SSR 导入安全与
+> Hydration 最小面、`autoInit` 修复（GAP-041）、M6 conformance registry 与四宿主契约套件。路线沿用 M4/M5 已验证的
+> 「**纯函数内核 + 注入接缝 + conformance 登记表**」三件套:全部时序行为经注入 `PerfClock` / `TimerHost` 推进,
+> 全部「性能改善」用**调用次数与上界**证明（`resolveCount`、`fetchLike` 调用数、`initCount`、`update()` 次数、
+> `droppedCount`）,**本切片一个墙钟阈值断言都不加**（GAP-028 现状不动）。
+>
+> **四条硬前提全部守住**:① **零新依赖** —— `package.json` / `package-lock.json` / `vitest.config.ts` /
+> `.eslintrc.json` / `tsconfig*.json` **一行未改**,`devDependencies` 仍为 **9 项**且不含 `react` / `vue` / `jsdom` /
+> `happy-dom`（`m6.conformance.test.ts` 第 ④ 段以断言锁定）,React/Vue 走鸭子契约注入;② ADR-IMP-015 **只落分级机制、
+> 不改承诺** —— `README.md` 不动、ADR 保持 `Proposed`、`PresetSchema` 未加必填字段;③ DOM/WCE 用**测试内替身** +
+> `scope` 诚实标注,不引 jsdom、`environment: 'node'` 不动;④ 17 WP 全做,延后项逐条落 `M6_DEFERRED_WP`（6 项）。
+> `src/core/runtime.ts`（ADR-IMP-024 §6.3 冻结清单第 1 项）、`preset/{built-in,registry,version}.ts`、
+> `preset-baseline.test.ts`、`src/benchmarks/**`、`src/performance/**`、`src/evaluation/**` **全程不在 diff 内**。
+
+### Added
+
+- **M6-01** Extension 契约词汇表 `src/extension/types.ts`（440 行）：`ExtensionKind` 6 值（`preset|geometry|field|motion|material|plugin`）
+  + `EXTENSION_KINDS` / `Stability`（`verified|experimental`）/ `ExtensionState`（**10 态,逐字对齐规范 `writing-block (45).md:461-470`**）
+  + `ExtensionDependency`/`ExtensionManifest`/`ExtensionDescriptor`/`ExtensionContext`/`Extension`/`ExtensionRegistryView`
+  + `SEMVER_EXACT` + `ExtensionLogger`；只读性由 `assertManifest` / `assertDescriptor` / `copyManifest` / `freezeManifest` /
+  `isManifestLike` / `descriptorToManifest` 承担（`findByCapability` 类返回值改副本,不污染源）。
+  `src/extension/states.ts`（139 行）：`EXTENSION_TRANSITIONS` **表驱动转移表**（复刻 `src/core/lifecycle.ts:20-35` 写法）+
+  `INITIAL_EXTENSION_STATE` / `TERMINAL_EXTENSION_STATES` / `ALL_EXTENSION_STATES` / `allowedTransitions` / `canTransitionExtension` /
+  `isTerminalExtensionState` / `extensionStateRank` / `assertExtensionTransition` / `createExtensionStateTracker`。
+  `src/extension/errors.ts`（63 行）：`ExtensionErrorReason` 7 类（`ALREADY_REGISTERED|DEPENDENCY_MISSING|CYCLIC_DEPENDENCY|VERSION_INCOMPATIBLE|PERMISSION_DENIED|CONTRACT_VIOLATION|STATE_NOT_ALLOWED`）
+  + `ExtensionError`（带 `code`,测试**断 code 不断 message**）+ `isExtensionError` / `extensionErrorReason`。
+  测试 `states.test.ts`（10 态合法出边集合逐项相等）+ `types.test.ts`。
+- **M6-02** Preset 分级 `src/preset/stability.ts`（130 行,**旁挂查找表,不改 `built-in.ts` / `PresetSchema`**）：
+  `VERIFIED_PRESET_IDS`（8 项,取自 `preset/index.ts` 已具名导出的内置 preset）+ `BUILT_IN_PRESET_IDS` / `EXPERIMENTAL_PRESET_IDS` /
+  编译期常量 `PRESET_STABILITY_SUMMARY`（`{verified:8, experimental:52, total:60}` —— **把 60 vs README 承诺 8 的差额显式化**）+
+  `classifyPresetStability` / `stabilityOrExperimental` / `isVerifiedPreset` / `listPresetsByStability` / `listPresetSchemasByStability` /
+  `presetStabilityTable` / `isGradedPreset`。版本迁移 `src/preset/migration.ts`（312 行）：`PresetMigration` /
+  `PresetMigrationCatalog` + `createPresetMigrationCatalog` / `planPresetMigrations` / `canMigratePreset` / `migratePreset`
+  （按 major 顺序应用,**纯函数,入参不变**）/ `clonePresetData`（手写递归浅展开,**不使用运行时结构化克隆**）/
+  `PresetMigrationError` + `presetMigrationErrorCode`。测试 `stability.test.ts`（差额断言 `60 − 8 = 52`、两集合互斥且并集 = `BUILT_IN_IDS`,
+  **从 `listPresets()` 只读取数,不在导入期注册**）+ `migration.test.ts`（同输入两次结果逐项相等）。
+- **M6-03 / M6-04** Plugin 契约 `src/plugin/manifest.ts`（182 行：`PluginManifest` id/semver/`capabilities[]`/`permissions[]`/
+  `engines.minVersion`/`resources.entryLimit` + `manifestFromPlugin` / `assertPluginManifest` / `entryLimitOf` / `declaresPermission` /
+  `isEngineCompatible` / `assertEngineCompatible` + `DEFAULT_ENTRY_LIMIT` / `MAX_ENTRY_LIMIT`）、`src/plugin/errors.ts`
+  （112 行：`PluginErrorCode` + `PluginError` / `PluginInstallError` / `PluginPermissionError` / `PluginDependencyError`）、
+  `src/plugin/lifecycle.ts`（468 行：`PluginLifecycleState` **17 态** + `PLUGIN_LIFECYCLE_TRANSITIONS` / `canTransitionPlugin` /
+  `assertPluginTransition`、`ResourceLedger` + `createResourceLedger`（**逐 key 记账每个 `register*` 写入,卸载逆序精确回收**）、
+  `createPluginLifecycleManager(registry)` —— 以参数注入既有 registry,**不新建第二套全局注册表**）。
+  **就地改造 `src/plugin/registry.ts`（+202 −38）**：`install()` 前置 `validate` + 快照受影响 Map + `try/catch` 回滚；
+  `uninstall()` 传**可撤销 context**（记录该插件写入的 key 并精确 `delete`,原实现传 no-op context）；`Date.now()` → 注入 `PerfClock`。
+  既有 4 个导出名与签名逐字保留。**先写 characterization 锁现状**：`registry.characterization.test.ts`（244 行）把
+  「第 3 个 `register` 抛错时前 2 个已泄漏」这一**当前缺陷**固定为断言,再由 `lifecycle.test.ts` 证明修复：
+  **回滚后 `presetRegistry.list()` 长度回到 60**（AC-003 核心断言）、二次 `uninstall` 幂等、`ResourceLedger` 卸载后归零。
+- **M6-05 / M6-06** Extension Registry `src/extension/registry.ts`（750 行）：主 `Map` + 三张二级索引
+  （`byCapability`/`byProvider`/`byKind`）增量维护 + `resolutionCache` 配 **`generation` 整数计数器**（任何 mutation `generation++`
+  整体失效,零遍历）+ `detectConflicts()` 单趟 O(n) 同族多版本；`createExtensionRegistry` / `assertRegistryResolvable` /
+  `ResolveResult` / `ExtensionConflict` / `MissingDependency` / `IncompatibleDependency` / `RegistryStats`。
+  依赖图 `src/extension/graph.ts`（488 行）：`topoSort()` **迭代 Kahn（显式栈,不用递归）** + `detectCycles()` **迭代 DFS + on-stack 集**,
+  返回**环路径集合**而非布尔（规范 `writing-block (50).md:1421` 要求可答「哪个节点构成循环依赖」）+ `hasRequiredCycle` /
+  `isCyclicNode` / `dependencyChainTo` / `createDependencyGraph` / `edgesFromNodes`；required / optional 两种边权分开入表。
+  区间匹配 `src/extension/semver.ts`（380 行）：`parseSemver` / `formatSemver` / `compareSemver` / `assertSemver` /
+  `compileRange` / `satisfiesRange`（`>=x <y`、`^x`、`~x`）+ `createRangeMatcher`（结果随 descriptor 缓存 + `sharedRangeStats` 可断言）——
+  **`preset/version.ts` 只读复用,未改一字**（它在公共快照内）。权限 `src/extension/permissions.ts`（835 行）：
+  `PERMISSION_IDS` 命名空间 + `PERMISSION_RESOURCES`/`PERMISSION_OPERATIONS` + `HIGH_RISK_PERMISSIONS` +
+  `FORBIDDEN_IMPLICIT_PERMISSIONS`（规范「禁止的隐式权限」逐条）+ `assertGrantable` + `createPermissionGate` +
+  **`createGuardedContext(ctx, grant)` —— Proxy 包既有 `PluginContext`,未授权方法抛 `PERMISSION_DENIED` 且必产一条审计事件（不可静默）**。
+  诊断 `src/extension/diagnostics.ts`（241 行）：`ExtensionDiagnosticEvent` 5 类（`registry.conflict|dependency.cycle|version.incompatible|permission.denied|lifecycle.rolled_back`,
+  形状对齐 `performance/degradation.ts` 的 `DecisionEvent`）+ `createExtensionDiagnosticSink`（`EXTENSION_DIAGNOSTIC_CAPACITY` 有界）+
+  `buildExtensionDiagnosticReport()` 产 `schema: 'gaq.ext-metrics/1'` + `extensionMetricViolations`（沿用 `'Unavailable'` 与
+  「Unknown 不得写成 0」纪律）+ `eventCountsByKind` / `extensionEventMetrics`。测试 `registry.test.ts` / `graph.test.ts`
+  （**计数器证明复杂度**：200 descriptor 后连续 `resolve()` × 50 无 mutation ⇒ `resolveCount === 1`；mutation 一次 ⇒ `=== 2`；
+  环 `a→b→c→a` 报出的路径集合恰为该三元环）、`permissions.test.ts`（未声明即调 `registerGeometry` ⇒ deny + 审计事件且 `listPlugins()` 不被污染）。
+- **M6-07** Preset Repository `src/marketplace/repository.ts`（727 行）：`PresetRepository` 接口（`list/get/put/remove`）+
+  `PresetRecord`/`PresetSourceKind`/`PresetRecordStatus`（规范状态词表）+ `InMemoryPresetRepository` +
+  `RemotePresetRepository`（注入自有最小签名的 `FetchLike`,**不依赖 DOM / `@types/node` 全局**）+ `adoptInto` / `adoptRecord`
+  （**导入结果绝不写入全局 `presetRegistry`,只提供调用方显式触发的收养**）+ `presetContentHash` + `PresetRepositoryError`（带 `code`）+ `RepositoryStats`。
+  包格式 `src/marketplace/package.ts`（599 行）：`PresetPackageManifest`/`PresetPackageEnvelope`/`PACKAGE_FORMAT_VERSION`/
+  `PACKAGE_LAYERS` + `encodePresetPackage` / `decodePresetPackage`（**只走 JSON + 手写递归克隆**）+ `packageChecksum` +
+  `DEFAULT_PACKAGE_LIMITS`/`PackageLimits` + `assertPackagePath`/`layerOfPath`（未知 layer / 超 range / 恶意 manifest ⇒ 拒绝并带 `code`）。
+  **就地有界化 `src/marketplace/index.ts`（+146 −26）**：无界 `Map` → `createBoundedCache`（键走
+  `cacheKeyOf({namespace:'preset', resourceType:'asset', contentHash, version})`）、并发去重走 `beginCreate/endCreate`、
+  TTL 走注入 `PerfClock`；3 个既有导出加 `@experimental` JSDoc（**符号名一字未改**）。测试 `repository.test.ts`
+  （LRU 驱逐后 `stats().evictions > 0`；**同 URL 并发 ×8 ⇒ `fetchLike` 调用 ≤ 1**；`clock.advance` 过期项可重取）、`package.test.ts`
+  （往返深相等、导入对象与源对象无共享引用）。真实服务端分发 = `not-verified` + `blockedReason: '无 Marketplace 服务端与网络出口'`。
+- **M6-11** Adapter 宿主鸭子契约 `src/adapter/contract.ts`（201 行）：`HostRef<T>{current}` / `HostHooks{useRef,useEffect,useMemo}` /
+  `SizeObserverLike` / `DprSource` / `CanvasLike` / `TimerHost`（句柄写 `ReturnType<typeof setTimeout>`,**零 `NodeJS.*` 类型**）+
+  `AdapterEngine`/`AdapterEngineConfig`/`AdapterHost`/`AdapterSemanticPatch` + `ADAPTER_ERROR_CATEGORIES`/`ADAPTER_ERROR_CODES` + `AdapterError`。
+  控制器 `src/adapter/controller.ts`（672 行）：`AdapterLifecycleState`（**11 态,逐字对齐 `writing-block (56).md:140-152`**）+
+  `ADAPTER_TRANSITIONS` / `allowedAdapterTransitions` / `assertAdapterTransition` / `isTerminalAdapterState` +
+  `createAdapterLifecycleController(host, options)` → `{mount,update,setPreset,resize,pause,resume,destroy,subscribe,state,generation,stats}`；
+  硬语义全部可断言：`mount()` 幂等、`createGenerativeArt` **只被调用一次**、`destroy()` 幂等 + 账本（`outstandingObservers === 0`）、
+  **`mount()` 前不触碰 DOM**（Deferred Initialization）、陈旧 `GenerationToken` 回调被丢弃。
+  所有权 `src/adapter/ownership.ts`（432 行）：`EngineOwnership`（`owned|borrowed|shared`）+ `SUPPORTED_ENGINE_OWNERSHIPS` +
+  `OWNERSHIP_RIGHTS` / `canDisposeEngine` / `assertSupportedOwnership`（决定 destroy 是否释放宿主 canvas）+ `createCleanupLedger`
+  （`registerCleanup`/`disposeAll` **逆序、幂等、异常隔离** —— 一个清理器抛错不阻塞其余,`CLEANUP_PHASES` 分阶段）+ `summarizeCleanup` / `CleanupReport`。
+  测试 `controller.test.ts`（758 行：替身 host 下 mount→update×50→destroy×3 完整调用序列；destroy 后 `update/resize/setPreset` 为
+  no-op 不抛；11 态全转移覆盖）。
+- **M6-12 / M6-14 / M6-15** 尺寸与 DPR `src/adapter/size-observer.ts`（649 行）：`createSizeObserver(target, {ResizeObserverCtor, windowLike, fallback, mergeWindowMs, clock})`
+  （**RO 缺失时降级并记账**,`SizeSourceMode` + `observer/disconnect` 计数可断言）+ `readDpr(win, maxDpr)` / `resolvePixelRatio` /
+  `createDprProvider` / `withDpr` / `DEFAULT_MAX_DPR` + `validateSize` / `toPhysicalSize` / `toLogicalSize` / `buildViewport`（`ViewportDescriptor`）。
+  事件模型 `src/adapter/events.ts`（526 行）：`EngineEvent`（**9 字段,对齐 `writing-block (57).md:123-229`** + `EVENT_SCHEMA_VERSION`）+
+  `ENGINE_EVENT_DOMAINS` / `severityOf` / `domainOf` + `createEngineEventDispatcher` → `subscribe(filter, priority)` /
+  **单回调抛错不影响其余**（`HandlerFailureRecord` 计数）/ 事件重入保护 / `AbortSignalLike`。
+  状态桥 `src/adapter/bridge.ts`（339 行）：`createStateBridge(store, scheduler)` → `EngineStateBridge`,`latestSnapshot()`
+  **同逻辑状态返回同一引用**（稳定快照,`toBe` 可断言）+ `VersionedSnapshot` + 监听器异常记账。
+  更新调度 `src/adapter/scheduling.ts`（503 行）：`createUpdateScheduler({clock, timerHost, coalescing:'none'|'latest-wins'|'merge', maxQueueLength})`
+  → `{enqueue, requestFlush, flush, cancelGeneration, pending, stats}`;`NON_DISCARDABLE`（`engine.error`/`lifecycle.transition`/
+  `transaction.result`/`resource.failure`/`renderer.failure`/`task.failure`）**永不过滤** + `MERGEABLE`/`SAMPLEABLE` 分档 +
+  `flushScheduled` 布尔防重入 + `EnqueueOutcome`（队列满时不可丢弃事件仍送达且顺序在前）+ `mergeSizeObservation(last, incoming, policy)`
+  （尺寸+DPR 三元组抖动并为一次 resize,`NON_MERGEABLE_RESIZE_REASONS` 例外）+ `cancelGeneration(staleGen)` 丢弃陈旧批次。
+  测试 `size-observer.test.ts` / `events.test.ts` / `bridge.test.ts` / `scheduling.test.ts`（同帧 `enqueue` 同 semantic × 100 ⇒
+  `update()` 实际调用 `=== 1`；`(300,300,dpr1)→(300,300,dpr2)→(301,300,dpr2)` 在合并窗口内 ⇒ `resize()` `=== 1`）。
+- **M6-08 / M6-09** React 注入式绑定 `src/adapter/react/hooks.ts`（1,247 行）：`createReactBinding(hooks: ReactHostHooks)` →
+  `useGenerativeArtController(hostRef, props)`;内部**只调鸭子接口,零 `import 'react'`**,复用 M6-11 控制器 + `createRuntimeEngine` 工厂接缝 +
+  `ReactStoreTriple`（`useSyncExternalStore` 形态以契约注入）+ `ReactBindingStatus`（host 缺失即 `unavailable`,**不抛**）。
+  Vue 注入式绑定 `src/adapter/vue/composables.ts`（1,227 行）：`createVueBinding({ref, watchEffect, onScopeDispose})` →
+  `useGenerativeArt(source)`,响应式源以 `ReactiveSource{get(): T}` 契约读取 + `VueCleanupRegistrar`/`VueStopHandle`。
+  共享配置差分 `src/adapter/config-diff.ts`（202 行,`diffAdapterConfig` 类语义:props 变更走 `update` 而非重建）。
+  **`src/adapter/react/index.ts` / `vue/index.ts` 的 4 + 3 个既有导出逐字未改**（旧函数保留为命令式薄壳）。
+  测试 `hooks.test.ts`（951 行）/ `composables.test.ts`（905 行）：手写 `FakeReactHooks`（ref 对象 + effect 队列 + 依赖比较）与
+  `FakeVueRef`;断言重复 render 不重复初始化（`createGenerativeArt` 计数 `=== 1`）、unmount 时 `destroy` 恰 1 次、props 变更走 `update`、
+  host 缺失（SSR）⇒ 返 `unavailable` 而非抛错、`watchEffect` 重跑 N 次只产 1 次 flush。
+- **M6-10** Web Component Adapter **就地升级** `src/adapter/web-component/index.ts`（+747 −104）：
+  **保留**惰性建类与 `typeof HTMLElement` 守卫（既有 SSR 安全姿势,未回退）；`connect/disconnect/attributeChanged/adoptedCallback`
+  **全部委托** `adapter/controller.ts` + `adapter/scheduling.ts`；属性变更不再 `destroyInstance()+initInstance()`,改为 `enqueue` +
+  **一次批次只 init 一次**（消除「N 属性 = N 重建」实测缺陷）；canvas/style/ShadowRoot 建立移入幂等 `ensureSurface()`;
+  ResizeObserver 回调改走合并 + DPR 抖动抑制；shadow style 字符串提为模块级常量（只注入一次）;新增 `adoptedCallback` 与只读观测面。
+  导出面 `WEB_COMPONENT_TAG` / `GenerativeArtElement` / `registerWebComponent` / `isWebComponentRegistered` **名称与语义不变**。
+  测试 `src/adapter/contract-suite.test.ts`（Step 9 建 770 行,Step 13 扩至 **1,651 行**）自建 `FakeCustomElementRegistry` + `FakeHTMLElement` + `FakeResizeObserver`
+  断言同批 3 次 `setAttribute` ⇒ 引擎只收 1 次更新、`disconnectedCallback` ⇒ `disconnect` 必达、二次 `define` 幂等不抛 `TypeError`。
+- **M6-13** SSR / Hydration 最小面 `src/adapter/ssr.ts`（755 行）：`detectEnvironment` / `isBrowserEnvironment(globalLike)` /
+  `isServerEnvironment`（纯 `typeof x === 'undefined'` 探测,**不引用任何全局标识符**,规避 `no-restricted-globals` 家族）+
+  `assertImportSafe` + `createDeferredSurface`（**mount 时才检查宿主**）+ `serializeAdapterState(instance)` /
+  `encodeHydrationPayload` / `decodeHydrationPayload` / `hydrateFromSerialized(payload, target)`（含 `HYDRATION_SCHEMA_VERSION`
+  与 `ADAPTER_STATE_VERSION`,版本不符 ⇒ `HydrationRefusal` + `HydrationDiagnostic`,不静默降级）+ `importLedger`（`ImportLedger` 记录触碰过的模块）。
+  测试 `ssr.test.ts`（482 行）：在 `globalThis` 无 `document/window/HTMLElement/customElements/ResizeObserver` 下动态 import 公共入口**不抛**、
+  `createDeferredSurface()` 未 mount 前零 DOM 触碰、`serialize → hydrate` 往返状态字段全等。
+  **AC-009 按事实拆分**：SSR 导入安全 = 真实 `verified`（node 恰是无 DOM 环境,非替身）；Hydration 矩阵 = `not-verified` + `blockedReason`。
+- **M6-17** Conformance 登记表 `src/extension/conformance/types.ts`（205 行,**`Kept INTERNAL — not re-exported from src/index.ts.`**）：
+  `M6AC`（10 项）/ `M6ConformanceStatus`（`verified|partial|not-verified`）/ `M6Scope`（`node-logic|injection-contract|dom-shim|framework-runtime|browser|bundler`）/
+  `M6ACRecord`（`ac/status/scope/evidence[]/measurementBoundary` 必填 `/blockedBy?`）/ `M6_CONFORMANCE_REGISTRY` / `M6_DEFERRED_WP`。
+  Adapter 契约套件 `src/adapter/contract-suite.ts`（447 行）：`AdapterContractSuite`（GAQ-09-01 §4.1 的 **7 个 test 方法**,
+  `ADAPTER_CONTRACT_TESTS` 顺序即规范顺序）+ `createAdapterContractSuite(driver)` + `AdapterContractReport`;**N/A 必须带 `reason`,否则判 failed**。
+  六段自证 `src/extension/m6.conformance.test.ts`（**32 用例**）：① registry 诚实性（10 条 AC 编号连续、每条 `verified` 的 evidence 路径
+  `readFileSync` 真实存在、每条非 `verified` 的 `blockedBy` 非空 —— **把「不做能力虚报」变成会失败的断言**）；② **禁串自证:对原文匹配、不剥注释**
+  （严格于 M5 的口径,与 `check-forbidden.mjs:131` 等价,覆盖 `src/extension/**`、`src/adapter/**`、`src/preset/{stability,migration}.ts`、
+  `src/marketplace/**`、`src/plugin/**`;并含**正对照用例**证明扫描器真会命中注释原文,避免「0 命中 = 空跑」）；③ 边界自证（`src/extension/**`
+  不 import `../renderer/**`;`src/adapter/**` 对 `../core/*` 的引用集合**恰为 `{runtime, types}`**,不含 `scene`/`render-graph`）；
+  ④ 零依赖自证（`from 'react'|'vue'|'jsdom'|happy-dom` 全库 0 命中 + `package.json` 无 dependencies/peerDependencies/optionalDependencies、
+  `devDependencies` 逐项等于 9 项冻结清单）；⑤ 锚点未动自证（`preset-baseline.test.ts` 六个锚 + `runtime.ts:207` + `fixtures.ts:BENCH_SCENARIOS` +
+  `render-path.baseline.test.ts:150` 源级逐行复核）；⑥ 确定性（同 seed + 同 descriptor 集合 ⇒ 拓扑序逐项相等,反序输入仍得同一 order/cycles）。
+  `contract-suite.test.ts` 第 8 段让 **React / Vue / WCE / `./auto` 四条宿主路径跑同一个套件**（react 7/7、vue 7/7、wce 5 passed + 2 有据 N/A、
+  auto 3 passed + 4 有据 N/A）—— 这是 AC-010 与 G6「一致性 = 同一套断言三种宿主全过」的核心证据形态。
+- **出口收口（Step 12,唯一改公共出口面的 commit）** `src/index.ts`（+259 −1）：在既有 `Plugin` / `Adapter` / `Marketplace` 三段追加 M6 增量,
+  并仿既有先例写一段显式说明注释（哪些出口、哪些刻意不出口 —— 如 `M6_CONFORMANCE_REGISTRY` 属内部证据表,**不出口**）。
+  **未新增任何 subpath**：`tsup.config.ts` 仍只有 `index` + `auto` 两 entry 且 `splitting: false`,新增入口会使每个 entry 各自内联全量运行时
+  （≈ +1.3 MB × 2 格式）,故经 `src/index.ts` 出口,`package.json#exports` / `tsup.config.ts` / `check-exports-artifacts.mjs` 三处联动面**零变动**。
+  同步重算 `src/public-api.snapshot.test.ts` 的值/声明两处 inline snapshot 与 type-only 断言数字。
+
+### Changed
+
+- **GAP-041** `identified → resolved`（**唯一被授权改变的既有可观察行为,M6-16**）：`src/adapter/auto/index.ts:35` 的默认参数
+  `= document` 移除,改为 `autoInit(root?: HTMLElement | Document)` 并在函数体首行解析作用域 —— 无 `document` 且无实参时
+  **返回空 `instances` + no-op `destroy`,不再抛 `ReferenceError`**;`AutoInitResult` 形状不变。`src/auto.test.ts` 按 `:59-61` 的
+  `TODO(M6-16)` 原文逐字翻转为 `expect(() => autoInit()).not.toThrow()` + `instances.size === 0`,describe 名改为
+  `GAP-041 fixed in M6-16`（**+18 −16,这是全切片唯一改动的既有用例**）。`src/auto.ts`（16 行）、`tsup.config.ts`、
+  `package.json` 不动 ⇒ `check-exports-artifacts.mjs` 的 `./auto` 断言仍 PASS,`sideEffects` 声明无需修改;影响面自证:
+  `adapter/auto` 唯一 importer 是 `src/auto.ts`,其唯一消费者是测试 ⇒ 变更不可能进入 `core/runtime.ts` 或渲染路径。
+  遗留项显式写明:真实浏览器 DOM 属 M7 E2E。
+- **GAP-019** `identified → in-progress`：M6-08/09 交付注入式 `createReactBinding` / `createVueBinding` + M6-11 控制器,
+  四宿主跑同一契约套件;**真框架渲染树需宿主运行时**（零新依赖裁定下不可得）→ 不 resolved。`workPackageIds` **首 token 一律未动**
+  （`gen-backlog.py:107-112` 首 token 定归因,括注写最后）。
+- **GAP-044** `identified → in-progress`：M6-05/06 把注册链改为**记录 validation 诊断**（`ExtensionDiagnosticSink` +
+  `buildExtensionDiagnosticReport`）;12 项白名单 vs 60 的差额**仍未收口,归因仍 M1-16**。
+- **GAP-050** `identified → in-progress`：M6-07 交付 `PresetRepository` 两实现 + 有界缓存;真实分发服务端仍缺。
+- **状态原样不动的条目**（本切片不碰,`tally-gaps` 复核）：GAP-007（Schema 消费侧未动、`core/runtime.ts` 未改）、
+  GAP-011/030/031/036/037/045/047/049/051/052/053、GAP-010/013/020/032/048（M5 遗留）。
+- `architecture-gaps.md` §1 底部分布同步（**`tally-gaps.mjs` 实测回填,禁手推**）：
+  **identified 24→20｜resolved 15→16｜in-progress 15→18**（合计 **57 不变**,本切片 **0 新增 GAP**）;§3 快照块
+  追加一条 `M6 第八次刷新` 注（历史快照原样保留,不重写历史;并注明 `gen-backlog.py:151-152` 对 `resolved` 条目固定输出
+  「`—（M0 已闭环）`」这一文案,GAP-041 实际闭环阶段是 M6-16）。自检:`小节数=57 索引行数=57 字段缺失小节数=0 词表违规数=0 §1 手写分布不符项=0 ✓ 自检通过`。
+- `capability-matrix.md` GAQ-07 追加 **6 行**（Extension 契约与 10 态 / Preset 分级与迁移 / Plugin 生命周期与回滚 /
+  Extension Registry 与依赖解析 / 权限守卫与扩展诊断 / Marketplace Repository·package·有界 loader）、
+  GAQ-08 追加 **9 行**（Adapter 控制器与所有权 / 更新调度 / 尺寸 DPR / 状态桥与事件 / SSR / React 绑定 / Vue 绑定 / WCE 接入控制器 / 契约套件）,
+  **状态词只用既有七档,未新增**（`Implemented（node,…）` / `Partial`）;既有行只改 `实现位置`/`关联 Gap` 单元格
+  （`preset/` 8→10 文件、`plugin/` 4→7 文件、`marketplace/` re-export `:247 → :662`、`./auto` 行改为「GAP-041 已于 M6-16 闭合」、
+  React/Vue/WCE 追加注入式定位）,**状态词与既有条数不变**。`tally-capability.mjs` 实测 `rows=101 classified=101 unmatched=0 ✓ 全部行均已归类`。
+  ⚠ **同时更正本表 §4 的既有失真**：M6 开工前 §4 手写 `rows=78｜Missing 17｜Implemented 15`,而 `git show HEAD` 同一脚本口径实测为
+  `rows=86｜Missing 16｜Implemented 24` —— 差 8 行,系 M5 追加行时只改表格未回填 §4（该校验器只判「每行可归类」,不比对 §4 手写数字,故未拦截,
+  同 GAP-056 一类问题）;本轮按实测一次改正并留此归因,**不新增 GAP/TD 条目**。
+- `technical-debt.md` **未新增 TD 行**（不衍生新治理层）：TD-006（阶段 token **M2～M5 原样**）追加 M6 进度注 —— `plugin` 4→7 文件 /
+  216→1,152 行、`marketplace` 1→3 文件 / 176→1,623 行,两者**首次出现生产引用点**,且 `adapter/controller.ts` 成为三宿主共享底座;
+  但 `runtime.ts` 全程未改、六个目录无新增引用点 ⇒ 「未接入渲染主链路」判断**对 8 个目录依然成立**;TD-016 追加注（其 Remediation Plan
+  点名的 **M6-07 已执行**,`marketplace/` 「无实现支撑」的事实已改变,但真实服务端缺失 ⇒ **本条不关闭**;`css/` M6 完全未触碰）。
+  `tally-debt.mjs` 仍 `✓ 自检通过`（小节数=20 索引行数=20 词表/阶段违规数=0）。
+- `risks.md` **状态与行一律不动**（先读文件确认实际状态词再写注）：RSK-IMP-019（状态 **`treating` 不变**）追加注 —— M6-02 把
+  「60 个内置 preset vs README 只承诺 8 个」变成可机检数字（`PRESET_STABILITY_SUMMARY` + 差额断言 + 六锚点源级复核）,但因不物理拆分
+  `built-in.ts`、`runtime.ts` 的 60 分支 `switch` 一字未动,**风险面没有缩小**故状态不上调;RSK-IMP-010（§1 中唯一 `关联阶段 = M6` 的条目,
+  状态 **`identified` 不变**）追加注 —— 「缺少契约测试」半段已闭合、Adapter 复制 Core 由源级断言防住,但其 `monitoringIndicators`
+  （Adapter 文件行数增长）**已触发**（`src/adapter/` 现为 17 生产文件 / 8,302 行）、`triggerConditions`（出现状态机逻辑）**部分命中**
+  （11 态宿主生命周期状态机,不含场景构建/渲染状态）→ 如实回填,不上调状态。计划点名的「Plugin 越权 / 能力虚报」主题
+  **在本登记册无对应条目**（`risks.md` 全文无 `plugin`/`插件` 命中）,按不新增条目纪律**未新增 RSK 行**,证据改锚 AC-004 `partial` +
+  `M6_CONFORMANCE_REGISTRY` 的强制非空 `blockedBy`。`tally-risks.mjs` 仍 `✓ 自检通过`（状态分布逐字未变）。
+- `migration-backlog.md` 由 `gen-backlog.py` **重生成**（非手改）：唯一 diff 是 GAP-041 行的规模列 `M → —（M0 已闭环）`
+  （生成器对 `resolved` 的固定文案,实际闭环阶段为 M6-16,已在 gaps 登记册注明);阶段分布 `M0:15 M1:24 M2:4 M3:3 M4:1 M5:4 M6:2 M7:2 M8:2`、
+  `57/57 均有 workPackageIds`。
+- **公共出口实测数字**：`src/index.ts` 出口 **值导出 +181**、总符号 `403 → 592`、**type-only `167 → 175`（+8）**
+  —— 理由一句话:值导出优先（type-only 中性）,8 个类型是消费者编写宿主绑定所必需（`Extension`/`ExtensionManifest`/`ExtensionContext`/
+  `PluginManifest`/`AdapterControllerOptions`/`AdapterLifecycleState`/`UpdateScheduler` 一类）,`public-api.snapshot.test.ts:1104-1108`
+  按既有先例**追加** `M6 Step12: +8 type-only` 一行并**保留 M1/M2 历史注释**;`./auto` 入口仍 `2` 个符号（未动）;
+  `@experimental` 标注 `1 → 4`（marketplace 三个既有导出）。E-3 派生 JSON 已同步重跑。
+- **产物体积（`npm run build` 实测,口径锚 `c1d0e26` 同 commit 重跑对照）**：`dist/index.js` **338,909 → 587,575 B**（+248,666 B）,
+  `dist/auto.js` **224,253 → 224,303 B**（+50 B,仅来自 `adapter/auto/index.ts` 改动）。归因:`splitting: false` 下 Step 12 的 +181 值导出
+  使此前可被摇掉的 `extension/` / `adapter/` 新模块 / `marketplace/{repository,package}` / `plugin/{manifest,lifecycle,errors}` /
+  `preset/{stability,migration}` 全部留在 `index.js` 中;`./auto` 入口几乎不受影响即为「未新增 subpath」决策的直接证据。
+  `check-exports-artifacts.mjs` → `exports 解析路径=8 条（subpath=2 个）｜dist 产物=14 个 ✓ PASS`（无幽灵、无漏声明）。
+- **零新依赖 + 零回归**：`package.json` / `package-lock.json` / `vitest.config.ts` / `tsconfig*.json` / `.eslintrc.json` /
+  `src/core/runtime.ts` / `src/preset/{built-in,registry,version}.ts` / `src/preset/preset-baseline.test.ts` /
+  `src/benchmarks/**` / `src/performance/**` / `src/evaluation/**` / `README.md` / `docs/specs/**` / 任何治理校验器 **一行未改**;
+  `eslint` 仍 **0 error**（12 warning 为既有基线）;`npx vitest run src/benchmarks` 全绿,`render-path.baseline.test.ts:150` 的
+  `results.length === 4` 硬锚与既有 30+ 墙钟断言逐字保持。**测试基线 `667 → 1214` 全绿**（`77 files / 1214 passed`,除 `src/auto.test.ts`
+  中被逐字授权翻转的 1 用例外无任何用例状态变化;全程**未使用 `vitest -u`**,除 Step 12 仅限 `public-api.snapshot.test.ts` 一次并由 `git diff` 目视复核)。
+  规模:`src` 生产文件 **31 个 / +13,985 −177**,测试文件 **23 个 / +10,560 −17**（Step 1~12 的 12 个 commit;Step 13 另加
+  `src/adapter/contract-suite.ts` + `src/extension/conformance/types.ts` + `src/extension/m6.conformance.test.ts`）。
+
+### 未纳入本切片（延后）
+
+逐条登记于 `src/extension/conformance/types.ts` 的 `M6_DEFERRED_WP`（**6 项**,含 `reason` 与 `unlock`）：
+
+- **M6-08/09 真实 React/Vue 运行时集成与渲染树** —— 需用户改判「零新依赖」裁定;本切片只有鸭子契约注入,无框架包可装（解锁:依赖裁定变更 + M7-09）;
+- **M6-10/13 Browser Test 矩阵**（真实 `customElements` 注册与 upgrade 时序、Shadow DOM 样式隔离、真实 `ResizeObserver.contentRect`、Hydration）—— M7-09;
+- **M6-04 Plugin Worker-Isolated 沙箱级隔离** —— 需 Worker 环境与运行时克隆语义（与禁串纪律冲突）,M7;
+- **M6-07 Marketplace 真实服务端分发** —— 无服务端与网络出口,`RemotePresetRepository` 只能对注入的 `fetchLike` 断言,`not-verified`;
+- **M6-02 `built-in.ts` 物理拆分（8 verified / 52 experimental 两文件）** —— 收益是按需打包,风险是触碰 `preset-baseline` 锚与全量重排;M6 只做逻辑分级,M7/M8;
+- **`package.json#sideEffects` 与 `preset/registry.ts:66-68` 顶层自动注册的隐患** —— **发现但未处置**:该声明把顶层注册标为无副作用,
+  消费者 tree-shaking 可能摇掉注册;属 M8 包治理（ADR-IMP-017）范畴,**本切片不改、不新增 GAP**,仅在此记录;
+- `runtime.ts:207` 自适应质量接线与 governor 双路径收敛、`--expose-gc` 真实采集 —— **M5 已登记**,本切片**不重复登记**;
+- **AC 诚实判定（G6 预期结论 = Passed with Conditions）**：`M6-AC-001/002/003/005` = `verified`,
+  `M6-AC-004/006/007/008/009/010` = `partial`（**0 条 `not-verified`**）,每条非 `verified` 均带非空 `blockedBy` 且由
+  `m6.conformance.test.ts` 第 ① 段以断言强制 —— **证据说话,不为 G6 好看升级**。
+
+---
+
 ## [Unreleased] — M5 性能与质量控制（端到端最小垂直切片 · node 内核层，尚未发布）
 
 > 本切片在 M4 已交付的 Worker 内核层之上,为 M5「性能与质量控制」补上「**性能预算模型、指标采集与帧时间

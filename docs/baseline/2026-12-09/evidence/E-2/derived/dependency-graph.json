@@ -1,26 +1,28 @@
 {
   "generatedBy": "docs/baseline/2026-12-09/evidence/tools/scan-dependencies.mjs",
   "method": "静态解析 src/ 下全部非测试 .ts 的相对 from/import 说明符，解析到文件后归并为 src/<top-dir> 节点级有向图",
-  "productionFileCount": 168,
-  "productionLineCount": 26480,
-  "nodeCount": 21,
-  "edgeCount": 80,
+  "productionFileCount": 196,
+  "productionLineCount": 40940,
+  "nodeCount": 22,
+  "edgeCount": 88,
   "edges": [
     {
       "from": ".",
       "to": "adapter",
-      "occurrences": 10,
+      "occurrences": 23,
       "evidence": [
         "src/auto.ts:14",
         "src/auto.ts:15",
-        "src/index.ts:337",
-        "src/index.ts:338",
-        "src/index.ts:339",
-        "src/index.ts:340",
-        "src/index.ts:341",
-        "src/index.ts:342",
-        "src/index.ts:343",
-        "src/index.ts:348"
+        "src/index.ts:471",
+        "src/index.ts:472",
+        "src/index.ts:473",
+        "src/index.ts:474",
+        "src/index.ts:475",
+        "src/index.ts:476",
+        "src/index.ts:477",
+        "src/index.ts:482",
+        "src/index.ts:488",
+        "src/index.ts:495"
       ]
     },
     {
@@ -59,9 +61,9 @@
       "to": "css",
       "occurrences": 3,
       "evidence": [
-        "src/index.ts:317",
-        "src/index.ts:322",
-        "src/index.ts:323"
+        "src/index.ts:341",
+        "src/index.ts:346",
+        "src/index.ts:347"
       ]
     },
     {
@@ -69,8 +71,24 @@
       "to": "domain",
       "occurrences": 2,
       "evidence": [
-        "src/index.ts:441",
-        "src/index.ts:455"
+        "src/index.ts:699",
+        "src/index.ts:713"
+      ]
+    },
+    {
+      "from": ".",
+      "to": "extension",
+      "occurrences": 9,
+      "evidence": [
+        "src/index.ts:411",
+        "src/index.ts:423",
+        "src/index.ts:424",
+        "src/index.ts:425",
+        "src/index.ts:434",
+        "src/index.ts:443",
+        "src/index.ts:455",
+        "src/index.ts:462",
+        "src/index.ts:463"
       ]
     },
     {
@@ -110,10 +128,13 @@
     {
       "from": ".",
       "to": "marketplace",
-      "occurrences": 2,
+      "occurrences": 5,
       "evidence": [
-        "src/index.ts:428",
-        "src/index.ts:435"
+        "src/index.ts:662",
+        "src/index.ts:669",
+        "src/index.ts:680",
+        "src/index.ts:692",
+        "src/index.ts:693"
       ]
     },
     {
@@ -149,16 +170,16 @@
       "to": "performance",
       "occurrences": 10,
       "evidence": [
-        "src/index.ts:351",
-        "src/index.ts:352",
-        "src/index.ts:353",
-        "src/index.ts:354",
-        "src/index.ts:355",
-        "src/index.ts:356",
-        "src/index.ts:361",
-        "src/index.ts:362",
-        "src/index.ts:363",
-        "src/index.ts:364"
+        "src/index.ts:585",
+        "src/index.ts:586",
+        "src/index.ts:587",
+        "src/index.ts:588",
+        "src/index.ts:589",
+        "src/index.ts:590",
+        "src/index.ts:595",
+        "src/index.ts:596",
+        "src/index.ts:597",
+        "src/index.ts:598"
       ]
     },
     {
@@ -166,25 +187,29 @@
       "to": "pipeline",
       "occurrences": 2,
       "evidence": [
-        "src/index.ts:442",
-        "src/index.ts:456"
+        "src/index.ts:700",
+        "src/index.ts:714"
       ]
     },
     {
       "from": ".",
       "to": "plugin",
-      "occurrences": 4,
+      "occurrences": 8,
       "evidence": [
-        "src/index.ts:326",
-        "src/index.ts:327",
-        "src/index.ts:328",
-        "src/index.ts:329"
+        "src/index.ts:350",
+        "src/index.ts:351",
+        "src/index.ts:358",
+        "src/index.ts:359",
+        "src/index.ts:370",
+        "src/index.ts:377",
+        "src/index.ts:385",
+        "src/index.ts:386"
       ]
     },
     {
       "from": ".",
       "to": "preset",
-      "occurrences": 12,
+      "occurrences": 14,
       "evidence": [
         "src/index.ts:277",
         "src/index.ts:278",
@@ -205,9 +230,9 @@
       "to": "render-graph",
       "occurrences": 3,
       "evidence": [
-        "src/index.ts:468",
-        "src/index.ts:469",
-        "src/index.ts:470"
+        "src/index.ts:726",
+        "src/index.ts:727",
+        "src/index.ts:728"
       ]
     },
     {
@@ -226,7 +251,7 @@
         "src/index.ts:272",
         "src/index.ts:273",
         "src/index.ts:274",
-        "src/index.ts:390"
+        "src/index.ts:624"
       ]
     },
     {
@@ -234,10 +259,10 @@
       "to": "scene",
       "occurrences": 4,
       "evidence": [
-        "src/index.ts:464",
-        "src/index.ts:465",
-        "src/index.ts:466",
-        "src/index.ts:467"
+        "src/index.ts:722",
+        "src/index.ts:723",
+        "src/index.ts:724",
+        "src/index.ts:725"
       ]
     },
     {
@@ -245,10 +270,10 @@
       "to": "tools",
       "occurrences": 4,
       "evidence": [
-        "src/index.ts:418",
-        "src/index.ts:419",
-        "src/index.ts:424",
-        "src/index.ts:425"
+        "src/index.ts:652",
+        "src/index.ts:653",
+        "src/index.ts:658",
+        "src/index.ts:659"
       ]
     },
     {
@@ -256,27 +281,31 @@
       "to": "worker",
       "occurrences": 6,
       "evidence": [
-        "src/index.ts:367",
-        "src/index.ts:368",
-        "src/index.ts:369",
-        "src/index.ts:381",
-        "src/index.ts:382",
-        "src/index.ts:383"
+        "src/index.ts:601",
+        "src/index.ts:602",
+        "src/index.ts:603",
+        "src/index.ts:615",
+        "src/index.ts:616",
+        "src/index.ts:617"
       ]
     },
     {
       "from": "adapter",
       "to": "core",
-      "occurrences": 8,
+      "occurrences": 15,
       "evidence": [
         "src/adapter/auto/index.ts:15",
         "src/adapter/auto/index.ts:16",
+        "src/adapter/config-diff.ts:30",
+        "src/adapter/contract.ts:20",
+        "src/adapter/controller.ts:30",
+        "src/adapter/react/hooks.ts:48",
+        "src/adapter/react/hooks.ts:49",
         "src/adapter/react/index.ts:16",
         "src/adapter/react/index.ts:17",
-        "src/adapter/vue/index.ts:19",
-        "src/adapter/vue/index.ts:20",
-        "src/adapter/web-component/index.ts:15",
-        "src/adapter/web-component/index.ts:16"
+        "src/adapter/vue/composables.ts:50",
+        "src/adapter/vue/composables.ts:51",
+        "src/adapter/vue/index.ts:19"
       ]
     },
     {
@@ -285,6 +314,23 @@
       "occurrences": 1,
       "evidence": [
         "src/adapter/auto/index.ts:17"
+      ]
+    },
+    {
+      "from": "adapter",
+      "to": "performance",
+      "occurrences": 10,
+      "evidence": [
+        "src/adapter/bridge.ts:28",
+        "src/adapter/controller.ts:31",
+        "src/adapter/events.ts:30",
+        "src/adapter/ownership.ts:19",
+        "src/adapter/react/hooks.ts:50",
+        "src/adapter/scheduling.ts:31",
+        "src/adapter/size-observer.ts:26",
+        "src/adapter/ssr.ts:56",
+        "src/adapter/vue/composables.ts:52",
+        "src/adapter/web-component/index.ts:48"
       ]
     },
     {
@@ -473,6 +519,35 @@
       ]
     },
     {
+      "from": "extension",
+      "to": "performance",
+      "occurrences": 6,
+      "evidence": [
+        "src/extension/diagnostics.ts:26",
+        "src/extension/diagnostics.ts:27",
+        "src/extension/diagnostics.ts:28",
+        "src/extension/diagnostics.ts:31",
+        "src/extension/permissions.ts:29",
+        "src/extension/registry.ts:29"
+      ]
+    },
+    {
+      "from": "extension",
+      "to": "plugin",
+      "occurrences": 1,
+      "evidence": [
+        "src/extension/permissions.ts:30"
+      ]
+    },
+    {
+      "from": "extension",
+      "to": "preset",
+      "occurrences": 1,
+      "evidence": [
+        "src/extension/semver.ts:26"
+      ]
+    },
+    {
       "from": "field",
       "to": "core",
       "occurrences": 3,
@@ -527,11 +602,42 @@
     },
     {
       "from": "marketplace",
+      "to": "extension",
+      "occurrences": 1,
+      "evidence": [
+        "src/marketplace/package.ts:33"
+      ]
+    },
+    {
+      "from": "marketplace",
+      "to": "performance",
+      "occurrences": 7,
+      "evidence": [
+        "src/marketplace/index.ts:14",
+        "src/marketplace/index.ts:15",
+        "src/marketplace/index.ts:16",
+        "src/marketplace/package.ts:32",
+        "src/marketplace/repository.ts:30",
+        "src/marketplace/repository.ts:31",
+        "src/marketplace/repository.ts:32"
+      ]
+    },
+    {
+      "from": "marketplace",
       "to": "preset",
-      "occurrences": 2,
+      "occurrences": 11,
       "evidence": [
         "src/marketplace/index.ts:11",
-        "src/marketplace/index.ts:12"
+        "src/marketplace/index.ts:12",
+        "src/marketplace/index.ts:13",
+        "src/marketplace/package.ts:28",
+        "src/marketplace/package.ts:29",
+        "src/marketplace/package.ts:30",
+        "src/marketplace/package.ts:31",
+        "src/marketplace/repository.ts:28",
+        "src/marketplace/repository.ts:29",
+        "src/marketplace/repository.ts:33",
+        "src/marketplace/repository.ts:34"
       ]
     },
     {
@@ -635,19 +741,29 @@
       "to": "geometry",
       "occurrences": 2,
       "evidence": [
-        "src/plugin/registry.ts:6",
+        "src/plugin/registry.ts:34",
         "src/plugin/types.ts:8"
       ]
     },
     {
       "from": "plugin",
-      "to": "preset",
-      "occurrences": 5,
+      "to": "performance",
+      "occurrences": 2,
       "evidence": [
+        "src/plugin/lifecycle.ts:27",
+        "src/plugin/registry.ts:38"
+      ]
+    },
+    {
+      "from": "plugin",
+      "to": "preset",
+      "occurrences": 6,
+      "evidence": [
+        "src/plugin/manifest.ts:18",
         "src/plugin/register.ts:8",
         "src/plugin/register.ts:9",
-        "src/plugin/registry.ts:7",
-        "src/plugin/registry.ts:9",
+        "src/plugin/registry.ts:35",
+        "src/plugin/registry.ts:37",
         "src/plugin/types.ts:9"
       ]
     },

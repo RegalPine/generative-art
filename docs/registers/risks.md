@@ -184,6 +184,14 @@ PLAN §16 的「等级」列并非全部可由 概率×影响 推出。按 §0.2
 - evidenceIds: `10-c-phase-guardrail-report.md`；`architecture-gaps.md` GAP-007、GAP-040；本文件 TD-001｜owner: Runtime 负责人
 - description: 计划 E-5 点名的 Critical 风险。M0 已用 C-3 建立**可执行护栏**（60/60 事实基线），
   故由 `identified` 升为 `treating`；三处同步的结构性根因（无 Preset 驱动构建）须到 M2 才消除。
+- **M6 进度注（状态 `treating` 不变，仍待 M1-16 / M2-01 消除结构性根因）**：M6-02 把「**60 个内置 preset vs README 只承诺 8 个**」
+  这一数量差额从口头争议变成**可机检的数字** —— `src/preset/stability.ts` 导出 `VERIFIED_PRESET_IDS`（8）与编译期常量
+  `PRESET_STABILITY_SUMMARY`（`{verified:8, experimental:52, total:60}`），`stability.test.ts` 以差额断言（`registered=60`、
+  `verified=8`、`registered − verified = 52`、两集合互斥且并集 = `BUILT_IN_IDS`）锁死；`preset-baseline.test.ts` 的
+  `:161/:162/:179/:180/:213/:214` 六个锚点由 `src/extension/m6.conformance.test.ts` 第 ⑤ 段做**源级复核**（锚被动即红）。
+  本切片**只做逻辑分级、不物理拆分 `built-in.ts`、不给 `PresetSchema` 加必填字段、`runtime.ts` 的 60 分支 `switch` 一字未动**
+  （ADR-IMP-015 保持 `Proposed`、README 不改）→ 三处同步的风险面**没有缩小**，故状态不上调；分级机制的交付使后续裁决
+  （8 / 52 / 60 三选一）有数据可依，物理拆分与 switch 消除仍归 **M2-01**（延后清单见 `M6_DEFERRED_WP`）。
 
 #### RSK-IMP-021 — Node 24 与 tsup 8 / vitest 1.4 / eslint 8 兼容性未验证
 
@@ -282,6 +290,22 @@ PLAN §16 的「等级」列并非全部可由 概率×影响 推出。按 §0.2
 - evidenceIds: `architecture-gaps.md` GAP-019（React/Vue Adapter 非 hooks/组件实现，E1）、GAP-041｜owner: Adapter 负责人
 - description: B-2 接线 `./auto` 时发现的第 2 类问题：`autoInit()` 无实参调用抛 `ReferenceError`
   （GAP-041，E4 实测），说明 adapter 层缺少契约测试。M0 仅补了入口存在性（C-2，5 tests）。
+- **M6 进度注（状态 `identified` 不变；本条是 §1 中唯一 `关联阶段 = M6` 的条目）**：
+  ① **「缺少契约测试」这半个问题已闭合** —— `src/adapter/contract-suite.ts` 按 GAQ-09-01 §4.1 逐字实现 7 个 test 方法，
+  React / Vue / WCE / `./auto` **四条宿主路径跑同一个套件**（`contract-suite.test.ts` 第 8 段：react 7/7、vue 7/7、
+  wce 5 passed + 2 有据 N/A、auto 3 passed + 4 有据 N/A；**N/A 不带理由即判 failed**）。
+  ② **「Adapter 复制 Core 逻辑」由源级断言防住**：`m6.conformance.test.ts` 第 ③ 段断言 `src/adapter/**` 对 `../core/*`
+  的引用集合**恰为 `{runtime, types}`**、不含 `scene`/`renderer`/`render-graph`/`worker`，`src/extension/**` 零 core 引用 ——
+  落实 GAQ-12-01 §12.4「Adapter 不得复制 Core Runtime」。三宿主共享 `adapter/controller.ts` 单一底座（旧薄壳逐字保留）。
+  ③ **两条既有指标必须如实回填**：`monitoringIndicators`（Adapter 文件行数增长）**已触发** —— `src/adapter/` 现为
+  17 生产文件 / 8,302 行；`triggerConditions`（Adapter 内出现状态机逻辑）**部分命中** —— `AdapterLifecycleState` 是
+  **11 态宿主生命周期**状态机（mount/update/resize/pause/resume/destroy 与 canvas/observer 所有权），不含场景构建、
+  preset 分派或渲染状态，且 `core/runtime.ts` 全程未改。二者构成本轮**不上调状态**的理由：真实浏览器/框架运行时下的
+  重复实现风险仍不可证伪（AC-006/007/008 均 `partial`），GAP-019 只推进到 `in-progress`。
+  ④ **计划要求的「Plugin 越权 / 能力虚报」主题在本登记册无对应条目**（`grep -n "插件\|plugin" risks.md` 于 §2 命中 0 次），
+  按「不新增条目」纪律本轮**不新增 RSK 行**；该两项证据改锚 `src/extension/conformance/types.ts` 的 AC-004（`partial` +
+  `blockedBy`）与 `M6_CONFORMANCE_REGISTRY` 的强制非空 `blockedBy` 断言（`m6.conformance.test.ts` 第 ① 段），
+  见 `capability-matrix.md` GAQ-07 的「权限守卫与扩展诊断」行。
 
 #### RSK-IMP-011 — 视觉评价主观偏差导致错误优化
 
