@@ -30,3 +30,16 @@ export type {
 } from './types'
 
 export { compareRenderOrderKey, makeRenderOrderKey } from './types'
+
+export type { AnalyzedRenderInput, ResolvedRenderInputs } from './analyze'
+export { analyzeScene } from './analyze'
+
+export type { CompileOptions } from './compile'
+export { compileRenderGraph } from './compile'
+
+export type {
+  RenderGraphIssueCode,
+  RenderGraphIssue,
+  RenderGraphValidationResult,
+} from './validate'
+export { validateRenderGraph } from './validate'

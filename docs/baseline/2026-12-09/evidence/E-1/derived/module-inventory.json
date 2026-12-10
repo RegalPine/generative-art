@@ -25,7 +25,7 @@
     "barrels": [
       "src/geometry/index.ts"
     ],
-    "importedByFiles": 29
+    "importedByFiles": 30
   },
   {
     "dir": "scene",
@@ -44,7 +44,7 @@
       "pipeline"
     ],
     "barrels": [],
-    "importedByFiles": 1
+    "importedByFiles": 3
   },
   {
     "dir": "preset",
@@ -140,6 +140,21 @@
     "importedByFiles": 0
   },
   {
+    "dir": "render-graph",
+    "files": 5,
+    "lines": 772,
+    "exportedSymbolNames": 62,
+    "deps": [
+      "geometry",
+      "pipeline",
+      "scene"
+    ],
+    "barrels": [
+      "src/render-graph/index.ts"
+    ],
+    "importedByFiles": 0
+  },
+  {
     "dir": "motion",
     "files": 5,
     "lines": 640,
@@ -232,7 +247,7 @@
     "barrels": [
       "src/pipeline/index.ts"
     ],
-    "importedByFiles": 7
+    "importedByFiles": 8
   },
   {
     "dir": "domain",
@@ -260,17 +275,6 @@
       "src/tools/preset-validator/index.ts"
     ],
     "importedByFiles": 1
-  },
-  {
-    "dir": "render-graph",
-    "files": 2,
-    "lines": 252,
-    "exportedSymbolNames": 44,
-    "deps": [],
-    "barrels": [
-      "src/render-graph/index.ts"
-    ],
-    "importedByFiles": 0
   },
   {
     "dir": "css",

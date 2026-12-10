@@ -1,10 +1,10 @@
 {
   "generatedBy": "docs/baseline/2026-12-09/evidence/tools/scan-dependencies.mjs",
   "method": "静态解析 src/ 下全部非测试 .ts 的相对 from/import 说明符，解析到文件后归并为 src/<top-dir> 节点级有向图",
-  "productionFileCount": 136,
-  "productionLineCount": 20274,
-  "nodeCount": 18,
-  "edgeCount": 67,
+  "productionFileCount": 139,
+  "productionLineCount": 20794,
+  "nodeCount": 19,
+  "edgeCount": 70,
   "edges": [
     {
       "from": ".",
@@ -606,6 +606,35 @@
       "occurrences": 1,
       "evidence": [
         "src/preset/negotiation.ts:6"
+      ]
+    },
+    {
+      "from": "render-graph",
+      "to": "geometry",
+      "occurrences": 1,
+      "evidence": [
+        "src/render-graph/analyze.ts:14"
+      ]
+    },
+    {
+      "from": "render-graph",
+      "to": "pipeline",
+      "occurrences": 1,
+      "evidence": [
+        "src/render-graph/compile.ts:17"
+      ]
+    },
+    {
+      "from": "render-graph",
+      "to": "scene",
+      "occurrences": 6,
+      "evidence": [
+        "src/render-graph/analyze.ts:15",
+        "src/render-graph/analyze.ts:16",
+        "src/render-graph/analyze.ts:17",
+        "src/render-graph/analyze.ts:18",
+        "src/render-graph/analyze.ts:19",
+        "src/render-graph/validate.ts:18"
       ]
     },
     {
