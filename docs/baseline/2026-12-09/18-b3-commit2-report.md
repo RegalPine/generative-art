@@ -3,15 +3,16 @@
 - **WP**：M0-04（计划 B-3 / T0-08）；连带 M0-10（F-3 的 README 遗留）与 M0-08（决策记录 §9-③）
 - **日期**：2026-12-10
 - **提交**：`46ad3bb`（PR-19a —— `LICENSE`、`package.json`、`CHANGELOG.md`、`README.md`、采集器与首跑取证）；
-  PR-19b（本报告 + 登记册三册 + Backlog 重派生 + 四处工具修订 + 决策记录 Revision R-1 + tracker §5.22）；
-  PR-19c（干净树第三次采集 + 锚点回写）。M0 累计提交数的权威口径是
-  `git rev-list --count 5b35032..HEAD`，于 `46ad3bb` 实测 = **35**。
+  PR-19b = `9a28690`（本报告 + 登记册三册 + Backlog 重派生 + 四处工具修订 + 决策记录 Revision R-1 + tracker §5.22）；
+  PR-19c（干净树第三次全量采集 `b3-commit2-9a28690.txt` + tracker 锚点回写 + **修好本批证明脚本的
+  `HEAD` 依赖**并留其修复后复跑 `tally-decl-check-anchor-fix.txt`，见 §5.6）。M0 累计提交数的权威口径是
+  `git rev-list --count 5b35032..HEAD`，于 `46ad3bb` 实测 = **35**、于 `9a28690` 实测 = **36**。
 - **决策来源**：维护者 2026-12-10 的四项裁决 —— `version = 0.1.0`、`LICENSE = MIT`（版权主体
   `RegalPine`）、远端 CI **暂缓推送**、评审推进**先做 §13 裁决清单的 Issue 草稿**。
   计划 :134 明写本步骤「**需用户决策后执行**」，在此之前 M0 不得自选法务与版本口径。
 - **结论**：B-3 提交2 的验证条件全部达成（`npm pack --dry-run` 得 `total files: 17` 且含 `LICENSE`），
-  **`src/` 零改动**（M0 零行为变更约束 ADR-IMP-024 保持成立）；但复核过程另抓到 **7 处**登记册
-  与门禁侧的过期/失真声明（见 §5 与 `wp-tracker.md` §5.22），并因此新增 **GAP-057**。
+  **`src/` 零改动**（M0 零行为变更约束 ADR-IMP-024 保持成立）；但复核过程另抓到 **8 处**登记册
+  与门禁侧的过期/失真声明（见 §5、`wp-tracker.md` §5.22 与 §5.23），并因此新增 **GAP-057**。
 
 ---
 
@@ -123,7 +124,7 @@ README 的「快速开始」原写 `npm install @regalpine/generative-art`，而
 
 ---
 
-## 5. 派生链与门禁侧的修订（四处工具 + 一处编号）
+## 5. 派生链与门禁侧的修订（五处工具修订 + 一处探测 + 一处编号）
 
 ### 5.1 `tally-gaps.mjs` 补校验项 7 —— §1 手写分布反向核对
 
@@ -179,41 +180,68 @@ G-1 只证明了「注入词表外值 → exit 0」（门禁没这条判定）�
 与 §5.17 当时「否则会立刻变红」的顾虑相反。本批仍**不接 CI**（探测脚本 exit 恒 0），
 判定权留在 §13 第 12 / 20 项之后。
 
+### 5.6 被抓的第八处：本批自己写的双向证明因锚 `HEAD` 而自我作废（PR-19c）
+
+提交 PR-19c 前复跑全量门禁，`derived/prove-tally-decl-check.sh` 报
+`期望 A=0 且 B≠0 → 实际 A=0 B=0` / `RESULT FAIL`。根因不在 `tally-gaps.mjs` 的新判定，
+而在**证明脚本自己**：B 侧写的是 `git worktree add --detach "$WT" HEAD`。
+
+| 时点          | `HEAD`    | `HEAD` 树的 §1             | B 侧 exit | 证明状态           |
+| ------------- | --------- | -------------------------- | --------- | ------------------ |
+| 脚本写成时    | `46ad3bb` | 停在 54 条时代（6 处不符） | 1         | ✅ 有效            |
+| PR-19b 落库后 | `9a28690` | 已刷新、与 §2 吻合         | 0         | ✗ **被交付物作废** |
+
+即 §5.1 的「PASS 侧 / FAIL 侧」双向界定里，**FAIL 侧的输入用了可变引用**。这与本报告 §9
+第 2 条批评的「写死 `origin/main..HEAD` = 35」是同一族但方向相反：那次是把瞬时值当常量写进文本，
+这次是让一条本该永久成立的证据依赖了 `HEAD`。结论：**证据脚本的每个输入都必须锚不可变标识**。
+
+修复 = B 侧改为 `ANCHOR=${1:-46ad3bb}`（锚点提交标题随输出打印）、FAIL 文案区分两种失败模式、
+顺带修掉反义标签（原 `worktree 已清理：否` 在目录已删除时输出「否」，读起来像残留）。
+修复后复跑 `A: 不符项=0 / exit=0`、`B: 不符项=6 / exit=1`、`RESULT PASS`
+（`raw/tally-decl-check-anchor-fix.txt`；首份 `tally-decl-check.txt` 保留不覆盖）。
+同类排查：`grep -rn 'worktree add' docs/baseline/2026-12-09/evidence/` 仅 3 处命中，
+另 2 处在 `evidence/B-6/raw/*.txt` 的取证文本内（其中一处当年已改固定锚 `ff89644`），
+**无第二处脚本级 `HEAD` 依赖**。教训完整版见 `wp-tracker.md` §5.23，是否加静态门禁 → R-1.5 第 27 项。
+
 ---
 
 ## 6. 决策记录 Revision R-1（追加而非覆盖）
 
 §9 的第 ③ 条解除条件（B-3 提交2 的仓库外输入）已满足 ⇒ 按 §14.3 必须走 Revision，
-**不得改 §1～§14 正文**。R-1 的六节：
+**不得改 §1～§14 正文**。R-1 共 7 节（`R-1.0 触发原因` + 下面六节）：
 
 - **R-1.1 四要素**：`commitSha` 原 `e418818` 保留，新值锚 `46ad3bb`（PR-19a）；新增 9 个
   `verificationRunId`（`VR-B3-pack`、`VR-B3-baselines`、`VR-B3-post-pr19a`、`VR-R1-scope-defect`、
-  `VR-R1-negcontrol`、`VR-R1-audit`、`VR-R1-audit-neg`、`VR-R1-tally`、`VR-R1-bodyvsidx`）；
-  `evidenceIds` 追加 `evidence/B-3/`（`derived/` 4 件、`raw/` 8 份）。
+  `VR-R1-negcontrol`、`VR-R1-audit`、`VR-R1-audit-neg`、`VR-R1-tally`、`VR-R1-bodyvsidx`），
+  R-1.1 补注再加 `VR-B3-post-pr19b`、`VR-B3-anchor-fix`；
+  `evidenceIds` 追加 `evidence/B-3/`（`derived/` 4 件、`raw/` **10 份**：表内枚举的 8 份是
+  PR-19b 时点，PR-19c 追加干净树采集 + 锚点修复复跑各 1 份。理由与该节口径一致：不改判，故不回填表格）。
 - **R-1.2 AC 影响**：AC-008 的条件 **C3 已闭合**，但状态仍是 `Passed with Conditions`
   （剩 C4 = Gate 未批准，非执行方可解）；AC-006 条数 56→57 **不改判**；AC-012 补记 README 误用。
   汇总数字不变：`Passed 6｜Passed with Conditions 4｜Blocked 2`，表中仍 12 行。
 - **R-1.3 §9**：①②④ 未满足、**③ 已满足** ⇒ `decision` 仍为 `blocked`。本 Revision 不构成评审。
-- **R-1.4 工具修订**：上面 §5.1～§5.4 的四点（追加 Revision 的**前置条件** —— 不先修，任何合规追加都会打红门禁）。
-- **R-1.5 新增待裁决 22～26**：F-3 漏项是否回溯改判（22）、Backlog 头部写死基线 commit（23）、
+- **R-1.4 工具修订**：六点 —— 上面 §5.1～§5.4（追加 Revision 的**前置条件**：不先修，任何合规追加都会
+  打红门禁）、第 5 点 = 校验项 7、第 6 点 = §5.6 的证明脚本锚点修复（不改判，仅恢复可复现性）。
+- **R-1.5 新增待裁决 22～27**：F-3 漏项是否回溯改判（22）、Backlog 头部写死基线 commit（23）、
   GAP-058 编号占位（24）、M0-07/M0-08 的 WP 状态口径不对称（25）、
-  「工具声明 ≠ 工具实现」是否合并为一个 GAP 立项（26）。**§13 本体保持 21 项**，批准后由维护者补行。
+  「工具声明 ≠ 工具实现」是否合并为一个 GAP 立项（26）、
+  是否为证据脚本增设「禁止锚可变引用」静态门禁（27）。**§13 本体保持 21 项**，批准后由维护者补行。
 - **R-1.6 复算命令**：含「采集器自身的 `exit` 只表示采集跑完，判定以文件内各步骤 `exit=` 行为准」的口径提示。
 
 ---
 
 ## 7. 已知限制与遗留
 
-| 限制                                                                | 事实                                                                  | 归属                    |
-| ------------------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------- |
-| 远端 CI 从未运行                                                    | 维护者裁决「暂缓推送」；`git rev-list --count origin/main..HEAD` = 35 | GAP-022（`deferred`）   |
-| `npm publish` 动作未做                                              | 本批只证明 tarball 内含 `LICENSE`；发布属发布流水线                   | M8-08                   |
-| GAQ-10-09 / 10-10 规范文本未同步                                    | 只改了仓库内文档（README / CHANGELOG）                                | M8-06                   |
-| AST 等价性未在本批复跑                                              | 本批不触碰 `src/`，既有结论锚 `113dc56`                               | 无需复跑，M1 起进 CI    |
-| `docs/registers/**`、`README.md`、`CHANGELOG.md` 不为 prettier 合规 | 实测 HEAD 即不合规；`format:check` 口径只覆盖 `src/**/*.ts`           | §13 第 21 项裁决        |
-| `migration-backlog.md` 头部「基线 commit `c913c36`」是写死字面量    | 生成器 :173 未派生 `git rev-parse HEAD`                               | R-1.5 第 23 项          |
-| §3 的「实测输出」快照块仍靠人工刷新                                 | 校验项 7 只覆盖 §1 摘要行                                             | GAP-056 同批            |
-| 本报告的 `46ad3bb` 采集早于校验项 7                                 | `b3-commit2-46ad3bb.txt` §7 无 `§1 手写分布不符项` 行                 | PR-19c 的第三次采集补上 |
+| 限制                                                                | 事实                                                                                                                                                                             | 归属                  |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| 远端 CI 从未运行                                                    | 维护者裁决「暂缓推送」；未推送提交数**必须锚 commit** 才有意义 —— `origin/main` = `5b35032`（即基线锚点，故与 `5b35032..HEAD` 同源），于 `46ad3bb` 实测 35、于 `9a28690` 实测 36 | GAP-022（`deferred`） |
+| `npm publish` 动作未做                                              | 本批只证明 tarball 内含 `LICENSE`；发布属发布流水线                                                                                                                              | M8-08                 |
+| GAQ-10-09 / 10-10 规范文本未同步                                    | 只改了仓库内文档（README / CHANGELOG）                                                                                                                                           | M8-06                 |
+| AST 等价性未在本批复跑                                              | 本批不触碰 `src/`，既有结论锚 `113dc56`                                                                                                                                          | 无需复跑，M1 起进 CI  |
+| `docs/registers/**`、`README.md`、`CHANGELOG.md` 不为 prettier 合规 | 实测 HEAD 即不合规；`format:check` 口径只覆盖 `src/**/*.ts`                                                                                                                      | §13 第 21 项裁决      |
+| `migration-backlog.md` 头部「基线 commit `c913c36`」是写死字面量    | 生成器 :173 未派生 `git rev-parse HEAD`                                                                                                                                          | R-1.5 第 23 项        |
+| §3 的「实测输出」快照块仍靠人工刷新                                 | 校验项 7 只覆盖 §1 摘要行                                                                                                                                                        | GAP-056 同批          |
+| 本报告的 `46ad3bb` 采集早于校验项 7                                 | `b3-commit2-46ad3bb.txt` §7 无 `§1 手写分布不符项` 行                                                                                                                            | PR-19c 已闭合（见下） |
 
 ---
 
@@ -228,7 +256,9 @@ G-1 只证明了「注入词表外值 → exit 0」（门禁没这条判定）�
 - 工具：`evidence/tools/tally-gaps.mjs`（+校验项 7）、`evidence/G-2/derived/{check-record-consistency,negative-control,negative-control-audit,audit-plan-coverage}.py`、
   `evidence/E-6/gen-backlog.py`
 - 取证：`evidence/B-3/derived/{collect-b3-evidence.sh,prove-checker-scope-defect.py,prove-tally-decl-check.sh,probe-body-vs-index.mjs}`、
-  `evidence/B-3/raw/`（8 份）
+  `evidence/B-3/raw/`（**10 份**，比 §6 R-1.1 表枚举多出的两份 = PR-19c 的干净树采集
+  `b3-commit2-9a28690.txt` 与锚点修复复跑 `tally-decl-check-anchor-fix.txt`；
+  复算 `ls docs/baseline/2026-12-09/evidence/B-3/raw | wc -l`）
 - 其他：`.gitignore` 追加 `__pycache__/`（跑 `.py` 工具产生的字节码目录属工具副产物而非证据）
 
 ---
@@ -250,3 +280,10 @@ G-1 只证明了「注入词表外值 → exit 0」（门禁没这条判定）�
    编辑后 `--check` 报错 → 用 `prettier --write` 恢复，实测 diff 40 行全为表格空白重排、语义无变。
    未按 HEAD 本就不合规的文件（`README.md`、`CHANGELOG.md`、两个登记册）做全量格式化 ——
    那属 §13 第 21 项裁决范围，本批不擅自扩大。
+6. **本报告 §7 自己犯了第 2 条的错**：PR-19b 落库时该行写死 `origin/main..HEAD` = **35**，
+   PR-19c 复算已是 36 → 未推送提交数随每次提交 +1，任何不锚 commit 的写法都是自老化声明。
+   已改为「锚点 + 命令」形式，并顺带实测 `origin/main` = `5b35032` = 基线锚点，
+   即两个口径本就同源（此前从未在任何文档里验证过这一点）。
+7. **本批交付的证明脚本自身作废**（§5.6）：PR-19b 提进去的 `prove-tally-decl-check.sh` 把「修订前」
+   定义为 `HEAD`，于是它只能生效一次。这是 §5.21/§5.16 反复批评的「证据没有可复算路径」的**新变体**
+   —— 脚本能跑、输出看起来正常，但输入是可变的。已连同两份 raw（首跑 + 修复复跑）一并留存。

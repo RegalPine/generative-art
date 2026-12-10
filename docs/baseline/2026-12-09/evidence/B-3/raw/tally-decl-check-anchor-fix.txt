@@ -1,0 +1,48 @@
+# 复跑取证：prove-tally-decl-check.sh 把 B 侧锚点从 HEAD 改为固定 commit 之后
+#
+# 为什么要第二次采集（首份见同目录 tally-decl-check.txt，不覆盖）：
+# 首版脚本 B 侧写 `git worktree add --detach "$WT" HEAD`，锚点是可变的 —— PR-19b（9a28690）
+# 自己把修订后的登记册提了进去，此后复跑 HEAD 树的 §1 已正确 ⇒ B 侧 exit=0 ⇒ 双向证明自我作废。
+# 实测腐化过程见 wp-tracker.md §5.23。修复 = B 侧固定锚 46ad3bb（§1 刷新前的最后一个提交）。
+# 本文件即修复后的复跑原文，期望永久为 A=0 / B=1 / RESULT PASS。
+# 命令：bash docs/baseline/2026-12-09/evidence/B-3/derived/prove-tally-decl-check.sh
+# 复跑时 HEAD：9a28690｜B 侧固定锚：46ad3bb｜采集时间：2026-12-10T11:29:22+0800
+# B 侧锚点提交：fix(package): 落地 MIT LICENSE 与 version 0.1.0，校正 CHANGELOG/README 版本口径（B-3 提交2）
+# A 侧 = 当前工作区（登记册已刷新，期望 exit=0）
+# B 侧 = 46ad3bb 的 worktree + 同一份新脚本（登记册为修订前内容，期望 exit≠0）
+
+=== A. 当前工作区 ===
+小节数=57 索引行数=57 evidenceIds行数=57
+ID 范围=1..57 缺号=无
+重复 ID=无
+严重性: {"Critical":5,"High":26,"Medium":24,"Low":2}
+优先级: {"P0":22,"P1":28,"P2":7}
+状态: {"deferred":4,"identified":36,"analyzing":1,"resolved":11,"planned":2,"in-progress":3}
+字段缺失小节数=0
+词表违规数=0
+§1 手写分布不符项=0
+✓ 自检通过
+exit=0
+
+=== B. 46ad3bb 树（同一份新脚本、旧的 architecture-gaps.md）===
+小节数=56 索引行数=56 evidenceIds行数=56
+ID 范围=1..56 缺号=无
+重复 ID=无
+严重性: {"Critical":5,"High":26,"Medium":23,"Low":2}
+优先级: {"P0":22,"P1":27,"P2":7}
+状态: {"deferred":4,"identified":37,"analyzing":1,"resolved":8,"planned":2,"in-progress":4}
+字段缺失小节数=0
+词表违规数=0
+§1 手写分布不符项=6
+严重性 Low：§1 写 0｜实测 2
+优先级 P2：§1 写 5｜实测 7
+状态 identified：§1 写 35｜实测 37
+状态 resolved：§1 写 7｜实测 8
+状态 analyzing：§1 写 2｜实测 1
+合计条数：§1 写 54｜实测 56
+✗ 自检未通过（见上）
+exit=1
+
+worktree 残留：否
+期望 A=0 且 B≠0 → 实际 A=0 B=1
+RESULT PASS（判定确实会 FAIL，PASS 侧亦成立）
