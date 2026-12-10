@@ -29,6 +29,20 @@ import { createColorStage } from '../color/stage'
 import { createMotionStage } from '../motion/stage'
 import { createMaterialStage } from '../material/stage'
 
+// M2-01: the typed, command-free Scene Model coexists with the legacy
+// command-bearing builder above (ADR-IMP-016 Option B → A; the legacy path is
+// left byte-for-byte intact until the Step 10 cutover).
+export { buildSceneModelFromSemantic } from './scene-model'
+export type {
+  SceneModel,
+  SceneNode,
+  SceneComponent,
+  SceneComponentKind,
+  SceneNodeType,
+  SceneTransform,
+  SceneSettings,
+} from './scene-model'
+
 /**
  * Presets wired through the Semantic Pipeline. Only `flow` is migrated in this
  * vertical slice; the rest fall back to the legacy switch in `runtime.ts`.
