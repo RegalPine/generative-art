@@ -45,6 +45,25 @@
     "importedByFiles": 8
   },
   {
+    "dir": "scene",
+    "files": 5,
+    "lines": 1630,
+    "exportedSymbolNames": 92,
+    "deps": [
+      "color",
+      "composition",
+      "core",
+      "domain",
+      "field",
+      "geometry",
+      "material",
+      "motion",
+      "pipeline"
+    ],
+    "barrels": [],
+    "importedByFiles": 1
+  },
+  {
     "dir": "field",
     "files": 8,
     "lines": 1552,
@@ -91,25 +110,6 @@
       "src/composition/index.ts"
     ],
     "importedByFiles": 3
-  },
-  {
-    "dir": "scene",
-    "files": 3,
-    "lines": 1216,
-    "exportedSymbolNames": 80,
-    "deps": [
-      "color",
-      "composition",
-      "core",
-      "domain",
-      "field",
-      "geometry",
-      "material",
-      "motion",
-      "pipeline"
-    ],
-    "barrels": [],
-    "importedByFiles": 1
   },
   {
     "dir": "material",
@@ -243,7 +243,7 @@
     "barrels": [
       "src/domain/index.ts"
     ],
-    "importedByFiles": 17
+    "importedByFiles": 18
   },
   {
     "dir": "tools",
