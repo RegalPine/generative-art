@@ -204,7 +204,7 @@
   这些代码在 CI 中**除少数 bench 外无执行证据**，属最大面积的未验证代码。
 - Workaround: E-1 目录清单 + E-3 符号表使范围可精确圈定；`capability-matrix.md`
   逐项标注为 `Implemented`（而非 `Integrated`）。
-- Remediation Plan: 分批接线 —— `performance` → **M5-06**；`worker` → **M4**；
+- Remediation Plan: 分批接线 —— `performance` → **M5-06**；`worker` → **M4**（M4-01～04/08/10 已在 `src/worker/` 建 node 内核层:任务模型/版本化协议/池化调度/取消超时重试恢复/隔离/conformance;`runtime.ts` 接线待 M4-05 + 浏览器 E4，故本目录仍属 `Implemented`（未 `Integrated`））；
   `field`/`composition`/`motion` → **M1/M2**（语义管道）；`plugin`/`marketplace`/`css` →
   **M1-02 / M6-07** 决定删除或实现。
 - Target Milestone: M2～M5（分目录）

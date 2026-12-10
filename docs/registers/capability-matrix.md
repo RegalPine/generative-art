@@ -97,11 +97,12 @@
 
 ### GAQ-05 Worker / 并行
 
-| 能力                           | 实现位置                  | 状态                      | 证据                 | 关联 Gap          |
-| ------------------------------ | ------------------------- | ------------------------- | -------------------- | ----------------- |
-| Worker 协议 / Manager / 序列化 | `worker/` 5 文件 / 619 行 | **Implemented（未接入）** | E2（bench 仅协议层） | **GAP-014**       |
-| Field / Motion 卸载执行        | 无调用点                  | **Missing**               | E2                   | GAP-014 + GAP-030 |
-| Task Scheduler / 并发预算      | 不存在                    | **Missing**               | E2                   | GAP-014（M4）     |
+| 能力                                           | 实现位置                                           | 状态                                | 证据                        | 关联 Gap               |
+| ---------------------------------------------- | -------------------------------------------------- | ----------------------------------- | --------------------------- | ---------------------- |
+| Worker 协议 / Manager / 序列化                 | `worker/` 5 文件 / 619 行                          | **Implemented（未接入）**           | E2（bench 仅协议层）        | **GAP-014**            |
+| Field / Motion 卸载执行                        | 无调用点                                           | **Missing**                         | E2                          | GAP-014 + GAP-030      |
+| Task Scheduler / 并发预算                      | `worker/scheduler.ts` + `pool.ts`（node 内核）     | **Implemented（node 契约,未接线）** | E2（node 单测/契约测）      | GAP-014（M4-03/04）    |
+| Worker Task Model / Transport / Ownership 记账 | `worker/{task,transport,envelope}.ts`（node 内核） | **Implemented（node 契约,未接线）** | E2（node 单测/conformance） | GAP-014（M4-01/02/08） |
 
 ### GAQ-06 Performance / Resource
 

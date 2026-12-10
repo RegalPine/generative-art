@@ -16,6 +16,67 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased] — M4 Worker 与资源治理（端到端最小垂直切片 · node 内核层，尚未发布）
+
+> 本切片为 GAP-014 补上「**Worker 任务模型、版本化协议、池化调度、取消/超时/重试/恢复语义、
+> 隔离与 node 层 conformance**」的可运行 node 内核层：以**可注入抽象 transport**（进程内假 handle）
+> 承载全部执行语义，使生命周期/调度/并发/背压/取消/重试/恢复/隔离在纯 node 逻辑下可单测/契约测。
+> **零触碰**既有公共导出面（`protocol.ts`/`manager.ts`/`src/index.ts`/runtime/renderer）与 CI 门禁；
+> 全部新增落既有 `src/worker/`（含 `src/worker/conformance/`），纯增不改既有文件、不出口 `src/index.ts`
+> （167 快照不变）。真实浏览器 Worker/OffscreenCanvas 卸载（M4-05/06/07/09）依 GAP-030 序列化前置与
+> 浏览器 E4 明确延后,故 GAP-014 仅 `identified → in-progress`,不 resolved。
+
+### Added
+
+- Worker Task Model / Lifecycle State Machine `src/worker/task.ts`（M4-01）：`WorkerTaskKind`
+  （`compute`/`render`,`render` 本批 `isDispatchable:false`）、`WorkerTaskState` 8 态 +
+  `TASK_TRANSITIONS` 穷举合法迁移 + `assertTaskTransition`、3 档 `WorkerTaskPriority`、
+  `createTask`/`advanceTask`/`retryTask`（不可变 record,单调 `seq` 计数器,无 `Date.now()`）、
+  `DispatchMode`（`sync`/`worker`/`auto`,注释登记 PLAN §10.2↔code `ExecutionMode` 偏差）。
+- 版本化协议封套 + 所有权记账 `src/worker/envelope.ts`（M4-02）：`WORKER_PROTOCOL_VERSION=1`、
+  `ProtocolEnvelope`、`validateEnvelope`（不抛错,返回 `VERSION_UNSUPPORTED`/`UNKNOWN_KIND`/
+  `CLONABLE_VIOLATION`/`MALFORMED` 结构化诊断,直面 GAP-030 拒绝闭包/函数载荷）、`makeEnvelope`、
+  `createOwnershipLedger`（AC-006 Transferable 所有权的纯逻辑等价:DOUBLE_USE/DETACHED 检测）。
+- 抽象 Transport 接缝 `src/worker/transport.ts`（M4-01/03）：`WorkerHandle`/`WorkerTransport`
+  纯接口/类型,无浏览器全局,假实现仅存在于测试。
+- 有界优先级调度器 `src/worker/scheduler.ts`（M4-03）：`createScheduler({maxConcurrency,maxPending})`
+  按 `(priority,seq)` 排序,队列满 `enqueue` 返回 false（背压 `POOL_OVERFLOW`,不无界增长）,
+  纯确定性、不持定时器/handle。
+- Worker Pool 编排 `src/worker/pool.ts`（M4-03/04）：`createWorkerPool` 承载 submit→dispatch→
+  await→retry→finish,取消复用 `AbortSignal`、超时走注入时钟（deadline→expired,迟到回包丢弃）、
+  幂等重试（仅 `idempotent && reason∈{WORKER_CRASHED,TIMEOUT} && attempt<maxAttempts`）、
+  崩溃恢复隔离（`Map<instanceId,Set<taskId>>`,只 reject 崩溃 handle 的在飞,重建受 `respawnBudget`
+  约束）、dispose/drainRemaining（`RESPAWN_EXHAUSTED` 快退,无悬挂 Promise）;`submit` 恒 resolve
+  可审计的 `PoolResult`。
+- 安全边界与隔离 `src/worker/isolation.ts`（M4-08）：`assertTaskIsolated`（GAP-030 前置熔断器,
+  拒绝含函数/闭包/symbol/宿主对象的 payload）、`toSafeWorkerError`（任意 throw 收敛为白名单形状,
+  不外泄 stack/宿主信息）、`reportWorkerEnvironment`（仅探测 `typeof Worker`,不越界探 OffscreenCanvas）。
+- node 层 Conformance Registry `src/worker/conformance/types.ts`（M4-10）：`M4_WORKER_CORE_REGISTRY`
+  逐 AC 记录（AC-001~006/008/010 = `verified`（node 逻辑）;AC-007/009 = `not-verified`,note 指向
+  延后 WP）+ `DEFERRED_INTEGRATIONS`（M4-05/06/07/09 逐条诚实登记）。
+- node 层测试 `src/worker/*.test.ts`（M4-10）：`task`/`envelope`/`scheduler`/`pool`/`isolation`
+  单测 + `manager.characterization.test.ts`（锁定既有 `WorkerManager` 在 node 的现存行为为接线设尺）
+  - `m4.conformance.test.ts`（全链路契约/调度/取消超时重试/崩溃隔离/所有权/熔断/registry 诚实性/
+    确定性/源级 boundary 无越界 import）+ `stress.test.ts`（乱序·迟到回包、id 复用、崩溃风暴、背压
+    风暴 190 overflow、2000 任务泄漏归零）。
+
+### Changed
+
+- **GAP-014**：`identified → in-progress`（node 内核层已交付;真实浏览器 Worker/OffscreenCanvas
+  卸载仍延后 M4-05/06/07/09）。`architecture-gaps.md` §1 表 + §2 详情同步,§1 底部分布计数
+  identified 29→28｜in-progress 10→11;`capability-matrix.md` GAQ-05 追加
+  `Task Scheduler`/`Worker Task Model / Transport / Ownership` = `Implemented（node 契约,未接线）`;
+  `technical-debt.md` TD-006 `worker` 偿还计划追加内核层进度注（阶段 token 不变）。
+
+### 未纳入本切片（延后）
+
+- M4-05（Pipeline Worker 真实卸载,依 GAP-030 序列化前置 M2-09 + 浏览器 E4）、M4-06（OffscreenCanvas
+  集成,依 M3-07 + 门禁禁 `new OffscreenCanvas(`）、M4-07（资源传输 / GPU 所有权,依 M3-07）、
+  M4-09（统一资源生命周期与缓存,依 M4-07/09）;M4-AC-007/009 在 conformance registry 登记为
+  `not-verified`。
+
+---
+
 ## [Unreleased] — M3 Renderer 与输出一致性（端到端最小垂直切片 · 仅 Canvas2D，尚未发布）
 
 > 本切片把渲染执行收口到「**后端由配置驱动、命令顺序由 Execution Plan 权威决定、能力如实
