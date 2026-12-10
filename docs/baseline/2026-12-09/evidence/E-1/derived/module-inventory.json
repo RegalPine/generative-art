@@ -82,7 +82,7 @@
   {
     "dir": "core",
     "files": 8,
-    "lines": 1364,
+    "lines": 1370,
     "exportedSymbolNames": 52,
     "deps": [
       "domain",

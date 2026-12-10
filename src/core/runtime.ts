@@ -20,7 +20,8 @@ import { analyzeScene, compileRenderGraph, validateRenderGraph } from '../render
 import { buildExecutionPlan, type RenderExecutionPlan } from '../render-graph/execution-plan'
 import type { GenerativeArt, GenerativeArtConfig, SemanticArtConfig, Viewport } from './types'
 import type { Renderer, RenderScene, RenderLayer } from '../renderer/types'
-import { Canvas2DRenderer } from '../renderer/canvas2d'
+import { createRendererById } from '../renderer/registry'
+import { resolveSelection } from '../renderer/selection'
 import { getPreset } from '../preset/registry'
 import type { Point } from '../geometry/types'
 import { createSmoothCurve, type ArtCurve } from '../geometry/math-curves'
@@ -209,7 +210,11 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
       }
       canvas = resolveCanvas(normalized.target)
       updateViewport()
-      renderer = new Canvas2DRenderer()
+      // GAP-005: honour config.renderer through the registry + selection policy instead of
+      // hardcoding Canvas2D. This slice pins every request (incl. 'auto') to the one
+      // conformance-verified backend (Canvas2D), so the default output is byte-for-byte M1.
+      const selection = resolveSelection(normalized.renderer ?? 'auto', 'preferred')
+      renderer = createRendererById(selection.rendererId)
       renderer.initialize({
         canvas,
         width: viewport.width,

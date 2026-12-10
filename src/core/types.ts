@@ -69,9 +69,10 @@ export interface GenerativeArtConfig {
    * Renderer preference: `'auto' | 'canvas2d' | 'webgl' | 'webgpu'`
    *
    * @remarks
-   * **当前实现忽略此字段。** `core/runtime.ts` 固定 `new Canvas2DRenderer()`，
-   * WebGL / WebGPU / RendererSelector 虽已实现但尚未接入运行时（GAP-005）。
-   * 该字段将在 **M3**（Renderer Contract）生效。
+   * M3 起该字段经 `renderer/registry` + `renderer/selection` **生效**（GAP-005 消除
+   * 运行时硬编码）。但本切片仅 Canvas2D 具备运行/一致性证据,`'auto'` 与尚未接线、
+   * 未验证的 `'webgl'`/`'webgpu'` 均解析为 Canvas2D（`'preferred'` 策略如实降级;
+   * 全量后端接线留 M3-03/04）。默认输出仍与 M1 逐字节一致。
    *
    * @experimental
    */
