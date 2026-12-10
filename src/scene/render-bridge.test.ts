@@ -16,7 +16,6 @@ import { normalizeSemantic } from '../domain/semantic'
 import type { SemanticParameters } from '../domain/semantic'
 import { analyzeScene, compileRenderGraph } from '../render-graph'
 import { createSnapshot } from './scene-snapshot'
-import type { SceneLayer } from '../core/types'
 import type { RenderLayer, DrawCommand } from '../renderer/types'
 
 const VIEWPORT = { width: 800, height: 600 }
@@ -42,7 +41,7 @@ interface Curve {
   sample(n: number): unknown[]
 }
 
-function proj(layer: SceneLayer | RenderLayer) {
+function proj(layer: RenderLayer) {
   const cmd = layer.drawCommands[0] as unknown as DrawCommand
   return {
     id: layer.id,

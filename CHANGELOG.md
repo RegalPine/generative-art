@@ -16,6 +16,72 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased] — M2 Scene 与 Render Graph（端到端最小垂直切片 · 仅 flow，尚未发布）
+
+> 本切片建立「Scene Model 表达结构语义、Render Graph 表达渲染执行依赖」的双层模型,并用
+> **flow 一条链路端到端走通**:`语义 Stage 输出 → 类型化 SceneModel → Scene Graph → Snapshot
+> → Transform/Bounds → Render Graph 编译 → Validation → Execution Plan →(桥接)renderer
+> RenderScene → 既有 Canvas2D`。真正闭合 **GAP-003**(`drawCommands` 从公共 `Scene` 移除),
+> 推进 GAP-004/031。Canvas2D 逐字节不动;其余 59 preset 仍走 legacy `buildScene` switch。
+> 依据 `ADR-IMP-016`(Option B→A)。
+
+### Added
+
+- 类型化 Scene Model `src/scene/scene-model.ts`:纯数据 / 无闭包 / 可 hash 的 `SceneModel`/
+  `SceneNode`/`SceneComponent`(判别联合),`buildSceneModelFromSemantic` 从 Stage 输出的
+  `controlPoints` 构造(命令不再混入模型,GAP-003 根因消解)。
+- Scene Graph `src/scene/scene-graph.ts` + `dag.ts`:父子双向索引、确定性遍历、单根/id 唯一/
+  悬空引用/**非法循环检测**。
+- Snapshot 与 Transaction `src/scene/scene-snapshot.ts` + `scene-transaction.ts`:`Object.freeze`
+  + 结构共享的深度不可变快照(`contentHash = hashOf(nodes)`)、copy-on-write 原子提交/回滚、
+  revision 单调(失败与回滚不增 revision、旧快照引用不变)。
+- Transform 与 Bounds `src/scene/scene-transform.ts` + `scene-bounds.ts`:世界矩阵
+  `world = compose(parent.world, node.local)` 按内容哈希缓存(同 revision 内未变节点零重算)、
+  节点 AABB 沿树上并、local↔world↔NDC 坐标转换(修每帧重算根因)。
+- ChangeSet 与增量失效 `src/scene/scene-changeset.ts` + `scene-invalidation.ts`:
+  `diffSnapshots → SceneChangeSet`、节点级失效传播产出 `affectedNodeIds`。
+- Render Graph 领域模型 `src/render-graph/types.ts`(新增顶层目录,后端无关、descriptor 无
+  GPU/Canvas 句柄):`RenderGraph`/`RenderNode`/`RenderEdge`/`RenderPass`(`reads`/`writes` 资源
+  声明)/`RenderResource`/类型化 `RenderCommand`(`materialRef`/`transformRef`/`geometryRef`/
+  `sortKey`,消 `unknown[]` → GAP-031)/`RenderOrderKey`。
+- Render Graph Compiler `analyze.ts`/`compile.ts`/`validate.ts`:Scene Analysis → Graph Compilation
+  (合成顺序**一次性物化**,修 `canvas2d.ts:88` 每帧 sort)→ Graph Validation(DAG 合法性 + 资源
+  hazard 识别)。
+- Executor 契约 `execution-plan.ts`(`RenderExecutionPlan` 绑定 snapshot identity)+
+  `adapter.ts`(`RendererAdapter` 接口冻结,不含实现);`src/scene/render-bridge.ts`
+  (`toRenderScene` 复刻 legacy style 逐字节,桥接既有 Canvas2D)。
+- `.eslintrc.json`:新增 `src/render-graph/**` 后端隔离守卫(`no-restricted-globals`:
+  window/document/canvas API),机器门禁「Render Graph 不得依赖后端实现」。
+- 公共 API 追加最小公开面(**type-only**):`SceneModel`/`SceneNode`/`SceneComponent`/
+  `SceneSnapshot`/`SceneTransaction`/`SceneChangeSet`/`RenderGraph`/`RenderPass`/`RenderResource`/
+  `RenderExecutionPlan`/`RendererAdapter`。零删除符号;快照 type-only 差 **156 → 167**。
+- 测试(M2-AC-001…010,`node` 环境无 DOM):Scene Model 不可变/无命令/无 renderer import;
+  Graph 循环/多根/悬空负例;Snapshot 不可变/Transaction 原子回滚;ChangeSet diff;Transform 数值 +
+  零重算不变量;Render Graph DAG/hazard;全量==增量编译等价;`render-bridge` 与 legacy 逐层 parity;
+  依赖方向源级守卫。
+
+### Changed
+
+- **GAP-003 真解除**:`src/core/types.ts` 公共 `Scene`/`SceneLayer` **移除 `drawCommands`**
+  (符号保留、标 `@deprecated` 指向 `SceneModel`);命令权威迁 `renderer/types` 的
+  `RenderScene`/`RenderLayer`/`DrawCommand`。51 legacy preset 的 `buildScene` switch 与
+  `scene/math-scene-builders.ts` 输出重指向 `RenderScene`(**运行时行为逐字节不变**)。
+- **`flow` 现走 Render Graph 编译链**:`runtime.ts` 的 `rebuild()` 对白名单 preset 走
+  `buildSceneModelViaPipeline → Snapshot → compileRenderGraph → validateRenderGraph →
+  buildExecutionPlan → toRenderScene`;`currentScene` 直接是 renderer `RenderScene`(去除对
+  core `Scene.drawCommands` 的 `as unknown` 缝合)。默认 flow 输出 == M1(护栏:
+  `semantic-e2e.test.ts` (d) + `render-bridge.test.ts` parity)。
+- GAQ-13-09 豁免说明:被移除字段的宿主 `Scene` 原已标 `@experimental / to-be-replaced-in-M2`
+  (E-3),故本破坏性收口在既定豁免窗口内。
+
+### Fixed
+
+- 修正 M2 期间 `.eslintrc.json` 把 `no-restricted-globals`(window/document)误并入含 `src/css/**`
+  的守卫组,导致 `css/responsive.ts` 合法 `window` 用法被判 6 处 error:拆分为仅 `scene`/`render-graph`
+  两组,恢复 `npm run lint` 0-error 门禁。
+
+---
+
 ## [Unreleased] — M1 Core Runtime 与语义贯通（垂直切片，尚未发布）
 
 > 本切片把 `flow` 一个 preset 端到端接入 Semantic Pipeline，使**语义参数首次真正改变画面**

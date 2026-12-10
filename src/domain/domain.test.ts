@@ -48,7 +48,9 @@ describe('deriveStageSeed (order-independence)', () => {
     const reversed = [...SEMANTIC_LAYER_IDS].reverse().map((id) => deriveStageSeed(1337, id))
     // align by layer id, not by call order
     const a = Object.fromEntries(SEMANTIC_LAYER_IDS.map((id, i) => [id, forward[i]]))
-    const b = Object.fromEntries([...SEMANTIC_LAYER_IDS].reverse().map((id, i) => [id, reversed[i]]))
+    const b = Object.fromEntries(
+      [...SEMANTIC_LAYER_IDS].reverse().map((id, i) => [id, reversed[i]]),
+    )
     expect(a).toEqual(b)
   })
 

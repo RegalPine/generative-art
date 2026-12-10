@@ -18,15 +18,8 @@ import { createSnapshot } from '../scene/scene-snapshot'
 import { toRenderScene } from '../scene/render-bridge'
 import { analyzeScene, compileRenderGraph, validateRenderGraph } from '../render-graph'
 import { buildExecutionPlan, type RenderExecutionPlan } from '../render-graph/execution-plan'
-import type {
-  GenerativeArt,
-  GenerativeArtConfig,
-  SemanticArtConfig,
-  Viewport,
-  Scene,
-  SceneLayer,
-} from './types'
-import type { Renderer, RenderScene } from '../renderer/types'
+import type { GenerativeArt, GenerativeArtConfig, SemanticArtConfig, Viewport } from './types'
+import type { Renderer, RenderScene, RenderLayer } from '../renderer/types'
 import { Canvas2DRenderer } from '../renderer/canvas2d'
 import { getPreset } from '../preset/registry'
 import type { Point } from '../geometry/types'
@@ -164,7 +157,9 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
       return
     }
     const scene = buildScene({ ...normalized, preset: currentPreset }, viewport, _seed.value)
-    currentScene = Object.freeze({ ...scene, time: animationTime }) as unknown as RenderScene
+    // Legacy builder already emits the renderer's RenderScene shape (command authority
+    // lives in renderer/types after GAP-003), so no cast is needed on the commit.
+    currentScene = Object.freeze({ ...scene, time: animationTime })
   }
 
   function resolveCanvas(target: HTMLCanvasElement | string): HTMLCanvasElement {
@@ -285,7 +280,11 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
 
 /* ─── Scene Builder ─── */
 
-function buildScene(config: GenerativeArtConfig, viewport: Viewport, seedValue: number): Scene {
+function buildScene(
+  config: GenerativeArtConfig,
+  viewport: Viewport,
+  seedValue: number,
+): RenderScene {
   const presetId = typeof config.preset === 'string' ? config.preset : config.preset?.id
   if (!presetId) return { layers: [], width: viewport.width, height: viewport.height, time: 0 }
 
@@ -293,7 +292,7 @@ function buildScene(config: GenerativeArtConfig, viewport: Viewport, seedValue: 
   if (!preset) return { layers: [], width: viewport.width, height: viewport.height, time: 0 }
 
   const seed = createSeed(seedValue)
-  const layers: SceneLayer[] = []
+  const layers: RenderLayer[] = []
   const basePhase = seed.range(0, TAU)
 
   switch (presetId) {
@@ -503,10 +502,9 @@ function makeCurveLayer(
   lineWidth: number,
   zIndex: number,
   blendMode: string = 'normal',
-): SceneLayer {
+): RenderLayer {
   return {
     id,
-    geometries: [],
     drawCommands: [
       {
         type: 'curve',
@@ -523,7 +521,6 @@ function makeCurveLayer(
         },
       },
     ],
-    material: {},
     zIndex,
     opacity,
   }
@@ -537,10 +534,9 @@ function makeBandLayer(
   bandWidth: number,
   zIndex: number,
   blendMode: string = 'screen',
-): SceneLayer {
+): RenderLayer {
   return {
     id,
-    geometries: [],
     drawCommands: [
       {
         type: 'filled-curve',
@@ -556,7 +552,6 @@ function makeBandLayer(
         },
       },
     ],
-    material: {},
     zIndex,
     opacity,
   }
@@ -564,7 +559,7 @@ function makeBandLayer(
 
 /* ─── FLOW — Same shape, phase-shifted sine waves ─── */
 
-function buildFlow(layers: SceneLayer[], basePhase: number): void {
+function buildFlow(layers: RenderLayer[], basePhase: number): void {
   const count = 12
   const frequency = 3 // Same for all lines
   const amplitude = 0.03 // Same for all lines
@@ -591,7 +586,7 @@ function buildFlow(layers: SceneLayer[], basePhase: number): void {
 
 /* ─── AURORA — Same shape, phase-shifted wide bands ─── */
 
-function buildAurora(layers: SceneLayer[], basePhase: number): void {
+function buildAurora(layers: RenderLayer[], basePhase: number): void {
   const count = 8
   const frequency = 2 // Same for all
   const amplitude = 0.04 // Same for all
@@ -618,7 +613,7 @@ function buildAurora(layers: SceneLayer[], basePhase: number): void {
 
 /* ─── WAVE — Same shape, phase-shifted sine waves ─── */
 
-function buildWave(layers: SceneLayer[], basePhase: number): void {
+function buildWave(layers: RenderLayer[], basePhase: number): void {
   const count = 12
   const frequency = 2.5 // Same for all
   const amplitude = 0.025 // Same for all
@@ -645,7 +640,7 @@ function buildWave(layers: SceneLayer[], basePhase: number): void {
 
 /* ─── RIBBON — Same shape, phase-shifted wide bands ─── */
 
-function buildRibbon(layers: SceneLayer[], basePhase: number): void {
+function buildRibbon(layers: RenderLayer[], basePhase: number): void {
   const count = 8
   const frequency = 2 // Same for all
   const amplitude = 0.05 // Same for all
@@ -672,7 +667,7 @@ function buildRibbon(layers: SceneLayer[], basePhase: number): void {
 
 /* ── ORGANIC — Fibonacci spiral points ─── */
 
-function buildOrganic(layers: SceneLayer[]): void {
+function buildOrganic(layers: RenderLayer[]): void {
   const count = 50
   const pts: Point[] = []
 
@@ -687,7 +682,6 @@ function buildOrganic(layers: SceneLayer[]): void {
 
   layers.push({
     id: 'organic-all',
-    geometries: [],
     drawCommands: [
       {
         type: 'points',
@@ -701,7 +695,6 @@ function buildOrganic(layers: SceneLayer[]): void {
         },
       },
     ],
-    material: {},
     zIndex: 0,
     opacity: 0.6,
   })
@@ -709,7 +702,7 @@ function buildOrganic(layers: SceneLayer[]): void {
 
 /* ─── ORBITAL — Concentric circles with points ─── */
 
-function buildOrbital(layers: SceneLayer[]): void {
+function buildOrbital(layers: RenderLayer[]): void {
   const orbits = 5
   const fibRadius = [1, 2, 3, 5, 8]
 
@@ -729,7 +722,6 @@ function buildOrbital(layers: SceneLayer[]): void {
     const opacity = 0.7 - orbit * 0.1
     layers.push({
       id: `orbital-${orbit}`,
-      geometries: [],
       drawCommands: [
         {
           type: 'points',
@@ -743,7 +735,6 @@ function buildOrbital(layers: SceneLayer[]): void {
           },
         },
       ],
-      material: {},
       zIndex: orbit,
       opacity,
     })
@@ -752,7 +743,7 @@ function buildOrbital(layers: SceneLayer[]): void {
 
 /* ─── MESH — Same shape, phase-shifted horizontal and vertical waves ─── */
 
-function buildMesh(layers: SceneLayer[], basePhase: number): void {
+function buildMesh(layers: RenderLayer[], basePhase: number): void {
   const count = 10
   const frequency = 3 // Same for all
   const amplitude = 0.02 // Same for all
@@ -799,7 +790,7 @@ function buildMesh(layers: SceneLayer[], basePhase: number): void {
 
 /* ─── ATMOSPHERE — Same shape, phase-shifted gentle waves ─── */
 
-function buildAtmosphere(layers: SceneLayer[], basePhase: number): void {
+function buildAtmosphere(layers: RenderLayer[], basePhase: number): void {
   const count = 6
   const frequency = 1.5 // Same for all
   const amplitude = 0.025 // Same for all
@@ -826,7 +817,7 @@ function buildAtmosphere(layers: SceneLayer[], basePhase: number): void {
 
 /* ─── DEFAULT — Same shape, phase-shifted ─── */
 
-function buildDefault(layers: SceneLayer[], basePhase: number): void {
+function buildDefault(layers: RenderLayer[], basePhase: number): void {
   const count = 8
   const frequency = 2.5
   const amplitude = 0.025

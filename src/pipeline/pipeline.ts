@@ -150,11 +150,7 @@ export function createSemanticPipeline(
         try {
           value = stage.execute(declared, ctx)
         } catch (cause) {
-          throw createPipelineError(
-            'STAGE_FAILED',
-            `Stage "${id}" failed during execution`,
-            cause,
-          )
+          throw createPipelineError('STAGE_FAILED', `Stage "${id}" failed during execution`, cause)
         }
         if (signal.aborted) {
           throw createPipelineError('CANCELLED', `Pipeline cancelled during stage "${id}"`)

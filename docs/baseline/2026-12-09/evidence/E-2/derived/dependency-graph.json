@@ -2,9 +2,9 @@
   "generatedBy": "docs/baseline/2026-12-09/evidence/tools/scan-dependencies.mjs",
   "method": "静态解析 src/ 下全部非测试 .ts 的相对 from/import 说明符，解析到文件后归并为 src/<top-dir> 节点级有向图",
   "productionFileCount": 142,
-  "productionLineCount": 21122,
+  "productionLineCount": 21113,
   "nodeCount": 19,
-  "edgeCount": 72,
+  "edgeCount": 73,
   "edges": [
     {
       "from": ".",
@@ -202,6 +202,16 @@
     },
     {
       "from": ".",
+      "to": "render-graph",
+      "occurrences": 3,
+      "evidence": [
+        "src/index.ts:468",
+        "src/index.ts:469",
+        "src/index.ts:470"
+      ]
+    },
+    {
+      "from": ".",
       "to": "renderer",
       "occurrences": 16,
       "evidence": [
@@ -217,6 +227,17 @@
         "src/index.ts:273",
         "src/index.ts:274",
         "src/index.ts:390"
+      ]
+    },
+    {
+      "from": ".",
+      "to": "scene",
+      "occurrences": 4,
+      "evidence": [
+        "src/index.ts:464",
+        "src/index.ts:465",
+        "src/index.ts:466",
+        "src/index.ts:467"
       ]
     },
     {
@@ -365,8 +386,8 @@
       "occurrences": 3,
       "evidence": [
         "src/core/math.ts:5",
-        "src/core/runtime.ts:32",
-        "src/core/runtime.ts:33"
+        "src/core/runtime.ts:25",
+        "src/core/runtime.ts:26"
       ]
     },
     {
@@ -374,7 +395,7 @@
       "to": "preset",
       "occurrences": 2,
       "evidence": [
-        "src/core/runtime.ts:31",
+        "src/core/runtime.ts:24",
         "src/core/types.ts:2"
       ]
     },
@@ -392,8 +413,8 @@
       "to": "renderer",
       "occurrences": 2,
       "evidence": [
-        "src/core/runtime.ts:29",
-        "src/core/runtime.ts:30"
+        "src/core/runtime.ts:22",
+        "src/core/runtime.ts:23"
       ]
     },
     {
@@ -405,7 +426,7 @@
         "src/core/runtime.ts:16",
         "src/core/runtime.ts:17",
         "src/core/runtime.ts:18",
-        "src/core/runtime.ts:87"
+        "src/core/runtime.ts:80"
       ]
     },
     {
@@ -502,7 +523,7 @@
       "evidence": [
         "src/material/stage.ts:12",
         "src/material/stage.ts:13",
-        "src/material/stage.ts:18",
+        "src/material/stage.ts:14",
         "src/material/types.ts:8"
       ]
     },
@@ -680,7 +701,7 @@
       "to": "color",
       "occurrences": 1,
       "evidence": [
-        "src/scene/semantic-scene.ts:28"
+        "src/scene/semantic-scene.ts:30"
       ]
     },
     {
@@ -688,16 +709,7 @@
       "to": "composition",
       "occurrences": 1,
       "evidence": [
-        "src/scene/semantic-scene.ts:27"
-      ]
-    },
-    {
-      "from": "scene",
-      "to": "core",
-      "occurrences": 2,
-      "evidence": [
-        "src/scene/math-scene-builders.ts:7",
-        "src/scene/semantic-scene.ts:14"
+        "src/scene/semantic-scene.ts:29"
       ]
     },
     {
@@ -707,8 +719,8 @@
       "evidence": [
         "src/scene/dag.ts:14",
         "src/scene/scene-model.ts:34",
-        "src/scene/semantic-scene.ts:18",
-        "src/scene/semantic-scene.ts:24"
+        "src/scene/semantic-scene.ts:20",
+        "src/scene/semantic-scene.ts:26"
       ]
     },
     {
@@ -716,7 +728,7 @@
       "to": "field",
       "occurrences": 1,
       "evidence": [
-        "src/scene/semantic-scene.ts:26"
+        "src/scene/semantic-scene.ts:28"
       ]
     },
     {
@@ -733,9 +745,9 @@
         "src/scene/scene-model.ts:35",
         "src/scene/scene-transform.ts:23",
         "src/scene/scene-transform.ts:24",
-        "src/scene/semantic-scene.ts:15",
-        "src/scene/semantic-scene.ts:16",
-        "src/scene/semantic-scene.ts:25"
+        "src/scene/semantic-scene.ts:17",
+        "src/scene/semantic-scene.ts:18",
+        "src/scene/semantic-scene.ts:27"
       ]
     },
     {
@@ -743,7 +755,7 @@
       "to": "material",
       "occurrences": 1,
       "evidence": [
-        "src/scene/semantic-scene.ts:30"
+        "src/scene/semantic-scene.ts:32"
       ]
     },
     {
@@ -751,7 +763,7 @@
       "to": "motion",
       "occurrences": 1,
       "evidence": [
-        "src/scene/semantic-scene.ts:29"
+        "src/scene/semantic-scene.ts:31"
       ]
     },
     {
@@ -764,15 +776,17 @@
         "src/scene/scene-model.ts:27",
         "src/scene/scene-snapshot.ts:18",
         "src/scene/scene-transform.ts:25",
-        "src/scene/semantic-scene.ts:17"
+        "src/scene/semantic-scene.ts:19"
       ]
     },
     {
       "from": "scene",
       "to": "renderer",
-      "occurrences": 1,
+      "occurrences": 3,
       "evidence": [
-        "src/scene/render-bridge.ts:20"
+        "src/scene/math-scene-builders.ts:7",
+        "src/scene/render-bridge.ts:20",
+        "src/scene/semantic-scene.ts:16"
       ]
     },
     {
@@ -803,10 +817,6 @@
     {
       "a": "core",
       "b": "geometry"
-    },
-    {
-      "a": "core",
-      "b": "scene"
     }
   ],
   "threeNodeCycles": [
@@ -880,18 +890,6 @@
         "core",
         "geometry",
         "render-graph"
-      ]
-    },
-    {
-      "cycle": [
-        "core",
-        "render-graph",
-        "scene"
-      ],
-      "canonical": [
-        "core",
-        "render-graph",
-        "scene"
       ]
     },
     {

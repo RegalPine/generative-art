@@ -484,12 +484,17 @@ describe('Public API surface: declaration exports (includes type-only)', () => {
         "RectMask",
         "ReducedMotion",
         "RenderContext",
+        "RenderExecutionPlan",
         "RenderFrameContext",
+        "RenderGraph",
         "RenderLayer",
+        "RenderPass",
         "RenderQuality",
         "RenderQualitySettings",
+        "RenderResource",
         "RenderScene",
         "Renderer",
+        "RendererAdapter",
         "RendererCapabilities",
         "RendererSelectionResult",
         "ResolvedMaterial",
@@ -509,7 +514,13 @@ describe('Public API surface: declaration exports (includes type-only)', () => {
         "ScalarScaleField",
         "ScaleField",
         "Scene",
+        "SceneChangeSet",
+        "SceneComponent",
         "SceneLayer",
+        "SceneModel",
+        "SceneNode",
+        "SceneSnapshot",
+        "SceneTransaction",
         "Scheduler",
         "SchedulerCallback",
         "Seed",
@@ -721,6 +732,7 @@ describe('Public API surface: cross-consistency', () => {
     expect(typeOnly.length).toBe(declarationExports.length - valueExports.length)
     // 快照锁定"总数差"，防止意外把值导出改成 type-only（那会使运行时 import 变 undefined）
     // M1 Step7: +12 type-only（Semantic Pipeline 领域/管线契约 + 六层 StageOutput）
-    expect(declarationExports.length - valueExports.length).toBe(156)
+    // M2 Step10: +11 type-only（Scene Model/Snapshot/Transaction/ChangeSet + Render Graph/Execution Plan/Renderer Adapter）
+    expect(declarationExports.length - valueExports.length).toBe(167)
   })
 })

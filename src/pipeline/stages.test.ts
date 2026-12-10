@@ -12,7 +12,16 @@ import type { SemanticStage } from '../domain/stage'
 import type { SemanticLayerId } from '../domain/seed'
 
 const input = (density: number): PipelineInput => ({
-  semantic: normalizeSemantic({ density, complexity: 0.5, energy: 0.5, focus: 0.5, softness: 0.5, depth: 0.5, rhythm: 0.5, turbulence: 0.5 }),
+  semantic: normalizeSemantic({
+    density,
+    complexity: 0.5,
+    energy: 0.5,
+    focus: 0.5,
+    softness: 0.5,
+    depth: 0.5,
+    rhythm: 0.5,
+    turbulence: 0.5,
+  }),
   seed: 99,
   viewport: { width: 800, height: 600 },
   time: 0,

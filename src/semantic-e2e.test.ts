@@ -16,7 +16,7 @@ import {
 } from './scene/semantic-scene'
 import { normalizeSemantic } from './domain/semantic'
 import type { SemanticParameters } from './domain/semantic'
-import type { Scene, SceneLayer } from './core/types'
+import type { RenderScene, RenderLayer } from './renderer/types'
 
 const TAU = Math.PI * 2
 const VIEWPORT = { width: 800, height: 600 }
@@ -34,9 +34,14 @@ interface Style {
 }
 
 /** Extract comparable metadata from a scene (drawCommands hold ArtCurve closures). */
-function project(scene: Scene): Array<{ id: string; zIndex: number; style: Style; head: unknown }> {
-  return scene.layers.map((l: SceneLayer) => {
-    const cmd = l.drawCommands[0] as unknown as { style: Style; path: { sample(n: number): unknown[] } }
+function project(
+  scene: RenderScene,
+): Array<{ id: string; zIndex: number; style: Style; head: unknown }> {
+  return scene.layers.map((l: RenderLayer) => {
+    const cmd = l.drawCommands[0] as unknown as {
+      style: Style
+      path: { sample(n: number): unknown[] }
+    }
     return {
       id: l.id,
       zIndex: l.zIndex,
@@ -47,7 +52,9 @@ function project(scene: Scene): Array<{ id: string; zIndex: number; style: Style
 }
 
 /** Reference reproduction of the legacy `buildFlow` per-layer metadata. */
-function legacyFlowMetadata(count: number): Array<{ color: string; opacity: number; lineWidth: number; blendMode: string; zIndex: number }> {
+function legacyFlowMetadata(
+  count: number,
+): Array<{ color: string; opacity: number; lineWidth: number; blendMode: string; zIndex: number }> {
   const out = []
   for (let i = 0; i < count; i++) {
     const f = 1 - Math.abs(i / (count - 1) - 0.5) * 2
@@ -70,7 +77,7 @@ describe('Semantic → Scene end-to-end (flow)', () => {
     expect(low).not.toBeNull()
     expect(mid).not.toBeNull()
     expect(high).not.toBeNull()
-    const c = (s: Scene | null) => s!.layers.length
+    const c = (s: RenderScene | null) => s!.layers.length
     expect(c(low)).toBeLessThan(c(mid))
     expect(c(mid)).toBeLessThan(c(high))
     // each layer carries exactly one draw command
@@ -80,8 +87,16 @@ describe('Semantic → Scene end-to-end (flow)', () => {
   })
 
   it('(b) same seed → deep-equal scene (determinism)', () => {
-    const a = createFlowPipeline().run({ semantic: semantic({ density: 0.7 }), seed: SEED, viewport: VIEWPORT })
-    const b = createFlowPipeline().run({ semantic: semantic({ density: 0.7 }), seed: SEED, viewport: VIEWPORT })
+    const a = createFlowPipeline().run({
+      semantic: semantic({ density: 0.7 }),
+      seed: SEED,
+      viewport: VIEWPORT,
+    })
+    const b = createFlowPipeline().run({
+      semantic: semantic({ density: 0.7 }),
+      seed: SEED,
+      viewport: VIEWPORT,
+    })
     const av = Object.fromEntries(Object.entries(a.results).map(([k, r]) => [k, r?.value]))
     const bv = Object.fromEntries(Object.entries(b.results).map(([k, r]) => [k, r?.value]))
     expect(av).toEqual(bv)
@@ -118,9 +133,15 @@ describe('Semantic → Scene end-to-end (flow)', () => {
   })
 
   it('buildSceneFromSemantic is the single drawCommands source', () => {
-    const { results } = createFlowPipeline().run({ semantic: semantic({ density: 0.4 }), seed: SEED, viewport: VIEWPORT })
+    const { results } = createFlowPipeline().run({
+      semantic: semantic({ density: 0.4 }),
+      seed: SEED,
+      viewport: VIEWPORT,
+    })
     const scene = buildSceneFromSemantic(results, VIEWPORT)
-    expect(scene.layers.every((l) => Array.isArray(l.drawCommands) && l.drawCommands.length === 1)).toBe(true)
+    expect(
+      scene.layers.every((l) => Array.isArray(l.drawCommands) && l.drawCommands.length === 1),
+    ).toBe(true)
     // sanity: the constant used by the geometry stage equals TAU-mapped frequency
     expect(Number.isFinite(scene.width)).toBe(true)
     expect(TAU).toBeGreaterThan(0)

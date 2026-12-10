@@ -199,7 +199,7 @@ RESULT: PASS
 
 | ID | 标题 | 严重性 / 优先级 | 映射 WP | 依赖 GAP | 验收条件 | 规模 |
 | --- | --- | --- | --- | --- | --- | --- |
-| GAP-003 | Scene 直接持有 drawCommands: unknown[]。 | Critical / P0 | M2-01、M2-06。 | GAP-008 | drawCommands 从公共 Scene 中移除，E-3 已标 unstable / to-be-replaced-in-M2 作为前置豁免。 | L |
+| GAP-003 | Scene 直接持有 drawCommands: unknown[]。 | Critical / P0 | M2-01、M2-06。 | GAP-008 | drawCommands 从公共 Scene 中移除，E-3 已标 unstable / to-be-replaced-in-M2 作为前置豁免。 | —（M0 已闭环） |
 | GAP-004 | 不存在 Render Graph。 | Critical / P0 | M2-06、M2-07、M2-08、M3-01。 | — | 至少 Canvas2D 与 WebGL 两条后端由同一 Graph 驱动，且 M3-11 一致性套件通过。 | L |
 | GAP-030 | Scene/ArtCurve 含闭包，不可结构化克隆 → 阻断 Worker 化。 | High / P0 | M2-09（Scene 序列化）。 | — | M2-09 提供纯数据 Scene 表示 + 序列化测试通过。 | L |
 | GAP-031 | DrawCommand 全 unknown/string，无批处理信息。 | High / P0 | M2-06、M3-01。 | GAP-003 | Render Graph 取代 drawCommands，且 Scene 公共类型无 unknown[]。 | L |

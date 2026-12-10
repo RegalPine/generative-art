@@ -11,11 +11,7 @@
 import { resolveMaterial, semanticToMaterialOverrides } from './resolver'
 import type { SemanticStage, StageContext } from '../domain/stage'
 import type { SemanticLayerId } from '../domain/seed'
-import type {
-  ColorStageOutput,
-  MaterialStageOutput,
-  ResolvedMaterialData,
-} from '../domain/outputs'
+import type { ColorStageOutput, MaterialStageOutput, ResolvedMaterialData } from '../domain/outputs'
 
 export function createMaterialStage(): SemanticStage<MaterialStageOutput> {
   return {

@@ -37,8 +37,8 @@
 | ------- | ----------------------------------------------------------------------------------------- | ------------------------------ | -------- | ------ | ------------------ | ------------------------- | ----------------------------------- | -------- |
 | GAP-001 | 六层语义与 Runtime 未贯通，语义参数不生效                                                 | Runtime Integration Gap        | Critical | P0     | redesign+migrate   | M1                        | in-progress（M1 flow 端到端落地·像素证据待 M3） | E2       |
 | GAP-002 | 不存在 Semantic Pipeline                                                                  | Missing Capability             | Critical | P0     | redesign           | M1                        | in-progress（M1 DAG/缓存/取消切片落地） | E2       |
-| GAP-003 | `Scene` 直接持有 `drawCommands: unknown[]`                                                | Boundary Violation             | Critical | P0     | redesign           | M2                        | identified                          | E2       |
-| GAP-004 | 不存在 Render Graph                                                                       | Missing Capability             | Critical | P0     | redesign           | M2                        | identified                          | E2       |
+| GAP-003 | `Scene` 直接持有 `drawCommands: unknown[]`                                                | Boundary Violation             | Critical | P0     | redesign           | M2                        | resolved                            | E2       |
+| GAP-004 | 不存在 Render Graph                                                                       | Missing Capability             | Critical | P0     | redesign           | M2                        | in-progress                         | E2       |
 | GAP-005 | Renderer 后端硬编码，`renderer` 配置声明未实现                                            | Contract Drift                 | High     | P0     | remediate          | M3                        | deferred                            | E2       |
 | GAP-006 | `setPreset()` 空实现                                                                      | Contract Drift                 | High     | P0     | remediate          | M1-13                     | in-progress（M1-13 flow 生效·余 preset 待 M1-15） | E2       |
 | GAP-007 | Preset Schema 未被运行时消费                                                              | Semantic Drift                 | High     | P0     | redesign           | M1/M6                     | identified                          | E2       |
@@ -65,7 +65,7 @@
 | GAP-028 | `perf.bench.test.ts` 30+ 墙钟断言位于默认 `npm test`                                      | Verification Gap               | High     | P1     | remediate          | M0-13 / M7-08             | in-progress                         | E4       |
 | GAP-029 | 真实渲染路径无任何性能测量                                                                | Missing Capability             | High     | P0     | new                | M0（D-1～D-4）            | **resolved**                        | E4(node) |
 | GAP-030 | `Scene`/`ArtCurve` 含闭包，不可结构化克隆 → 阻断 Worker 化                                | Boundary Violation             | High     | P0     | redesign           | M2-09                     | identified                          | E2       |
-| GAP-031 | `DrawCommand` 全 `unknown`/`string`，无批处理信息                                         | Boundary Violation             | High     | P0     | redesign           | M2/M3                     | identified                          | E2       |
+| GAP-031 | `DrawCommand` 全 `unknown`/`string`，无批处理信息                                         | Boundary Violation             | High     | P0     | redesign           | M2/M3                     | in-progress                         | E2       |
 | GAP-032 | `FPSMonitor` 只算平均 FPS（违反 GAQ-06-01 §7.3）                                          | Incomplete Implementation      | Medium   | P1     | remediate          | M5-02                     | identified                          | E2       |
 | GAP-033 | `seed` 默认 `Date.now()`，默认路径不可复现                                                | Contract Drift                 | High     | P0     | remediate          | M1-01                     | identified                          | E2       |
 | GAP-034 | `stop()` 后 `start()` 静默失败，无重启能力                                                | Lifecycle Gap                  | Medium   | P1     | remediate          | M1-10                     | identified                          | E4       |
@@ -95,7 +95,7 @@
 
 **分布**（脚本 `docs/baseline/2026-12-09/evidence/tools/tally-gaps.mjs` 实测，非手写估算）：
 严重性 **Critical 5｜High 26｜Medium 24｜Low 2**；优先级 **P0 22｜P1 28｜P2 7**；
-状态 **identified 33｜resolved 13｜deferred 2｜in-progress 7｜planned 2**。
+状态 **identified 30｜resolved 14｜deferred 2｜in-progress 9｜planned 2**。
 合计 57 条，与 §2 小节数、`evidenceIds` 行数三者一致。
 
 > ⚠ **本行的历史与锚点（GAP-056 同类，B-3 提交2 复核时发现）**：上面这组数字此前停在
@@ -137,23 +137,25 @@
 
 #### GAP-003 — `Scene` 直接持有 `drawCommands`，类型为 `unknown[]`
 
-- category: Boundary Violation｜severity: Critical｜priority: P0｜status: identified
+- category: Boundary Violation｜severity: Critical｜priority: P0｜status: resolved
 - targetElements: `Scene`（图/组件模型）与 Render Plan 分离
-- actualElements: `SceneLayer.drawCommands: unknown[]`（`src/core/types.ts`，B-7 已标 `@experimental — unstable`）
+- actualElements: `drawCommands` 已从公共 `SceneLayer` 移除（`src/core/types.ts`）；命令权威迁至 `renderer/types` 的 `RenderScene`/`RenderLayer`/`DrawCommand`，legacy builder 与 flow 桥接均直接产出 `RenderScene`
 - affectedPackages: `src/core`, `src/scene`, `src/renderer`｜affectedSpecifications: GAQ-03-01、GAQ-03-06｜owner: 架构负责人
 - evidenceIds: `07-b7-capability-jsdoc-report.md` §2；`api-audit.md` §2 稳定性分级表；`public-api-inventory.md` §3（`core` 32 符号）｜等级 **E2**
 - description: 场景层携带渲染层指令，且以 `unknown[]` 逃避类型。｜rootCause: Renderer 被当作语义层（GAQ-00-01 §4.4 冲突的产物，见 GAP-008）｜impact: M2 的 Render Graph 必须替换公共类型 → 破坏性变更｜resolutionStrategy: redesign｜workPackageIds: **M2-01、M2-06**
 - 解除条件：`drawCommands` 从公共 `Scene` 中移除，E-3 已标 `unstable / to-be-replaced-in-M2` 作为前置豁免。
+- **M2 解除证据（Step10）**：公共 `Scene`/`SceneLayer` 不再携带 `drawCommands`（字段删除，符号保留）；flow 端到端走 `SceneModel → Snapshot → Render Graph 编译 → Execution Plan → 桥接 RenderScene`（`src/core/runtime.ts`、`src/scene/render-bridge.ts`）；51 legacy preset 的 builder 输出重指向 renderer `RenderScene`（行为不变）；`src/scene/scene-model.test.ts` 断言模型 JSON `not.toContain('drawCommands')`，`src/semantic-e2e.test.ts`(d) 锁死默认 flow 与 legacy 逐层等价。ADR-IMP-016 Option B→A 收口。
 
 #### GAP-004 — 不存在 Render Graph，渲染执行无统一抽象
 
-- category: Missing Capability｜severity: Critical｜priority: P0｜status: identified
+- category: Missing Capability｜severity: Critical｜priority: P0｜status: in-progress
 - targetElements: Render Graph 模型 / 编译器 / 执行器
-- actualElements: `runtime.ts:133` 直接 `new Canvas2DRenderer()`，后端 `draw(scene)` 自行遍历
+- actualElements: 新增 `src/render-graph/`（领域模型 + analyze/compile/validate + Execution Plan + RendererAdapter 契约），flow 编译链已跑通；Canvas2D 仍消费桥接产出的 `RenderScene`，未直接吃 Execution Plan
 - affectedPackages: `src/renderer`（22 文件 / 3,151 行）、`src/core`｜affectedSpecifications: GAQ-03-06｜owner: 渲染负责人
 - evidenceIds: `module-inventory.md` §renderer 行；`api-audit.md` §1 #2；`capability-matrix.md` §3 渲染执行链断点｜等级 **E2**
 - description: 8 个 renderer 模块各自为政，无统一 pass 概念。｜rootCause: 架构未落地｜impact: 合批/后处理/跨后端一致性无从谈起｜resolutionStrategy: redesign｜workPackageIds: **M2-06、M2-07、M2-08、M3-01**
 - 解除条件：至少 Canvas2D 与 WebGL 两条后端由同一 Graph 驱动，且 M3-11 一致性套件通过。
+- **M2 进度（Step10）**：Render Graph 领域模型 + 编译器 + 校验器 + Execution Plan + RendererAdapter 契约已落地（M2-06/07/08），flow 端到端走通；后端接线（Canvas2D 真正 execute plan）与多后端属 M3-02，故本条维持 `in-progress`。
 
 #### GAP-005 — Renderer 后端硬编码，`renderer` 配置声明未实现
 
@@ -433,13 +435,14 @@
 
 #### GAP-031 — `DrawCommand` 全 `unknown` / `string`，无批处理信息
 
-- category: Boundary Violation｜severity: High｜priority: P0｜status: identified
+- category: Boundary Violation｜severity: High｜priority: P0｜status: in-progress
 - targetElements: 绘制指令携带材质/变换/几何引用与批处理键
-- actualElements: `SceneLayer.drawCommands: unknown[]`，字段多为 `unknown`/`string`
-- affectedPackages: `src/core/types.ts`, `src/renderer/*`｜affectedSpecifications: GAQ-03-06、GAQ-04-01｜owner: 渲染负责人
+- actualElements: Render Graph 侧 `RenderCommand`（`geometryRef`/`materialRef`/`transformRef`/`sortKey`）已类型化并携带排序键；renderer `DrawCommand` 的 `path`/`style` 仍为 `unknown`（后端消费延后 M3）
+- affectedPackages: `src/core/types.ts`, `src/renderer/*`, `src/render-graph`｜affectedSpecifications: GAQ-03-06、GAQ-04-01｜owner: 渲染负责人
 - evidenceIds: `api-audit.md` §2 稳定性分级表；`07-b7-capability-jsdoc-report.md` §2（`SceneLayer` 的 `geometries`/`drawCommands`/`material` 全为 `unknown[]`）｜等级 **E2**
 - description: 无类型即无优化依据——合批/实例化不可安全实施（F-1 禁止清单理由之一）。｜rootCause: 与 GAP-003 同源｜impact: M3 的 Renderer Contract 缺输入契约｜resolutionStrategy: redesign｜workPackageIds: **M2-06、M3-01**
 - 解除条件：Render Graph 取代 `drawCommands`，且 `Scene` 公共类型无 `unknown[]`。
+- **M2 进度（Step10）**：公共 `Scene` 已无 `drawCommands`（GAP-003 解除），`RenderCommand` 类型化 + `RenderOrderKey` 合成顺序一次物化（修每帧重排根因）；renderer `DrawCommand` 全类型化消费随 M3 Execution Plan 接线完成，故维持 `in-progress`。
 
 #### GAP-032 — `FPSMonitor` 只算平均 FPS
 

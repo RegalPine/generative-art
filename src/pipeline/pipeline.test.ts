@@ -51,18 +51,12 @@ const baseInput = {
 
 describe('Semantic Pipeline — graph validation', () => {
   it('rejects a dependency cycle', () => {
-    const a = makeStage(
-      'geometry',
-      ['density'],
-      () => 1,
-      { deps: [{ stageId: 'color', required: true }] },
-    )
-    const b = makeStage(
-      'color',
-      ['focus'],
-      () => 2,
-      { deps: [{ stageId: 'geometry', required: true }] },
-    )
+    const a = makeStage('geometry', ['density'], () => 1, {
+      deps: [{ stageId: 'color', required: true }],
+    })
+    const b = makeStage('color', ['focus'], () => 2, {
+      deps: [{ stageId: 'geometry', required: true }],
+    })
     expect(() => createSemanticPipeline([a, b])).toThrowError(PipelineError)
     try {
       createSemanticPipeline([a, b])
@@ -72,12 +66,9 @@ describe('Semantic Pipeline — graph validation', () => {
   })
 
   it('rejects a required dependency that is not registered', () => {
-    const orphan = makeStage(
-      'layout',
-      ['density'],
-      () => 1,
-      { deps: [{ stageId: 'pattern', required: true }] },
-    )
+    const orphan = makeStage('layout', ['density'], () => 1, {
+      deps: [{ stageId: 'pattern', required: true }],
+    })
     let caught: PipelineError | undefined
     try {
       createSemanticPipeline([orphan])
@@ -103,23 +94,16 @@ describe('Semantic Pipeline — graph validation', () => {
 describe('Semantic Pipeline — deterministic order', () => {
   const buildGraph = (): SemanticStage<unknown>[] => [
     makeStage('color', ['focus'], (ctx) => ({ focus: ctx.semantic.focus })),
-    makeStage(
-      'geometry',
-      ['density'],
-      (ctx) => ({ density: ctx.semantic.density }),
-    ),
-    makeStage(
-      'pattern',
-      ['complexity'],
-      (ctx) => ({ complexity: ctx.semantic.complexity }),
-      { deps: [{ stageId: 'geometry', required: true }] },
-    ),
-    makeStage(
-      'layout',
-      ['density'],
-      () => ({ ok: true }),
-      { deps: [{ stageId: 'pattern', required: true }, { stageId: 'color', required: false }] },
-    ),
+    makeStage('geometry', ['density'], (ctx) => ({ density: ctx.semantic.density })),
+    makeStage('pattern', ['complexity'], (ctx) => ({ complexity: ctx.semantic.complexity }), {
+      deps: [{ stageId: 'geometry', required: true }],
+    }),
+    makeStage('layout', ['density'], () => ({ ok: true }), {
+      deps: [
+        { stageId: 'pattern', required: true },
+        { stageId: 'color', required: false },
+      ],
+    }),
     makeStage(
       'motion',
       ['complexity'],
@@ -177,10 +161,13 @@ describe('Semantic Pipeline — transactional commit', () => {
     armAbort = true
     let caught: PipelineError | undefined
     try {
-      pipeline.run({ ...baseInput, semantic: { ...baseInput.semantic, density: 0.9 } }, {
-        mode: 'FULL',
-        signal: controller.signal,
-      })
+      pipeline.run(
+        { ...baseInput, semantic: { ...baseInput.semantic, density: 0.9 } },
+        {
+          mode: 'FULL',
+          signal: controller.signal,
+        },
+      )
     } catch (err) {
       caught = err as PipelineError
     }

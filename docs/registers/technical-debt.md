@@ -123,6 +123,12 @@
 - 关联：GAP-004、GAP-031、GAP-013｜RSK-IMP-022、RSK-IMP-023
 - **M0 禁止改动依据**：F-1 明确禁止 `sample(300)` 自适应分段、layer sort 提升、
   `Path2D` 复用；且正确性前提是 M1-09 的 Cache Key —— 没有失效机制的缓存即正确性缺陷。
+- **M2 进度（Step10）**：本条偿还所需的**失效预结构**已在 M2 建模层落地——
+  `src/scene/scene-transform.ts` 世界矩阵按内容哈希缓存（同 revision 内未变节点零重算）、
+  `src/scene/scene-changeset.ts` + `scene-invalidation.ts` 产出 `affectedNodeIds`、
+  `src/render-graph/compile.ts` 把合成顺序**一次性物化**为有序 `RenderPass.commandIds`
+  （替代 `canvas2d.ts:88` 的每帧 `sort`）。但 Canvas2D **尚未**消费 Execution Plan（后端接线
+  留 M3-02），浏览器帧耗时收益须按 RSK-IMP-022 边界在 M3 实测，故偿还阶段维持 **M3** 不变。
 
 #### TD-003 — 场景构建器与 preset 数据脱钩（52 个 builder 无随机源）
 
@@ -146,6 +152,10 @@
 - 关联：GAP-040、GAP-047、GAP-007｜RSK-IMP-001、RSK-IMP-019
 - **M0 禁止改动依据**：修复即改变 51 个 preset 的公共可观察输出，直接违反 ADR-IMP-024
   与「零运行时行为变更」核心取舍（见 `06-b5-lint-fix-report.md` §5）。
+- **M2 关联（Step10）**：本条的 51 builder 无随机源问题**未**由 M2 切片处理（不改变 preset
+  输出，符合 ADR-IMP-024 零行为变更）。仅记录：GAP-003 收口时 `scene/math-scene-builders.ts`
+  的 `makeCurveLayer` 输出类型由公共 `SceneLayer` 迁至 renderer `RenderLayer`（删 `geometries`/
+  `material` 死载荷），**运行时逻辑与逐 preset 行为逐字节不变**；随机源接线仍属本条 M2 待办。
 
 ### 2.2 其余条目（TD-004～TD-018）
 
@@ -265,6 +275,11 @@
 - Acceptance Criteria: `structuredClone(scene)` 成功；序列化往返后几何等价断言通过。
 - 关联：GAP-030、GAP-014｜RSK-IMP-007
 - M0 禁止改动依据：F-1「Worker 卸载 `buildScene`」条目。
+- **M2 关联（Step10）**：M2-01 引入的类型化 `SceneModel`（`src/scene/scene-model.ts`）是**纯数据、
+  无闭包**——只存 `controlPoints` + 几何 id，`stableStringify`/`hashOf` 不抛（`scene-model.test.ts`
+  证明），为 M2-09 序列化扫清了「命令/闭包混入模型」这一根因障碍。但本条 AC（`structuredClone(scene)`
+  对**公共 `Scene`/`ArtCurve` legacy 路径**成立 + 序列化往返几何等价）**尚未**满足——序列化本身仍属
+  M2-09，偿还阶段维持 **M2-09** 不变。
 
 #### TD-012 — 默认 `seed = Date.now()`
 

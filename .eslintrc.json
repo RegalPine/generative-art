@@ -76,7 +76,12 @@
               "**/renderer/postprocess"
             ]
           }
-        ],
+        ]
+      }
+    },
+    {
+      "files": ["src/scene/**/*.ts", "src/render-graph/**/*.ts"],
+      "rules": {
         "no-restricted-globals": [
           "error",
           "window",

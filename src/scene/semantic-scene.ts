@@ -1,17 +1,19 @@
 /**
  * M1-11/14 — Semantic scene adapter (GAP-001: semantic parameters now drive the Scene).
  *
- * This is the SINGLE place in the whole repo that turns Pipeline Stage outputs
- * into a renderable {@link Scene}. It owns the only production `drawCommands`
- * construction on the semantic path and mirrors the legacy `runtime.ts`
- * `makeCurveLayer` shape exactly, so a default-semantic run of `flow` stays
- * structurally equivalent to the legacy builder.
+ * Legacy transition builder: it turns Pipeline Stage outputs into a renderer-ready
+ * {@link RenderScene}. After the M2 GAP-003 cutover the command authority lives in
+ * `renderer/types` (RenderScene/RenderLayer/DrawCommand), so this builder emits that
+ * renderer shape directly rather than a command-bearing core `Scene`. It mirrors the
+ * legacy `runtime.ts` `makeCurveLayer` style exactly, so a default-semantic run of
+ * `flow` stays structurally equivalent to the legacy builder (visual-regression guard).
  *
- * // GAP-003: M2 由 Render Graph 取代（drawCommands 属渲染层概念，此处仅为
- * 桥接既有 Canvas2DRenderer；M2 将以 Render Graph 编译产物替代）。
+ * // GAP-003: `drawCommands` no longer rides on the core `Scene`; it is owned by the
+ * // renderer's RenderScene. The typed, command-free structural path is
+ * // `buildSceneModelFromSemantic` → Snapshot → Render Graph (see `runtime.ts`).
  */
 
-import type { Scene, SceneLayer } from '../core/types'
+import type { RenderScene, RenderLayer } from '../renderer/types'
 import type { Point } from '../geometry/types'
 import { createSmoothCurve } from '../geometry/math-curves'
 import { createSemanticPipeline, type StageResultSet } from '../pipeline'
@@ -64,19 +66,19 @@ export function createFlowPipeline() {
   ])
 }
 
-/** Build a {@link Scene} from committed Stage outputs (plain data only in). */
+/** Build a {@link RenderScene} from committed Stage outputs (plain data only in). */
 export function buildSceneFromSemantic(
   results: StageResultSet,
   viewport: { width: number; height: number },
   time = 0,
-): Scene {
+): RenderScene {
   const geometry = results.geometry?.value as GeometryStageOutput | undefined
   const color = results.color?.value as ColorStageOutput | undefined
   const layout = results.layout?.value as LayoutStageOutput | undefined
   const material = results.material?.value as MaterialStageOutput | undefined
 
   const count = geometry?.count ?? 0
-  const layers: SceneLayer[] = []
+  const layers: RenderLayer[] = []
   for (let i = 0; i < count; i++) {
     const curveData = geometry?.curves[i]
     if (!curveData) continue
@@ -90,7 +92,6 @@ export function buildSceneFromSemantic(
     const zIndex = layout?.zIndex[i] ?? i
     layers.push({
       id: curveData.id,
-      geometries: [],
       drawCommands: [
         {
           type: 'curve',
@@ -107,7 +108,6 @@ export function buildSceneFromSemantic(
           },
         },
       ],
-      material: {},
       zIndex,
       opacity,
     })
@@ -124,7 +124,7 @@ export function buildSceneViaPipeline(
   semantic: SemanticParameters,
   viewport: { width: number; height: number },
   seed: number,
-): Scene | null {
+): RenderScene | null {
   if (!PIPELINE_PRESET_IDS.has(presetId)) return null
   const pipeline = createFlowPipeline()
   const { results } = pipeline.run({ semantic, seed, viewport })

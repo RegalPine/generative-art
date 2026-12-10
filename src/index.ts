@@ -454,3 +454,17 @@ export type {
   MaterialStageOutput,
 } from './domain'
 export type { PipelineMode } from './pipeline'
+
+// ─── Scene Model & Render Graph (M2 typed vertical slice) ────────────────────
+// Minimal type-only public surface introduced by M2 (GAP-003/004/031): the
+// command-free typed Scene Model + Snapshot / Transaction / ChangeSet, and the
+// backend-agnostic Render Graph domain / Execution Plan / Renderer contract.
+// Value factories (createSceneGraph / compileRenderGraph / buildExecutionPlan …)
+// stay internal; wiring Canvas2D to consume the Execution Plan is deferred to M3-02.
+export type { SceneModel, SceneNode, SceneComponent } from './scene/scene-model'
+export type { SceneSnapshot } from './scene/scene-snapshot'
+export type { SceneTransaction } from './scene/scene-transaction'
+export type { SceneChangeSet } from './scene/scene-changeset'
+export type { RenderGraph, RenderPass, RenderResource } from './render-graph/types'
+export type { RenderExecutionPlan } from './render-graph/execution-plan'
+export type { RendererAdapter } from './render-graph/adapter'

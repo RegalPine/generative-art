@@ -14,13 +14,7 @@
  */
 
 /** The six canonical semantic layer identifiers (target model, ADR-IMP-009). */
-export type SemanticLayerId =
-  | 'geometry'
-  | 'pattern'
-  | 'layout'
-  | 'motion'
-  | 'color'
-  | 'material'
+export type SemanticLayerId = 'geometry' | 'pattern' | 'layout' | 'motion' | 'color' | 'material'
 
 /** The closed set of {@link SemanticLayerId} values, in canonical DAG order. */
 export const SEMANTIC_LAYER_IDS: readonly SemanticLayerId[] = Object.freeze([

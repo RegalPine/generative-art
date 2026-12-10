@@ -3,9 +3,9 @@
   "entries": {
     ".": {
       "file": "src/index.ts",
-      "total": 392,
+      "total": 403,
       "byCategory": {
-        "type": 156,
+        "type": 167,
         "value": 235,
         "both": 1
       },
@@ -1709,6 +1709,12 @@
           "declaredIn": "src/renderer/types.ts"
         },
         {
+          "name": "RendererAdapter",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/render-graph/adapter.ts"
+        },
+        {
           "name": "RendererCapabilities",
           "flagBits": 64,
           "category": "type",
@@ -1721,16 +1727,34 @@
           "declaredIn": "src/renderer/selector.ts"
         },
         {
+          "name": "RenderExecutionPlan",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/render-graph/execution-plan.ts"
+        },
+        {
           "name": "RenderFrameContext",
           "flagBits": 64,
           "category": "type",
           "declaredIn": "src/renderer/types.ts"
         },
         {
+          "name": "RenderGraph",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/render-graph/types.ts"
+        },
+        {
           "name": "RenderLayer",
           "flagBits": 64,
           "category": "type",
           "declaredIn": "src/renderer/types.ts"
+        },
+        {
+          "name": "RenderPass",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/render-graph/types.ts"
         },
         {
           "name": "RenderQuality",
@@ -1743,6 +1767,12 @@
           "flagBits": 64,
           "category": "type",
           "declaredIn": "src/performance/quality.ts"
+        },
+        {
+          "name": "RenderResource",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/render-graph/types.ts"
         },
         {
           "name": "RenderScene",
@@ -1931,10 +1961,46 @@
           "declaredIn": "src/core/types.ts"
         },
         {
+          "name": "SceneChangeSet",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/scene/scene-changeset.ts"
+        },
+        {
+          "name": "SceneComponent",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/scene/scene-model.ts"
+        },
+        {
           "name": "SceneLayer",
           "flagBits": 64,
           "category": "type",
           "declaredIn": "src/core/types.ts"
+        },
+        {
+          "name": "SceneModel",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/scene/scene-model.ts"
+        },
+        {
+          "name": "SceneNode",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/scene/scene-model.ts"
+        },
+        {
+          "name": "SceneSnapshot",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/scene/scene-snapshot.ts"
+        },
+        {
+          "name": "SceneTransaction",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/scene/scene-transaction.ts"
         },
         {
           "name": "Scheduler",
@@ -2388,8 +2454,8 @@
     }
   },
   "capabilityMarkers": {
-    "@deprecated": 0,
-    "@experimental": 3,
+    "@deprecated": 2,
+    "@experimental": 1,
     "@internal": 0
   }
 }

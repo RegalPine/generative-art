@@ -23,12 +23,13 @@ export interface Viewport {
 }
 
 /**
- * A resolved scene ready for rendering
+ * A resolved scene ready for rendering.
  *
- * @experimental — **unstable / 将在 M2 替换**。
- * 当前结构把 `drawCommands`（渲染层概念）与语义图层混在同一抽象层（GAP-003），
- * 且 `layers` 的载荷全为 `unknown`，不含批处理/拓扑信息（GAP-031）。
- * M2 将以 Render Graph 编译产物取代本类型。
+ * @deprecated — GAP-003 已在 M2 解除:绘制命令不再挂在本语义层,而是权威落在
+ * `renderer/types` 的 {@link RenderScene}/{@link RenderLayer}/{@link DrawCommand};
+ * 结构语义由类型化的 `scene/scene-model` 的 {@link SceneModel} 承载,渲染执行依赖由
+ * `render-graph` 编译产物表达。本类型仅作为过渡期的 legacy 投影保留(命令字段已移除),
+ * 后续里程碑将随 Canvas2D 消费 Execution Plan(M3-02)一并收敛。
  */
 export interface Scene {
   layers: SceneLayer[]
@@ -38,16 +39,17 @@ export interface Scene {
 }
 
 /**
- * A layer within a scene
+ * A layer within a legacy {@link Scene}.
  *
- * @experimental — **unstable / 将在 M2 替换**（见 {@link Scene}）。
- * `geometries` / `drawCommands` / `material` 均为 `unknown[]`，无类型约束；
- * `drawCommands` 的存在本身违反 GAQ-00-01 §5.1 依赖方向（语义层不应持有绘制命令）。
+ * @deprecated — 见 {@link Scene}。GAP-003:原 `drawCommands` 字段已从公共 Scene 移除
+ * (命令权威迁 `renderer/types`);保留的 `geometries` / `material` 为向后兼容的死载荷,
+ * 类型化替代见 `scene/scene-model` 的 {@link SceneComponent}。
  */
 export interface SceneLayer {
   id: string
+  /** @deprecated 无类型载荷,改用语义层的 `SceneComponent`(geometry)。 */
   geometries: unknown[]
-  drawCommands: unknown[]
+  /** @deprecated 无类型载荷,改用语义层的 `SceneComponent`(material)。 */
   material: unknown
   zIndex: number
   opacity: number

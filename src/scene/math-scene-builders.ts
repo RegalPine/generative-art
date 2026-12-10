@@ -4,7 +4,7 @@
  * Scene construction for parametric curves, special functions, and fractals.
  */
 
-import type { SceneLayer } from '../core/types'
+import type { RenderLayer } from '../renderer/types'
 import type { ArtCurve } from '../geometry/math-curves'
 import {
   createLissajous,
@@ -73,10 +73,9 @@ function makeCurveLayer(
   lineWidth: number,
   zIndex: number,
   blendMode: string = 'normal',
-): SceneLayer {
+): RenderLayer {
   return {
     id,
-    geometries: [],
     drawCommands: [
       {
         type: 'curve',
@@ -93,7 +92,6 @@ function makeCurveLayer(
         },
       },
     ],
-    material: {},
     zIndex,
     opacity,
   }
@@ -104,7 +102,7 @@ function makeCurveLayer(
  * ═══════════════════════════════════════════ */
 
 /** Lissajous — harmonic ratios create symmetric patterns */
-export function buildLissajousScene(layers: SceneLayer[], basePhase: number): void {
+export function buildLissajousScene(layers: RenderLayer[], basePhase: number): void {
   const ratios = [
     [1, 2],
     [2, 3],
@@ -124,7 +122,7 @@ export function buildLissajousScene(layers: SceneLayer[], basePhase: number): vo
 }
 
 /** Rose — petal-shaped curves */
-export function buildRoseScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildRoseScene(layers: RenderLayer[], _basePhase: number): void {
   const kValues = [3, 4, 5, 6, 7, 8]
   for (let i = 0; i < kValues.length; i++) {
     const k = kValues[i]!
@@ -136,7 +134,7 @@ export function buildRoseScene(layers: SceneLayer[], _basePhase: number): void {
 }
 
 /** Log Spiral — golden spiral growth */
-export function buildLogSpiralScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildLogSpiralScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 6
   for (let i = 0; i < count; i++) {
     const b = 0.12 + i * 0.02
@@ -148,7 +146,7 @@ export function buildLogSpiralScene(layers: SceneLayer[], _basePhase: number): v
 }
 
 /** Archimedean Spiral — equal spacing */
-export function buildArchimedeanSpiralScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildArchimedeanSpiralScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   for (let i = 0; i < count; i++) {
     const b = 0.015 + i * 0.005
@@ -160,7 +158,7 @@ export function buildArchimedeanSpiralScene(layers: SceneLayer[], _basePhase: nu
 }
 
 /** Cycloid — rolling circle path */
-export function buildCycloidScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildCycloidScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   for (let i = 0; i < count; i++) {
     const offsetX = 0.1 + i * 0.15
@@ -172,7 +170,7 @@ export function buildCycloidScene(layers: SceneLayer[], _basePhase: number): voi
 }
 
 /** Cardioid — heart-shaped curve */
-export function buildCardioidScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildCardioidScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   for (let i = 0; i < count; i++) {
     const scale = 0.2 + i * 0.03
@@ -184,7 +182,7 @@ export function buildCardioidScene(layers: SceneLayer[], _basePhase: number): vo
 }
 
 /** Astroid — four-cusped star */
-export function buildAstroidScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildAstroidScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   for (let i = 0; i < count; i++) {
     const scale = 0.3 + i * 0.03
@@ -200,7 +198,7 @@ export function buildAstroidScene(layers: SceneLayer[], _basePhase: number): voi
  * ═══════════════════════════════════════════ */
 
 /** AM Wave — amplitude modulation, beat frequency */
-export function buildAMWaveScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildAMWaveScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 8
   const modFreqs = [0.3, 0.5, 0.7, 1.0, 1.5, 2.0, 2.5, 3.0]
   for (let i = 0; i < count; i++) {
@@ -213,7 +211,7 @@ export function buildAMWaveScene(layers: SceneLayer[], _basePhase: number): void
 }
 
 /** FM Wave — frequency modulation */
-export function buildFMWaveScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildFMWaveScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 8
   const modIndices = [1, 2, 3, 4, 5, 6, 7, 8]
   for (let i = 0; i < count; i++) {
@@ -226,7 +224,7 @@ export function buildFMWaveScene(layers: SceneLayer[], _basePhase: number): void
 }
 
 /** Moiré — interference pattern */
-export function buildMoireScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildMoireScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 10
   const freqDiffs = [0.1, 0.2, 0.3, 0.5, 0.7, 1.0, 1.5, 2.0, 2.5, 3.0]
   for (let i = 0; i < count; i++) {
@@ -239,7 +237,7 @@ export function buildMoireScene(layers: SceneLayer[], _basePhase: number): void 
 }
 
 /** Fourier — harmonic series approximation */
-export function buildFourierScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildFourierScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 6
   const harmonics = [3, 5, 7, 9, 11, 13]
   for (let i = 0; i < count; i++) {
@@ -256,7 +254,7 @@ export function buildFourierScene(layers: SceneLayer[], _basePhase: number): voi
  * ═══════════════════════════════════════════ */
 
 /** Gaussian — bell curve */
-export function buildGaussianScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildGaussianScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 7
   const sigmas = [0.08, 0.12, 0.16, 0.2, 0.25, 0.3, 0.35]
   for (let i = 0; i < count; i++) {
@@ -269,7 +267,7 @@ export function buildGaussianScene(layers: SceneLayer[], _basePhase: number): vo
 }
 
 /** Sinc — diffraction pattern */
-export function buildSincScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildSincScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 6
   const scales = [0.08, 0.12, 0.16, 0.2, 0.25, 0.3]
   for (let i = 0; i < count; i++) {
@@ -282,7 +280,7 @@ export function buildSincScene(layers: SceneLayer[], _basePhase: number): void {
 }
 
 /** Catenary — hanging chain */
-export function buildCatenaryScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildCatenaryScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 6
   const aValues = [0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
   for (let i = 0; i < count; i++) {
@@ -299,7 +297,7 @@ export function buildCatenaryScene(layers: SceneLayer[], _basePhase: number): vo
  * ═══════════════════════════════════════════ */
 
 /** Koch — snowflake edge */
-export function buildKochScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildKochScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   const iterations = [2, 3, 3, 4, 4]
   for (let i = 0; i < count; i++) {
@@ -312,7 +310,7 @@ export function buildKochScene(layers: SceneLayer[], _basePhase: number): void {
 }
 
 /** Dragon — paper folding curve */
-export function buildDragonScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildDragonScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 4
   const iterations = [8, 9, 10, 11]
   for (let i = 0; i < count; i++) {
@@ -324,7 +322,7 @@ export function buildDragonScene(layers: SceneLayer[], _basePhase: number): void
 }
 
 /** Hilbert — space-filling curve */
-export function buildHilbertScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildHilbertScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 4
   const iterations = [3, 4, 4, 5]
   for (let i = 0; i < count; i++) {
@@ -342,7 +340,7 @@ export function buildHilbertScene(layers: SceneLayer[], _basePhase: number): voi
  * ═══════════════════════════════════════════ */
 
 /** Lévy C — self-similar fractal */
-export function buildLevyCScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildLevyCScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   const iterations = [8, 9, 10, 10, 11]
   for (let i = 0; i < count; i++) {
@@ -354,7 +352,7 @@ export function buildLevyCScene(layers: SceneLayer[], _basePhase: number): void 
 }
 
 /** Sierpinski Triangle — recursive triangle */
-export function buildSierpinskiTriangleScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildSierpinskiTriangleScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   const iterations = [4, 5, 5, 6, 6]
   for (let i = 0; i < count; i++) {
@@ -367,7 +365,7 @@ export function buildSierpinskiTriangleScene(layers: SceneLayer[], _basePhase: n
 }
 
 /** Fractal Tree — branching structure */
-export function buildFractalTreeScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildFractalTreeScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   const iterations = [6, 7, 7, 8, 8]
   for (let i = 0; i < count; i++) {
@@ -386,7 +384,7 @@ export function buildFractalTreeScene(layers: SceneLayer[], _basePhase: number):
 }
 
 /** Peano — space-filling curve */
-export function buildPeanoScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildPeanoScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 4
   const iterations = [2, 3, 3, 4]
   for (let i = 0; i < count; i++) {
@@ -404,7 +402,7 @@ export function buildPeanoScene(layers: SceneLayer[], _basePhase: number): void 
  * ═══════════════════════════════════════════ */
 
 /** Möbius Strip — one-sided surface */
-export function buildMobiusStripScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildMobiusStripScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   for (let i = 0; i < count; i++) {
     const curve = createMobiusStrip(200, 0.5, 0.5, 0.25 + i * 0.02, 0.08 + i * 0.01)
@@ -415,7 +413,7 @@ export function buildMobiusStripScene(layers: SceneLayer[], _basePhase: number):
 }
 
 /** Torus — donut shape */
-export function buildTorusScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildTorusScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   for (let i = 0; i < count; i++) {
     const curve = createTorus(200, 0.5, 0.5, 0.2 + i * 0.02, 0.08 + i * 0.01)
@@ -426,7 +424,7 @@ export function buildTorusScene(layers: SceneLayer[], _basePhase: number): void 
 }
 
 /** Trefoil Knot — simplest non-trivial knot */
-export function buildTrefoilKnotScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildTrefoilKnotScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   for (let i = 0; i < count; i++) {
     const curve = createTrefoilKnot(200, 0.5, 0.5, 0.25 + i * 0.02)
@@ -437,7 +435,7 @@ export function buildTrefoilKnotScene(layers: SceneLayer[], _basePhase: number):
 }
 
 /** Figure-8 Knot — simplest alternating knot */
-export function buildFigure8KnotScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildFigure8KnotScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   for (let i = 0; i < count; i++) {
     const curve = createFigure8Knot(200, 0.5, 0.5, 0.25 + i * 0.02)
@@ -448,7 +446,7 @@ export function buildFigure8KnotScene(layers: SceneLayer[], _basePhase: number):
 }
 
 /** Borromean Rings — three interlocked rings */
-export function buildBorromeanRingsScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildBorromeanRingsScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   for (let i = 0; i < count; i++) {
     const curves = createBorromeanRings(100, 0.5, 0.5, 0.12 + i * 0.01, 0.1 + i * 0.01)
@@ -468,7 +466,7 @@ export function buildBorromeanRingsScene(layers: SceneLayer[], _basePhase: numbe
  * ═══════════════════════════════════════════ */
 
 /** Superellipse — between ellipse and rectangle */
-export function buildSuperellipseScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildSuperellipseScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 6
   const nValues = [2, 3, 4, 5, 6, 8]
   for (let i = 0; i < count; i++) {
@@ -480,7 +478,7 @@ export function buildSuperellipseScene(layers: SceneLayer[], _basePhase: number)
 }
 
 /** Lemniscate — figure-eight curve */
-export function buildLemniscateScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildLemniscateScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   for (let i = 0; i < count; i++) {
     const curve = createLemniscate(0.3 + i * 0.02)
@@ -491,7 +489,7 @@ export function buildLemniscateScene(layers: SceneLayer[], _basePhase: number): 
 }
 
 /** Folium of Descartes — x³ + y³ = 3axy */
-export function buildFoliumScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildFoliumScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   for (let i = 0; i < count; i++) {
     const curve = createFoliumOfDescartes(0.25 + i * 0.02)
@@ -502,7 +500,7 @@ export function buildFoliumScene(layers: SceneLayer[], _basePhase: number): void
 }
 
 /** Witch of Agnesi — bell-shaped curve */
-export function buildWitchOfAgnesiScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildWitchOfAgnesiScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 6
   for (let i = 0; i < count; i++) {
     const curve = createWitchOfAgnesi(0.12 + i * 0.02, 0.5, 0.5, 0.25)
@@ -513,7 +511,7 @@ export function buildWitchOfAgnesiScene(layers: SceneLayer[], _basePhase: number
 }
 
 /** Fermat's Spiral — r² = a²·θ */
-export function buildFermatSpiralScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildFermatSpiralScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   for (let i = 0; i < count; i++) {
     const curve = createFermatSpiral(0.04 + i * 0.01, TAU * 4)
@@ -524,7 +522,7 @@ export function buildFermatSpiralScene(layers: SceneLayer[], _basePhase: number)
 }
 
 /** Hyperbolic Spiral — r = a/θ */
-export function buildHyperbolicSpiralScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildHyperbolicSpiralScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   for (let i = 0; i < count; i++) {
     const curve = createHyperbolicSpiral(0.4 + i * 0.1, 0.5, TAU * 3)
@@ -539,7 +537,7 @@ export function buildHyperbolicSpiralScene(layers: SceneLayer[], _basePhase: num
  * ═══════════════════════════════════════════ */
 
 /** Epicycloid — circle rolling outside */
-export function buildEpicycloidScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildEpicycloidScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   const rValues = [0.05, 0.08, 0.1, 0.12, 0.15]
   for (let i = 0; i < count; i++) {
@@ -551,7 +549,7 @@ export function buildEpicycloidScene(layers: SceneLayer[], _basePhase: number): 
 }
 
 /** Hypocycloid — circle rolling inside */
-export function buildHypocycloidScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildHypocycloidScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   const rValues = [0.08, 0.1, 0.12, 0.15, 0.2]
   for (let i = 0; i < count; i++) {
@@ -563,7 +561,7 @@ export function buildHypocycloidScene(layers: SceneLayer[], _basePhase: number):
 }
 
 /** Involute of Circle — unwinding string */
-export function buildInvoluteScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildInvoluteScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   for (let i = 0; i < count; i++) {
     const curve = createInvoluteOfCircle(0.04 + i * 0.01, TAU * 2)
@@ -578,7 +576,7 @@ export function buildInvoluteScene(layers: SceneLayer[], _basePhase: number): vo
  * ═══════════════════════════════════════════ */
 
 /** Conchoid — shell-shaped curve */
-export function buildConchoidScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildConchoidScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   for (let i = 0; i < count; i++) {
     const curve = createConchoid(0.18, 0.12 + i * 0.02)
@@ -589,7 +587,7 @@ export function buildConchoidScene(layers: SceneLayer[], _basePhase: number): vo
 }
 
 /** Cissoid — ivy-shaped curve */
-export function buildCissoidScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildCissoidScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   for (let i = 0; i < count; i++) {
     const curve = createCissoid(0.25 + i * 0.02)
@@ -600,7 +598,7 @@ export function buildCissoidScene(layers: SceneLayer[], _basePhase: number): voi
 }
 
 /** Trisectrix — angle trisection curve */
-export function buildTrisectrixScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildTrisectrixScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 5
   for (let i = 0; i < count; i++) {
     const curve = createTrisectrix(0.25 + i * 0.02)
@@ -611,7 +609,7 @@ export function buildTrisectrixScene(layers: SceneLayer[], _basePhase: number): 
 }
 
 /** Cassini Oval — product of distances to foci is constant */
-export function buildCassiniScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildCassiniScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 6
   for (let i = 0; i < count; i++) {
     const a = 0.28 + i * 0.02
@@ -624,7 +622,7 @@ export function buildCassiniScene(layers: SceneLayer[], _basePhase: number): voi
 }
 
 /** Butterfly Curve — beautiful butterfly-shaped curve */
-export function buildButterflyScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildButterflyScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 8
   for (let i = 0; i < count; i++) {
     const scale = 0.12 + i * 0.01
@@ -636,7 +634,7 @@ export function buildButterflyScene(layers: SceneLayer[], _basePhase: number): v
 }
 
 /** Torus Knot — complex knot winding on torus surface */
-export function buildTorusKnotScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildTorusKnotScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 6
   const knots = [
     { p: 2, q: 3 },
@@ -656,7 +654,7 @@ export function buildTorusKnotScene(layers: SceneLayer[], _basePhase: number): v
 }
 
 /** Parabolic Spiral — spiral with parabolic growth */
-export function buildParabolicSpiralScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildParabolicSpiralScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 6
   for (let i = 0; i < count; i++) {
     const a = 0.12 + i * 0.015
@@ -668,7 +666,7 @@ export function buildParabolicSpiralScene(layers: SceneLayer[], _basePhase: numb
 }
 
 /** Cartesian Oval — generalized ellipse */
-export function buildCartesianScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildCartesianScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 6
   for (let i = 0; i < count; i++) {
     const a = 0.28 + i * 0.02
@@ -681,7 +679,7 @@ export function buildCartesianScene(layers: SceneLayer[], _basePhase: number): v
 }
 
 /** Spring Curve — damped harmonic oscillation */
-export function buildSpringScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildSpringScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 6
   for (let i = 0; i < count; i++) {
     const damping = 0.08 + i * 0.015
@@ -694,7 +692,7 @@ export function buildSpringScene(layers: SceneLayer[], _basePhase: number): void
 }
 
 /** Decay Lissajous — damped Lissajous figure */
-export function buildDecayLissajousScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildDecayLissajousScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 8
   for (let i = 0; i < count; i++) {
     const freqX = 3 + i
@@ -708,7 +706,7 @@ export function buildDecayLissajousScene(layers: SceneLayer[], _basePhase: numbe
 }
 
 /** Rhodonea 3D — 3D rose curve */
-export function buildRhodonea3DScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildRhodonea3DScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 6
   for (let i = 0; i < count; i++) {
     const k = 4 + i
@@ -720,7 +718,7 @@ export function buildRhodonea3DScene(layers: SceneLayer[], _basePhase: number): 
 }
 
 /** Harmonograph — pendulum-based artistic curve */
-export function buildHarmonographScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildHarmonographScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 8
   for (let i = 0; i < count; i++) {
     const freq1 = 2 + i * 0.5
@@ -735,7 +733,7 @@ export function buildHarmonographScene(layers: SceneLayer[], _basePhase: number)
 }
 
 /** Spirograph — classic toy curve */
-export function buildSpirographScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildSpirographScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 8
   for (let i = 0; i < count; i++) {
     const R = 0.22 + i * 0.01
@@ -749,7 +747,7 @@ export function buildSpirographScene(layers: SceneLayer[], _basePhase: number): 
 }
 
 /** Heart Curve — beautiful heart shape */
-export function buildHeartScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildHeartScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 6
   for (let i = 0; i < count; i++) {
     const size = 0.22 + i * 0.02
@@ -761,7 +759,7 @@ export function buildHeartScene(layers: SceneLayer[], _basePhase: number): void 
 }
 
 /** Theodorus Spiral — square root spiral */
-export function buildTheodorusScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildTheodorusScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 6
   for (let i = 0; i < count; i++) {
     const turns = 10 + i * 2
@@ -773,7 +771,7 @@ export function buildTheodorusScene(layers: SceneLayer[], _basePhase: number): v
 }
 
 /** Epitrochoid — generalized epicycloid */
-export function buildEpitrochoidScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildEpitrochoidScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 6
   for (let i = 0; i < count; i++) {
     const R = 0.18 + i * 0.015
@@ -787,7 +785,7 @@ export function buildEpitrochoidScene(layers: SceneLayer[], _basePhase: number):
 }
 
 /** Hypotrochoid — generalized hypocycloid */
-export function buildHypotrochoidScene(layers: SceneLayer[], _basePhase: number): void {
+export function buildHypotrochoidScene(layers: RenderLayer[], _basePhase: number): void {
   const count = 6
   for (let i = 0; i < count; i++) {
     const R = 0.22 + i * 0.015

@@ -121,6 +121,12 @@ M2 之前删除 `drawCommands` 等于在没有替代承载物时销毁现有字�
 | 5    | 过渡桥接 `render-bridge` 打通 flow（Option B）               | M2 Step8                          |
 | 6    | 从公共 `Scene` 移除 `drawCommands`（Option A）+ GAP-003 收口 | M2 Step10                         |
 
+> **实施位置（M2 垂直切片 Step10 落地）**：步骤 2 契约 = `src/render-graph/{types,analyze,compile,validate,execution-plan,adapter}.ts`；
+> 步骤 4 模型 = `src/scene/{scene-model,scene-graph,dag,scene-snapshot,scene-transaction,scene-transform,scene-bounds,scene-changeset,scene-invalidation}.ts`；
+> 步骤 5 桥接 = `src/scene/render-bridge.ts` + `src/core/runtime.ts` `bridgeFlowScene`（`buildSceneModelViaPipeline → Snapshot → compileRenderGraph → validateRenderGraph → buildExecutionPlan → toRenderScene`）；
+> 步骤 6 收口 = `src/core/types.ts` 删 `SceneLayer.drawCommands`（符号保留 `@deprecated`）、命令构造点重指向 `renderer/types.RenderScene`（`src/scene/math-scene-builders.ts`、`src/scene/semantic-scene.ts`、`src/core/runtime.ts`）。
+> Canvas2D（`src/renderer/canvas2d.ts`）逐字节未改；后端 execute plan 留 M3-02。GAP-003 已按 V3 于本批转 `resolved`。
+
 ## 12. Verification Criteria
 
 - **V1**：本文件 `Status: **Accepted**` 且 §6 给出 A/B/C 裁定（Option B 过渡 → Option A 终态）。

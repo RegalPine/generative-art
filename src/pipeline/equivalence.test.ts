@@ -59,7 +59,9 @@ function makeStages(): SemanticStage<unknown>[] {
     cacheable: false,
     kind: 'dynamic',
     buildInput: () => ({}),
-    execute: (_i, ctx) => ({ offset: (ctx.upstream.layout as { placed: number }).placed + ctx.time }),
+    execute: (_i, ctx) => ({
+      offset: (ctx.upstream.layout as { placed: number }).placed + ctx.time,
+    }),
   }
   const material: SemanticStage<unknown> = {
     id: 'material',
@@ -76,7 +78,9 @@ function makeStages(): SemanticStage<unknown>[] {
   return [geometry, color, pattern, layout, motion, material]
 }
 
-function valueMap(results: Record<string, { value: unknown } | undefined>): Record<string, unknown> {
+function valueMap(
+  results: Record<string, { value: unknown } | undefined>,
+): Record<string, unknown> {
   const out: Record<string, unknown> = {}
   for (const [k, v] of Object.entries(results)) out[k] = v?.value
   return out
