@@ -9,8 +9,8 @@ import type { AutoInitResult } from './auto'
  * 运行环境为 `node`（见 `vitest.config.ts:6`），因此本文件同时验证
  * 「模块加载无顶层副作用」这一 README 声明。
  *
- * 注意：本文件**不**验证真实 DOM 初始化行为（需浏览器）。
- * 该项记为 E1，由 **M6-16** 以 E4 补齐。
+ * 注意：本文件**不**验证真实 DOM 初始化行为（需浏览器）。M6-16 修掉了 GAP-041
+ * （无实参调用的 `ReferenceError`），端到端的 E4 浏览器证据仍留给 M7。
  */
 
 describe('Auto entry contract: export surface', () => {
@@ -44,24 +44,26 @@ describe('Auto entry contract: autoInit(root) result shape', () => {
   })
 })
 
-describe('Auto entry contract: KNOWN DEFECT GAP-041', () => {
+describe('Auto entry contract: GAP-041 fixed in M6-16', () => {
   /**
-   * 现状固定测试（characterization test）。
+   * 行为变更测试（原为现状固定测试）。
    *
-   * `autoInit(root: HTMLElement | Document = document)` 的默认参数在**调用时**求值，
-   * 早于函数体内的 `if (typeof document === 'undefined')` 守卫（`adapter/auto/index.ts:29`）。
-   * 因此该 SSR 守卫是**死代码**：在无 `document` 环境下调用 `autoInit()` 抛
-   * `ReferenceError: document is not defined`，而非返回空结果。
+   * `autoInit` 的签名原为 `autoInit(root: HTMLElement | Document = document)`：默认参数在**调用时**
+   * 求值，早于函数体内的 `typeof document === 'undefined'` 守卫，故该守卫是**死代码**，在无
+   * `document` 环境下不带实参调用会抛 `ReferenceError: document is not defined`（GAP-041），
+   * 与 `src/adapter/auto/index.ts` 文件头承诺的 SSR 用法相矛盾。
    *
-   * 这与 `src/adapter/auto/index.ts` 文件头承诺的 SSR 用法以及旧 `src/auto.ts`
-   * 的 "SSR-safe" 声明相矛盾（GAP-041）。
-   *
-   * M0 不修 —— 修复会把「抛错」变为「返回空结果」，属可观察行为变更。
-   * TODO(M6-16): 修复默认参数求值顺序后，把本用例翻转为
-   *   `expect(() => autoInit()).not.toThrow()` 并断言 `instances.size === 0`。
+   * M6-16 把作用域解析移入函数体首行，本用例按 `TODO(M6-16)` 原文逐字翻转。
+   * 仍未覆盖的是**真实 DOM 初始化**（需要浏览器）：该项属 M7 的 E4 Browser Test，
+   * 本切片只交付 node 侧的调用契约。
    */
-  it('autoInit() with no argument throws ReferenceError in a document-less environment', () => {
+  it('autoInit() with no argument returns an empty result in a document-less environment', () => {
     expect(typeof (globalThis as { document?: unknown }).document).toBe('undefined')
-    expect(() => (autoInit as () => AutoInitResult)()).toThrow(ReferenceError)
+    expect(() => autoInit()).not.toThrow()
+
+    const result: AutoInitResult = autoInit()
+    expect(result.instances).toBeInstanceOf(Map)
+    expect(result.instances.size).toBe(0)
+    expect(() => result.destroy()).not.toThrow()
   })
 })

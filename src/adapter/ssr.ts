@@ -3,10 +3,13 @@
  *
  * §1.1 asks for one module that answers "may I touch this environment?" instead of letting every
  * adapter component re-derive it (§3.4's last sentence: 不得将环境判断逻辑散布在所有 Adapter 组件中).
- * That is what this file is for, and it is deliberately the *only* place in `src/adapter/` that reads a
- * browser global shape — no browser global *identifier*, though: the probe takes a `GlobalLike` value
- * the caller supplies (`globalThis`, a worker scope, a fake), so importing this module cannot itself
- * become the §2.2 violation it is meant to detect.
+ * That is what this file is for, and it is deliberately the *only* place in `src/adapter/` that enumerates
+ * a global scope into a typed capability descriptor. It reads no browser global *identifier* either: the
+ * probe takes a `GlobalLike` value the caller supplies (`globalThis`, a worker scope, a fake), so importing
+ * this module cannot itself become the §2.2 violation it is meant to detect. The two adapter modules that
+ * need a real object rather than a capability answer — `auto/index.ts` (a `document` to query, M6-16) and
+ * `web-component/index.ts` (an `HTMLElement` to extend) — keep their own single-name `typeof` guard instead
+ * of duplicating this model.
  *
  * Spec clause → implementation → evidence:
  *  - §2.2 / §18.1 Import Safety: nothing at module top level reads `document`, builds a surface or binds

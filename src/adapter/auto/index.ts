@@ -26,16 +26,20 @@ export interface AutoInitResult {
  * Auto-init all canvas elements with data-generative-art attribute
  *
  * @remarks
- * **SSR 注意（GAP-041）**：默认参数 `= document` 在**调用时**求值，早于下方的
- * `typeof document === 'undefined'` 守卫，因此在无 `document` 的环境（Node /
- * Worker）中不带实参调用 `autoInit()` 会抛 `ReferenceError`，该守卫实际不可达。
- * SSR 场景请显式传入 `root`，或在调用前自行判断环境。
- * 修复归 **M6-16**（会改变可观察行为，M0 不动）。
+ * **SSR（GAP-041，已于 M6-16 修复）**：早先的签名是 `autoInit(root = document)`，默认参数在
+ * **调用时**求值，早于函数体内的 `typeof document === 'undefined'` 守卫，因此在无 `document` 的
+ * 环境（Node / Worker）中不带实参调用会抛 `ReferenceError`，守卫实为死代码。现在作用域在**函数体
+ * 首行**解析：无 `document` 且无实参 ⇒ 返回空 `instances` + no-op `destroy`，与文件头承诺的
+ * SSR 用法一致。`AutoInitResult` 形状与显式传入 `root` 时的行为均未改变。
  */
-export function autoInit(root: HTMLElement | Document = document): AutoInitResult {
+export function autoInit(root?: HTMLElement | Document): AutoInitResult {
   const instances = new Map<HTMLCanvasElement, GenerativeArt>()
 
-  if (typeof document === 'undefined') {
+  // GAP-041: the scope is resolved here rather than in a default parameter, so a no-argument call in a
+  // DOM-less environment no longer dereferences `document` while evaluating its signature.
+  const scope = root ?? (typeof document === 'undefined' ? null : document)
+
+  if (scope === null) {
     return {
       instances,
       destroy() {
@@ -44,7 +48,7 @@ export function autoInit(root: HTMLElement | Document = document): AutoInitResul
     }
   }
 
-  const elements = root.querySelectorAll('canvas[data-generative-art]')
+  const elements = scope.querySelectorAll('canvas[data-generative-art]')
 
   for (const el of elements) {
     if (!(el instanceof HTMLCanvasElement)) continue
