@@ -157,6 +157,17 @@
     "importedByFiles": 0
   },
   {
+    "dir": "worker",
+    "files": 6,
+    "lines": 797,
+    "exportedSymbolNames": 61,
+    "deps": [],
+    "barrels": [
+      "src/worker/index.ts"
+    ],
+    "importedByFiles": 1
+  },
+  {
     "dir": "motion",
     "files": 5,
     "lines": 640,
@@ -170,17 +181,6 @@
       "src/motion/index.ts"
     ],
     "importedByFiles": 3
-  },
-  {
-    "dir": "worker",
-    "files": 5,
-    "lines": 620,
-    "exportedSymbolNames": 48,
-    "deps": [],
-    "barrels": [
-      "src/worker/index.ts"
-    ],
-    "importedByFiles": 1
   },
   {
     "dir": "performance",
