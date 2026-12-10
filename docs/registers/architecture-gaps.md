@@ -591,6 +591,7 @@
 - evidenceIds: `08-b2-c2-auto-entry-report.md` §6；`public-api-inventory.md` §5；`dist` 实测 `ls`｜等级 **E3**
 - description: chunk 名随内容变化 → 依赖具体文件名的下游（锁文件、CDN 预热）不稳定。｜rootCause: B-2 让 `auto.d.ts` 有了真实导出后 tsup 才开始分割｜impact: 发布物与 `files` 声明不一致｜resolutionStrategy: remediate｜workPackageIds: **M1-02、M8-02**
 - 解除条件：`npm pack --dry-run` 清单与 `exports` 一致且无未声明文件。
+- **M8-02 进度注**：已取证 `evidence/M8-02/raw/npm-pack.txt`（实测 **17 files** = dist 14 + LICENSE + README + package.json；`check-exports-artifacts.mjs` PASS → 无幽灵/无漏声明，本条「未声明文件」子句已满足）。核实定性：hash 名 chunk 仅破坏 A-6 式 `dist-sha256` **逐字节可复现**基线，**不影响公共类型出口集合**（消费者按包名解析 `index.d.ts` 的 `export{}` 名集，175 快照不滚动）→ 属可复现构建卫生问题而非 API 缺陷。最小实验判定：tsup 8.5.1 在 `splitting:false` 下无 dts chunk 确定性命名开关，任何强制合并/重命名都会重写 `dist/index.d.ts` import 结构、撞 byte-for-byte 等价前提 → 按「即破裂即 revert」**本批不改 `tsup.config.ts`**。状态 `identified → in-progress`；真修复（api-extractor / 单入口 re-export / 发布脚本后置规范化）属需评估的构建变更。详见 `evidence/M8-02/derived/GAP-042-experiment.md`。
 
 #### GAP-043 — 发布的 `d.ts` 依赖 `@webgpu/types` 全局，消费者侧不可独立编译
 

@@ -1,0 +1,31 @@
+npm notice
+npm notice 📦  @regalpine/generative-art@0.1.0
+npm notice Tarball Contents
+npm notice 1.1kB LICENSE
+npm notice 11.7kB README.md
+npm notice 20.1kB dist/auto-DVzjBw-N.d.cts
+npm notice 20.1kB dist/auto-DVzjBw-N.d.ts
+npm notice 224.3kB dist/auto.cjs
+npm notice 692.8kB dist/auto.cjs.map
+npm notice 74B dist/auto.d.cts
+npm notice 73B dist/auto.d.ts
+npm notice 224.3kB dist/auto.js
+npm notice 692.8kB dist/auto.js.map
+npm notice 599.1kB dist/index.cjs
+npm notice 1.8MB dist/index.cjs.map
+npm notice 329.5kB dist/index.d.cts
+npm notice 329.5kB dist/index.d.ts
+npm notice 587.6kB dist/index.js
+npm notice 1.8MB dist/index.js.map
+npm notice 2.1kB package.json
+npm notice Tarball Details
+npm notice name: @regalpine/generative-art
+npm notice version: 0.1.0
+npm notice filename: regalpine-generative-art-0.1.0.tgz
+npm notice package size: 1.5 MB
+npm notice unpacked size: 7.3 MB
+npm notice shasum: bb18bdd912b7b16906df08d44128e8b5d9bcd0da
+npm notice integrity: sha512-sL6jYuNVRrjgz[...]3Haq7ZPjGpChA==
+npm notice total files: 17
+npm notice
+regalpine-generative-art-0.1.0.tgz
