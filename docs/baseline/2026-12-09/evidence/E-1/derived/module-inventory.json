@@ -1,9 +1,9 @@
 [
   {
     "dir": "renderer",
-    "files": 25,
-    "lines": 3637,
-    "exportedSymbolNames": 187,
+    "files": 26,
+    "lines": 3833,
+    "exportedSymbolNames": 188,
     "deps": [
       "geometry",
       "material",
@@ -31,7 +31,7 @@
   {
     "dir": "scene",
     "files": 12,
-    "lines": 2436,
+    "lines": 2444,
     "exportedSymbolNames": 128,
     "deps": [
       "color",
@@ -82,7 +82,7 @@
   {
     "dir": "core",
     "files": 8,
-    "lines": 1370,
+    "lines": 1380,
     "exportedSymbolNames": 52,
     "deps": [
       "domain",
@@ -126,7 +126,7 @@
     "barrels": [
       "src/render-graph/index.ts"
     ],
-    "importedByFiles": 3
+    "importedByFiles": 4
   },
   {
     "dir": "material",

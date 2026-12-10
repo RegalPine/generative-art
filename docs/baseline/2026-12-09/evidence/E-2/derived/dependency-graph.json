@@ -1,8 +1,8 @@
 {
   "generatedBy": "docs/baseline/2026-12-09/evidence/tools/scan-dependencies.mjs",
   "method": "静态解析 src/ 下全部非测试 .ts 的相对 from/import 说明符，解析到文件后归并为 src/<top-dir> 节点级有向图",
-  "productionFileCount": 145,
-  "productionLineCount": 21486,
+  "productionFileCount": 146,
+  "productionLineCount": 21700,
   "nodeCount": 19,
   "edgeCount": 74,
   "edges": [
@@ -386,8 +386,8 @@
       "occurrences": 3,
       "evidence": [
         "src/core/math.ts:5",
-        "src/core/runtime.ts:26",
-        "src/core/runtime.ts:27"
+        "src/core/runtime.ts:27",
+        "src/core/runtime.ts:28"
       ]
     },
     {
@@ -395,7 +395,7 @@
       "to": "preset",
       "occurrences": 2,
       "evidence": [
-        "src/core/runtime.ts:25",
+        "src/core/runtime.ts:26",
         "src/core/types.ts:2"
       ]
     },
@@ -411,11 +411,12 @@
     {
       "from": "core",
       "to": "renderer",
-      "occurrences": 3,
+      "occurrences": 4,
       "evidence": [
         "src/core/runtime.ts:22",
         "src/core/runtime.ts:23",
-        "src/core/runtime.ts:24"
+        "src/core/runtime.ts:24",
+        "src/core/runtime.ts:25"
       ]
     },
     {
@@ -427,7 +428,7 @@
         "src/core/runtime.ts:16",
         "src/core/runtime.ts:17",
         "src/core/runtime.ts:18",
-        "src/core/runtime.ts:81"
+        "src/core/runtime.ts:82"
       ]
     },
     {
@@ -700,9 +701,11 @@
     {
       "from": "renderer",
       "to": "render-graph",
-      "occurrences": 1,
+      "occurrences": 3,
       "evidence": [
-        "src/renderer/capability-bridge.ts:25"
+        "src/renderer/capability-bridge.ts:25",
+        "src/renderer/plan-adapter.ts:25",
+        "src/renderer/plan-adapter.ts:26"
       ]
     },
     {

@@ -82,11 +82,15 @@ export class Canvas2DRenderer implements Renderer {
     ctx.clearRect(0, 0, this.canvas!.width, this.canvas!.height)
     ctx.restore()
 
-    const bg = (scene as any).background
+    const bg = scene.background
     if (bg) this.drawBackground(bg, w, h)
 
-    const sortedLayers = [...scene.layers].sort((a, b) => a.zIndex - b.zIndex)
-    for (const layer of sortedLayers) {
+    // When the scene is already in Execution-Plan order (flow via render-bridge), trust
+    // that order and skip the per-frame sort; legacy/unordered scenes keep sorting (GAP-004/031).
+    const drawLayers = scene.ordered
+      ? scene.layers
+      : [...scene.layers].sort((a, b) => a.zIndex - b.zIndex)
+    for (const layer of drawLayers) {
       this.renderLayer(layer, context)
     }
   }

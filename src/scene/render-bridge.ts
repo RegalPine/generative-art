@@ -93,5 +93,13 @@ export function toRenderScene(model: SceneModel, opts: ToRenderSceneOptions): Re
     if (layer) layers.push(layer)
   }
 
-  return { layers, width: opts.width, height: opts.height, time: opts.time }
+  return {
+    layers,
+    width: opts.width,
+    height: opts.height,
+    time: opts.time,
+    // When a materialized order was supplied it came from the Execution Plan, so it is
+    // authoritative — flag the scene as ordered and the renderer skips its per-frame sort.
+    ordered: opts.orderedNodeIds !== undefined,
+  }
 }

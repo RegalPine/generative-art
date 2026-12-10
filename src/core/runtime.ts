@@ -22,6 +22,7 @@ import type { GenerativeArt, GenerativeArtConfig, SemanticArtConfig, Viewport } 
 import type { Renderer, RenderScene, RenderLayer } from '../renderer/types'
 import { createRendererById } from '../renderer/registry'
 import { resolveSelection } from '../renderer/selection'
+import { Canvas2DPlanAdapter } from '../renderer/plan-adapter'
 import { getPreset } from '../preset/registry'
 import type { Point } from '../geometry/types'
 import { createSmoothCurve, type ArtCurve } from '../geometry/math-curves'
@@ -115,9 +116,10 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
   let renderer: Renderer | null = null
   let canvas: HTMLCanvasElement | null = null
   let currentScene: RenderScene = { layers: [], width: 0, height: 0, time: 0 }
-  // The snapshot-bound execution plan produced by the render-graph compile (M2-08).
-  // Held for M3 backend wiring; the transition Canvas2D path consumes `currentScene`.
-  let _currentPlan: RenderExecutionPlan | null = null
+  // The snapshot-bound execution plan produced by the render-graph compile (M2-08). From
+  // M3-02 it is fed to the Canvas2D plan adapter so the compiled order is authoritative.
+  let currentPlan: RenderExecutionPlan | null = null
+  let planAdapter: Canvas2DPlanAdapter | null = null
   let animationTime = 0
 
   /**
@@ -130,10 +132,10 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
     const graph = compileRenderGraph(analyzeScene(snapshot))
     const validation = validateRenderGraph(graph)
     if (!validation.valid) {
-      _currentPlan = null
+      currentPlan = null
       return toRenderScene(model, { width: vp.width, height: vp.height, time: animationTime })
     }
-    _currentPlan = buildExecutionPlan(graph, 'canvas2d')
+    currentPlan = buildExecutionPlan(graph, 'canvas2d')
     return toRenderScene(model, {
       width: vp.width,
       height: vp.height,
@@ -155,11 +157,15 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
     const model = buildSceneModelViaPipeline(presetId, committedSemantic, vp, _seed.value)
     if (model) {
       currentScene = Object.freeze(bridgeFlowScene(model, vp))
+      // Feed the compiled plan to the adapter so the Execution Plan becomes the paint-order
+      // authority (GAP-004/031). The frame loop keeps rendering `currentScene` directly.
+      if (planAdapter && currentPlan) planAdapter.bind(currentPlan, currentScene)
       return
     }
     const scene = buildScene({ ...normalized, preset: currentPreset }, viewport, _seed.value)
     // Legacy builder already emits the renderer's RenderScene shape (command authority
     // lives in renderer/types after GAP-003), so no cast is needed on the commit.
+    currentPlan = null
     currentScene = Object.freeze({ ...scene, time: animationTime })
   }
 
@@ -222,6 +228,9 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
         dpr: viewport.dpr,
         capabilities: renderer.capabilities,
       })
+      // M3-02: the plan adapter wraps the same renderer instance, so the frozen `RendererAdapter`
+      // contract is satisfied without altering the (benchmark-captured) prototype render path.
+      planAdapter = new Canvas2DPlanAdapter(renderer)
       rebuild()
       lifecycle.transition(LifecycleState.RUNNING)
       if (normalized.animated !== false) scheduler.start(frame)
@@ -269,6 +278,7 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
     },
     destroy(): void {
       scheduler.stop()
+      planAdapter = null
       if (renderer) {
         renderer.dispose()
         renderer = null

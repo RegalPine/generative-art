@@ -49,6 +49,14 @@ export interface RenderScene {
   width: number
   height: number
   time: number
+  /**
+   * When true, `layers` are already in authoritative paint order (materialized by the
+   * render-graph Execution Plan); the renderer must NOT re-sort. Left unset/false for
+   * legacy scenes, which the renderer sorts by `zIndex` as before (GAP-004/031).
+   */
+  ordered?: boolean
+  /** Optional scene background (declared here to retire the `as any` read, GAP-023). */
+  background?: { colors?: string[]; angle?: number }
 }
 
 /** A single renderable layer */
