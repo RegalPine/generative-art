@@ -35,9 +35,13 @@ M6 Extension 与 Framework Adapter / M7 完整质量验证体系 / M8 产品工�
 `priority:p0` `priority:p1` `priority:p2` `priority:p3`
 
 定义与登记册 `priority` 字段同词表（`docs/registers/architecture-gaps.md` §0；
-GAQ-13-02 §7.2）。⚠ §11.3 含 `p3`，而现有 GAP 登记册**实测只出现 P0/P1/P2**
-（`tally-gaps.mjs` 输出 `{"P0":22,"P1":27,"P2":5}`）→ `priority:p3` 保留但当前零使用，
-不得为凑数而滥用。
+GAQ-13-02 §7.2）。⚠ §11.3 含 `p3`，而现有 GAP 登记册**实测只出现 P0/P1/P2** →
+`priority:p3` 保留但当前零使用，不得为凑数而滥用。
+复算口径（不抄数字，依 `wp-tracker.md` §6 规则 5 与 GAP-056）：
+`node docs/baseline/2026-12-09/evidence/tools/tally-gaps.mjs` 的「优先级」行，
+于 `e418818` 实测为 `{"P0":22,"P1":27,"P2":7}`，合计 **56 = 登记册条数**、无 P3。
+（本节原先写死 `{"P0":22,"P1":27,"P2":5}` —— 那是 GAP-055/056 入库**之前**的瞬时值，
+已随登记册增长过期，正是 GAP-056 描述的失效类，故改为命令 + 锚点 commit。）
 
 ### `type:*`（规范内 4 个）
 

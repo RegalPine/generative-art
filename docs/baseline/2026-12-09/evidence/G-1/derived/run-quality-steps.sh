@@ -49,6 +49,9 @@ step "tally-risks" node "$TOOLS/tally-risks.mjs"
 step "tally-capability" node "$TOOLS/tally-capability.mjs"
 step "tally-adrs" node "$TOOLS/tally-adrs.mjs"
 step "check-forbidden" node docs/baseline/2026-12-09/evidence/E-6/check-forbidden.mjs
+# G-2 新增（自此 checks 由 21 变 22；早于本行的 raw/quality-steps-run{1,2,3}*.txt
+# 是旧版脚本的历史快照，不复现此步，属正常而非证据缺失）。
+step "check-record-consistency" python3 docs/baseline/2026-12-09/evidence/G-2/derived/check-record-consistency.py
 step "scan-dependencies" node "$TOOLS/scan-dependencies.mjs"
 step "scan-public-api" node "$TOOLS/scan-public-api.mjs"
 step "scan-spec-index" node "$TOOLS/scan-spec-index.mjs"

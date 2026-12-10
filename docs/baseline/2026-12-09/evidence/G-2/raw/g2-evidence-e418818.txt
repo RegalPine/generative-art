@@ -1,0 +1,206 @@
+G-2 决策记录取证 (由 collect-g2-evidence.sh 生成, 勿手工编辑)
+HEAD=e418818  branch=main  ahead=30
+node=v24.13.0  npm=11.6.2
+工作区未提交项:
+M  .github/workflows/ci.yml
+M  docs/baseline/2026-12-09/evidence/E-6/gen-backlog.py
+M  docs/baseline/2026-12-09/evidence/G-1/derived/run-quality-steps.sh
+A  docs/baseline/2026-12-09/evidence/G-2/derived/check-record-consistency.py
+AM docs/baseline/2026-12-09/evidence/G-2/derived/collect-g2-evidence.sh
+A  docs/baseline/2026-12-09/evidence/G-2/derived/negative-control.py
+AM docs/baseline/2026-12-09/evidence/G-2/raw/g2-evidence-e418818.txt
+A  docs/baseline/2026-12-09/evidence/G-2/raw/negative-control.txt
+A  docs/baseline/2026-12-09/evidence/G-2/review/00-review-not-held.md
+A  docs/gates/G0-decision-record.md
+M  docs/governance/labels.md
+M  docs/governance/wp-tracker.md
+M  docs/registers/migration-backlog.md
+?? docs/baseline/2026-12-09/evidence/G-1/raw/quality-steps-run4-pre-g2.txt
+
+### M0 逐提交清单 (决策记录 §11 的分批依据)
+     1	e418818 test(g1): G-1 第三批 —— 第二批提交后复跑 quality job + 报告数字复核（PR-17c）
+     2	c30e845 docs(g1): G-1 第二批 —— 17 号报告 + 18 例阴性对照 + tracker §5.17（PR-17b）
+     3	5f5468f ci(gates): G-1 最小 CI + 校验器退出码修复 + F-2 派生链去硬编码（PR-17a）
+     4	e745942 docs(b6): B-6 收尾报告 + tracker 同步 + 阴性对照复跑取证（PR-16d）
+     5	ff89644 fix(evidence): 修 B-6 暴露的 3 处工具失真 + 登记 GAP-056 + 收录 blame 忽略表（PR-16c）
+     6	113dc56 style: apply prettier (no logic change)（B-6 / PR-16b）
+     7	1eb3fa8 chore(evidence): 新增 AST 等价性校验器 + B-6 前置取证（PR-16a）
+     8	cbb77b5 chore(eslint): 关闭 no-extra-semi，解除与 prettier 的门禁互斥（B-6 前置，PR-16）
+     9	76171e4 docs(governance): F-5 治理基础设施 —— 模板/标签/追踪表 + V1 校验器（PR-15）
+    10	9d86235 docs(api-reference): F-4 恢复 docs/API_REFERENCE.md 为历史快照（PR-14）
+    11	1a66076 docs(readme): F-3 补充 —— 补齐计划明列的三项已知限制（PR-13a）
+    12	f850c6b docs(readme): F-3 README 事实校正（PR-13）
+    13	f3cfee2 docs(registers): E-6 Migration Backlog + F-1 M0 禁止优化清单（PR-12）
+    14	c913c36 docs(specs): F-2 规范索引 + KNOWN-ISSUES + GAQ-00-01 §11 断链修正（PR-11）
+    15	045bd70 docs(adr): F-6 ADR 集 ADR-IMP-009～024 + 结构校验器 + GAP-054（PR-10）
+    16	eb1c675 docs(registers): E-5 Risk Register + Technical Debt Register（PR-9）
+    17	e3013d6 docs(registers): E-4 Capability Matrix + Architecture Gap Register（PR-8 第三批）
+    18	8d4b92c docs(baseline): E-3 Public API Inventory + 声明/实现差异审计（PR-8 第二批）
+    19	050661f docs(baseline): E-1 模块盘点 + E-2 依赖图与违规清单（PR-8 第一批）
+    20	cd9bef0 perf: 建立真实渲染路径性能基线 D-1～D-6（PR-7，纯 additive）
+    21	1c8d088 test: 新增 M0 护栏四件套 C-1/C-3/C-4/C-5（PR-6，纯 additive）
+    22	980a711 feat(auto): ./auto 子路径改为 re-export autoInit + 入口契约测试（B-2 / C-2）
+    23	8682c49 docs(types): runtime 能力声明校正 —— 纯 JSDoc 如实标注现状（B-7）
+    24	2b6aaad test: 重命名 visual-regression.test.ts → determinism.test.ts（B-4 / T0-18）
+    25	f86a4cb chore(pkg): 补全 author 与 repository.url（B-3 提交 1，仅填有证据项）
+    26	7538d37 fix(pkg): 移除幽灵 ./styles.css 导出声明（依据 ADR-IMP-023）
+    27	7e11649 refactor(lint): 清理 75 个未使用导入/变量/死函数（可证明零行为变更）
+    28	6f67056 fix(deps): 修复 package-lock.json 残缺 optional 条目并归档 M0 工程基线证据
+    29	58207ad docs: 纳入 GAQ-12-PLAN-01 实施计划与 M0 基线锚点
+    30	74467f5 chore(docs): remove outdated documentation files
+
+### 版本口径 (GAP-018)
+package.json version=0.0.0
+CHANGELOG 首个版本行=## [2.0.0] — 2026-10-07
+LICENSE 存在=no
+
+### 计划步骤与 AC 计数
+PLAN §6.5 的 M0-AC 条数=8
+决策记录表中 AC 行数=12
+决策记录状态分布:
+   2 **Blocked**
+   4 **Passed with Conditions**
+   6 **Passed**
+
+### 基线文件行数与产物数
+ci.yml 行数=167
+ci.yml 结构 (js-yaml 解析, 阻塞性依据 job 级 continue-on-error):
+  quality: steps=12 blocking=true
+  typecheck-test: steps=4 blocking=false
+  perf: steps=4 blocking=false
+  perf-baseline: steps=5 blocking=false
+prettier printWidth=printWidth": 100,
+dist 产物数=14
+perf-baseline scenarios=4
+package.json exports 条目=2
+
+### src/ 变更归因 (决策记录 §7)
+触碰 src 的提交数=8
+src 变更文件数=70
+其中测试/benchmarks=10
+逐提交:
+  113dc56 style: apply prettier (no logic change)（B-6 / PR-16b）
+  e3013d6 docs(registers): E-4 Capability Matrix + Architecture Gap Register（PR-8 第三批）
+  cd9bef0 perf: 建立真实渲染路径性能基线 D-1～D-6（PR-7，纯 additive）
+  1c8d088 test: 新增 M0 护栏四件套 C-1/C-3/C-4/C-5（PR-6，纯 additive）
+  980a711 feat(auto): ./auto 子路径改为 re-export autoInit + 入口契约测试（B-2 / C-2）
+  8682c49 docs(types): runtime 能力声明校正 —— 纯 JSDoc 如实标注现状（B-7）
+  2b6aaad test: 重命名 visual-regression.test.ts → determinism.test.ts（B-4 / T0-18）
+  7e11649 refactor(lint): 清理 75 个未使用导入/变量/死函数（可证明零行为变更）
+E-4 (e3013d6) 对 src 的 diff —— 应全部为注释行:
+-   * WebGL / WebGPU / RendererSelector 虽已实现但尚未接入运行时（GAP-004）。
++   * WebGL / WebGPU / RendererSelector 虽已实现但尚未接入运行时（GAP-005）。
+-   * （GAP-006）。将在 **M1** 接入 Semantic Pipeline 后生效。
++   * （GAP-001）。将在 **M1** 接入 Semantic Pipeline 后生效。
+-   * `id`、不重建场景、不抛错（GAP-005）。将在 **M1** 实现。
++   * `id`、不重建场景、不抛错（GAP-006）。将在 **M1**（M1-13）实现。
+
+### 治理校验器全量退出码
+tally-gaps.mjs             exit=0
+tally-debt.mjs             exit=0
+tally-risks.mjs            exit=0
+tally-capability.mjs       exit=0
+tally-adrs.mjs             exit=0
+check-tracker.mjs          exit=0
+check-exports-artifacts.mjs exit=0
+
+--- tally-gaps 详情 ---
+小节数=56 索引行数=56 evidenceIds行数=56
+ID 范围=1..56 缺号=无
+重复 ID=无
+严重性: {"Critical":5,"High":26,"Medium":23,"Low":2}
+优先级: {"P0":22,"P1":27,"P2":7}
+状态: {"deferred":4,"identified":37,"analyzing":1,"resolved":8,"planned":2,"in-progress":4}
+字段缺失小节数=0
+词表违规数=0
+✓ 自检通过
+
+--- tally-risks 详情 (含等级偏离) ---
+小节数=23 索引行数=23
+ID 范围=1..23 缺号=无
+重复 ID=无
+类别分布: {"architecture":6,"compatibility":3,"technical":1,"resource":1,"scope":4,"quality":5,"dependency":1,"delivery":2}
+声明等级分布: {"Critical":2,"High":14,"Medium":7}
+状态分布: {"assessed":2,"treating":9,"monitoring":4,"identified":6,"occurred":1,"closed":1}
+声明与推导等级不一致=5 处
+RSK-IMP-005 高/高=25 推导 Critical ≠ 声明 High
+RSK-IMP-006 高/中=15 推导 High ≠ 声明 Medium
+RSK-IMP-015 高/高=25 推导 Critical ≠ 声明 High
+RSK-IMP-022 高/中=15 推导 High ≠ 声明 Medium
+RSK-IMP-023 高/高=25 推导 Critical ≠ 声明 High
+字段缺失小节数=0
+✓ 自检通过
+
+--- tally-debt 详情 ---
+小节数=18 索引行数=18 关联GAP行=18
+ID 范围=1..18 缺号=无
+重复 ID=无
+类型分布: {"Runtime Debt":1,"Performance Debt":1,"Domain Debt":2,"API Debt":2,"Maintenance Debt":3,"Architecture Debt":2,"Test Debt":3,"Documentation Debt":2,"Concurrency Debt":1,"Security Debt":1}
+等级分布: {"Critical":1,"High":10,"Medium":7}
+偿还阶段分布(按首个 M 编号): {"M1":7,"M3":1,"M2":3,"M7":1,"M0":4,"M8":1,"M5":1}
+词表/阶段违规数=0
+字段缺失小节数=0
+未使用类目=Rendering Debt
+  → 文档已声明留空理由 ✓
+✓ 自检通过
+
+--- tally-capability 详情 ---
+rows=78 classified=78 unmatched=0
+Missing=18  Implemented=15  Partial=20  Broken=8  Integrated=13  Repaired-in-M0=3  In-progress=1
+✓ 全部行均已归类
+未接入目录=8 行=5019 占比=29.1%（当前 HEAD）｜A-6 基线 4985 / 16408 = 30.4%（锚 5b35032）
+
+--- tally-adrs 详情 ---
+=== F-6 ADR 结构校验 ===
+ADR 文件数=16（期望 16：ADR-IMP-009..024）
+完全合规=16/16
+违规项数=0
+--- 逐份明细 ---
+ADR-IMP-009  options=4  src行号引用=N
+ADR-IMP-010  options=4  src行号引用=Y
+ADR-IMP-011  options=3  src行号引用=Y
+ADR-IMP-012  options=4  src行号引用=Y
+ADR-IMP-013  options=4  src行号引用=N
+ADR-IMP-014  options=4  src行号引用=N
+ADR-IMP-015  options=4  src行号引用=Y
+ADR-IMP-016  options=4  src行号引用=Y
+ADR-IMP-017  options=4  src行号引用=Y
+ADR-IMP-018  options=4  src行号引用=N
+ADR-IMP-019  options=4  src行号引用=N
+ADR-IMP-020  options=4  src行号引用=N
+ADR-IMP-021  options=4  src行号引用=N
+ADR-IMP-022  options=4  src行号引用=Y
+ADR-IMP-023  options=4  src行号引用=Y
+ADR-IMP-024  options=5  src行号引用=N
+编号连续 009..024 = YES
+RESULT: PASS
+
+--- check-tracker 详情 ---
+快照步骤数 = 39（源 sha256 前缀 a8612d73409d）
+§1 行数 = 14｜被引用步骤数 = 39｜无主步骤 = 0
+§2.1 T0 行数 = 18
+
+✓ check-tracker PASS：MR1 表头逐字合规，14 WP 行、39 步骤全覆盖、无幽灵/无主步骤
+
+### tally-adrs 的 cwd 无关性复验 (G-1 修复回归防护)
+cwd=.                                              exit=0 md5=921d3118970a39ee779f98bd822328be
+cwd=docs/baseline/2026-12-09/evidence/tools        exit=0 md5=921d3118970a39ee779f98bd822328be
+cwd=/tmp                                           exit=0 md5=921d3118970a39ee779f98bd822328be
+
+### typecheck:test (单独跑, 耗时较长)
+exit=0
+error 行数=0
+0
+
+> @regalpine/generative-art@0.0.0 typecheck:test
+> tsc --noEmit -p tsconfig.test.json
+
+
+### 门禁覆盖范围实测 (决策记录 §13 第 21 项的依据)
+format:check = prettier --check "src/**/*.ts"
+lint         = eslint src/ --ext .ts
+.prettierignore 存在 = no
+prettier --check docs/**/*.md   exit=1｜不合规=126｜tracked 总数=165
+prettier --check docs/**/*.json exit=1｜不合规=5｜tracked 总数=7
+prettier --check *.py exit=2 (No parser could be inferred)
+本批脚本超 printWidth(100) 的行数: check-record-consistency.py=7(最长 116) negative-control.py=7(最长 128) collect-g2-evidence.sh=8(最长 128) gen-backlog.py=91(最长 278) 

@@ -529,12 +529,23 @@ RESULT: PASS
             "PASS" if not p010_noacc else "FAIL",
         ),
         (
-            "54 条全部有验收条件（含两种排版形态）",
+            # 条数必须派生: 原先硬编码 "54 条", 而登记册已增长到 56 → 标签与实测
+            # (5+51=56) 自相矛盾, 属 GAP-056 描述的"瞬时值抄成常量", 且这次藏在生成器里。
+            # 真正的保障在 :119 —— 任一条 Gap 缺 AC 时生成器直接 sys.exit,
+            # 故本行 PASS 列是其成功的副作用声明而非独立判定 (sum(kind)==total 恒真)。
+            f"{total} 条全部有验收条件（含两种排版形态）",
             "；".join(f"`{k}` {n} 条" for k, n in sorted(kind.items())),
-            "PASS",
+            "PASS" if sum(kind.values()) == total else "FAIL",
         ),
         ("F-1 清单条目齐全（计划 :358 共 15 项）", f"{len(forbidden)}/15", "PASS" if len(forbidden) == 15 else "FAIL"),
-        ("M0 未实施被禁优化（代码侧关键词）", "实现类命中 0（4 处测量/快照命中已逐条判定，见 §1.3）", "PASS"),
+        # 代码侧关键词的判定权在 check-forbidden.mjs (逐 commit 扫描 + 跳过 style: commit),
+        # 生成器不复算也不得自判 → 本行只登记命令与退出码事实来源, 不写 PASS。
+        (
+            "M0 未实施被禁优化（代码侧关键词）",
+            "由 `evidence/E-6/check-forbidden.mjs` 判定（逐 commit 口径，命中明细见 §1.3）；"
+            "最近一次实测 exit=0，记录于 `evidence/G-1/raw/quality-steps-run3-post-g1b.txt`",
+            "PASS（引自该 run，非生成器自判）",
+        ),
     ]
     for a, b, c in checks:
         w(f"| {a} | {b} | **{c}** |")

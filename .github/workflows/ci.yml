@@ -78,6 +78,9 @@ jobs:
           node docs/baseline/2026-12-09/evidence/tools/tally-capability.mjs
           node docs/baseline/2026-12-09/evidence/tools/tally-adrs.mjs
           node docs/baseline/2026-12-09/evidence/E-6/check-forbidden.mjs
+          # G-2：G0 决策记录的内部一致性（§3 计数 / §11 提交对账 / §13 编号），
+          # 该记录一旦修订也必须保持自洽，故纳入阻塞门禁。
+          python3 docs/baseline/2026-12-09/evidence/G-2/derived/check-record-consistency.py
 
       - name: derived evidence must be up to date
         # 重跑全部派生脚本，然后要求工作树干净：证据过期（登记册与派生 JSON 脱节）即 CI 失败。
