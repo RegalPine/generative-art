@@ -114,6 +114,17 @@
     "importedByFiles": 3
   },
   {
+    "dir": "worker",
+    "files": 8,
+    "lines": 1118,
+    "exportedSymbolNames": 75,
+    "deps": [],
+    "barrels": [
+      "src/worker/index.ts"
+    ],
+    "importedByFiles": 1
+  },
+  {
     "dir": "render-graph",
     "files": 7,
     "lines": 955,
@@ -155,17 +166,6 @@
     ],
     "barrels": [],
     "importedByFiles": 0
-  },
-  {
-    "dir": "worker",
-    "files": 6,
-    "lines": 797,
-    "exportedSymbolNames": 61,
-    "deps": [],
-    "barrels": [
-      "src/worker/index.ts"
-    ],
-    "importedByFiles": 1
   },
   {
     "dir": "motion",
