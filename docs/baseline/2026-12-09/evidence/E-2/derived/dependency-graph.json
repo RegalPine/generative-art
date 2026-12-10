@@ -1,8 +1,8 @@
 {
   "generatedBy": "docs/baseline/2026-12-09/evidence/tools/scan-dependencies.mjs",
   "method": "静态解析 src/ 下全部非测试 .ts 的相对 from/import 说明符，解析到文件后归并为 src/<top-dir> 节点级有向图",
-  "productionFileCount": 153,
-  "productionLineCount": 22997,
+  "productionFileCount": 154,
+  "productionLineCount": 23122,
   "nodeCount": 19,
   "edgeCount": 74,
   "edges": [

@@ -49,9 +49,9 @@
   },
   {
     "dir": "worker",
-    "files": 11,
-    "lines": 1816,
-    "exportedSymbolNames": 92,
+    "files": 12,
+    "lines": 1941,
+    "exportedSymbolNames": 98,
     "deps": [],
     "barrels": [
       "src/worker/index.ts"
