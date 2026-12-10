@@ -1,0 +1,28 @@
+# B-6 前置实验：prettier × ESLint `no-extra-semi` 冲突（一手输出，可复现）
+
+现场：`src/adapter/web-component/index.ts`（`getSemanticConfig()` 内，格式化后位于 `:152`）
+最小复现：`if (v !== null) { (config as Record<string, number>)[k] = Number(v) }`，用仓库 `.prettierrc`（`semi:false`）
+
+## 1. 带行首分号
+  prettier --check exit=0
+  | Checking formatting...
+  | All matched files use Prettier code style!
+  eslint（真实文件）exit=1
+  |   152:11  error  Unnecessary semicolon  no-extra-semi
+## 2. 去掉行首分号（重新生成，未 --write）
+  源: 5:    (config as Record<string, number>)[attr] = Number(value)
+  prettier --check exit=1
+  | Checking formatting...
+  | [warn] ../../../../tmp/b6exp/without.ts
+  | [warn] Code style issues found in the above file. Run Prettier with --write to fix.
+  prettier --write exit=0
+  --write 后第 5 行：    ;(config as Record<string, number>)[attr] = Number(value)
+  → 输出与「带分号」版本逐字节一致（prettier 稳定要求该分号）
+## 3. 分号是否为语义必需（tsc 解析验证）
+  无分号版本 tsc exit=0（0 = 语法合法 ⇒ 该分号确为「额外」分号，仅风格护栏）
+
+## 结论
+- prettier 在 `semi:false` 下**稳定要求** ASI 保护性行首分号（去掉后 `--check` exit=1，`--write` 必然加回）；
+- 该分号语义上多余（无分号版本 `tsc` exit=0），故 ESLint `no-extra-semi`（来自 `eslint:recommended`）判为 error；
+- ⇒ 同一份源码无法同时满足 `format:check` 与 `lint` 两个 CI 门禁，必须在配置层取舍；
+- 取舍：关闭 `no-extra-semi`（与 `eslint-config-prettier` 的既有处置一致），登记 GAP-055。

@@ -1,0 +1,16 @@
+# B-6 关闭 no-extra-semi 后的五项门禁（一手，UTC+8 2026-12-10 08:49:17）
+工作树状态 = 已格式化（62 个 src/**/*.ts）+ .eslintrc.json 增补 no-extra-semi:off
+
+npm run typecheck → exit=0
+npm run typecheck:test → exit=0
+npm run lint → exit=0
+npm run format:check → exit=0
+npm run test → exit=0
+
+lint 汇总行：
+✖ 14 problems (0 errors, 14 warnings)
+test 汇总行：
+ Test Files  9 passed (9)
+      Tests  127 passed (127)
+npm run build → exit=0
+产物行数 = 20

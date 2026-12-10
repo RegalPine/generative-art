@@ -25,7 +25,8 @@
       }
     ],
     "prefer-const": "error",
-    "no-var": "error"
+    "no-var": "error",
+    "no-extra-semi": "off"
   },
   "ignorePatterns": ["dist/", "node_modules/", "*.config.ts", "*.config.js"],
   "overrides": [

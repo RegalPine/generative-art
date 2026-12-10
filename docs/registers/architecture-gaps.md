@@ -4,7 +4,7 @@
 - 数据模型：GAQ-13-02 §8.1 `ArchitectureGap`（本文件逐条给出全部字段）
 - 分类词表：GAQ-13-02 §6.1（14 类）｜严重性 §6.2｜优先级 §7.2｜处理策略 §7.3｜状态 §8.2
 - 权威来源分工：**GAP-001～022** 定义于 `docs/IMPLEMENTATION_PLAN.md` §2.4（初稿，状态 `identified`，E1/E2）；
-  **GAP-023～037** 由 M0 计划 E-4 点名新增；**GAP-038～053** 由 M0 执行期间的一手实测新增
+  **GAP-023～037** 由 M0 计划 E-4 点名新增；**GAP-038～055** 由 M0 执行期间的一手实测新增
 - 能力现状见 → `capability-matrix.md`；风险见 → `risks.md`；工作包映射见 → `migration-backlog.md`
 
 ## 0. 字段与词表约定
@@ -31,7 +31,7 @@
 > ② 相关契约符合要求；③ 相关测试通过；④ 证据已归档；⑤ 相关规范已同步；⑥ 验收责任人批准。
 > M0 对已修的 Gap 满足 ①②③④，**⑤⑥ 留待 G-2 / M8-06**。
 
-## 1. 索引表（54 条）
+## 1. 索引表（55 条）
 
 | ID      | 标题                                                                                      | 类别                           | 严重性   | 优先级 | 策略               | 目标                      | 状态                                | 证据     |
 | ------- | ----------------------------------------------------------------------------------------- | ------------------------------ | -------- | ------ | ------------------ | ------------------------- | ----------------------------------- | -------- |
@@ -89,6 +89,7 @@
 | GAP-052 | `composition→core/seed`、`field→core/math` 等 VALUE 级下层→主干依赖，部分目录不在守卫范围 | Dependency Violation           | Medium   | P1     | remediate          | M1（随六层定义补守卫）    | identified                          | E2       |
 | GAP-053 | 376 导出仅 4 处 `@experimental`、0 处 `@internal`/`@deprecated`（标注覆盖率 1.1%）        | Documentation Drift            | Medium   | P1     | remediate          | M1-01 / M1-02 前置        | identified                          | E3       |
 | GAP-054 | ADR-IMP-001～008 只有「标题 + 一句决定」，未按 GAQ-13-01 §4.3 十五段建档                  | Documentation Drift            | Medium   | P1     | remediate          | M8（与 018/019 同批）     | identified                          | E2       |
+| GAP-055 | `prettier semi:false` 与 ESLint `no-extra-semi` 互斥，两门禁不可同时绿    | Verification Gap             | Low      | P2     | remediate          | M1（随 flat config）      | identified                          | E3       |
 
 **分布**（脚本 `docs/baseline/2026-12-09/evidence/tools/tally-gaps.mjs` 实测，非手写估算）：
 严重性 **Critical 5｜High 26｜Medium 23｜Low 0**；优先级 **P0 22｜P1 27｜P2 5**；
@@ -675,18 +676,31 @@
   `node docs/baseline/2026-12-09/evidence/tools/tally-adrs.mjs` 的期望区间改为 `001..024` 后仍 `RESULT: PASS`；
   每份的 `Date` 若为倒填，必须显式标注「追记（retroactive）」与追记日期。
 
+### 2.6 B-6 格式化期间新增（GAP-055）
+
+#### GAP-055 — `prettier semi:false` 与 ESLint `no-extra-semi` 互斥
+
+- category: Verification Gap｜severity: Low｜priority: P2｜status: identified
+- targetElements: `format:check` 与 `lint` 两个门禁对同一份源码恒可**同时**通过，且互斥关系由配置层系统性消除（而非逐条 `// eslint-disable`）
+- actualElements: `.prettierrc` 取 `semi: false`，prettier 会在「语句以 `(` / `[` 开头」处插入 ASI 保护性行首分号；该分号语义冗余（无分号版本 `tsc --strict` exit=0），却被来自 `eslint:recommended` 的 `no-extra-semi` 判为 **error**。全仓命中 **1 处**（`src/adapter/web-component/index.ts:152`），使 B-6 格式化后 `npm run lint` 由基线 `0 error / 14 warning` 变为 `1 error / 14 warning`
+- affectedPackages: `.eslintrc.json`, `.prettierrc`, `src/adapter/web-component`｜affectedSpecifications: GAQ-12-03 §6（门禁可复现）、GAQ-13-02 §6.1（类别词表无 Tooling 类，归 Verification Gap）｜owner: 包维护者
+- evidenceIds: `evidence/B-6/raw/conflict-experiment.txt`（双向实验一手输出）；`evidence/B-6/raw/lint.txt`（冲突现场）；`evidence/B-6/raw/baseline-after-config.txt`（处置后五门禁全绿）｜等级 **E3**
+- description: 这是工具链配置冲突而非代码缺陷——`eslint-config-prettier` 的既有处置就是关闭 `no-extra-semi`。M0 处置：`.eslintrc.json` 的 `rules` 显式 `"no-extra-semi": "off"`，且**先于**格式化 commit 落地，保证每个 commit 都绿。｜rootCause: `.prettierrc` 选择 `semi: false`，而 `.eslintrc.json` 直接继承 `eslint:recommended`，两者之间缺少 `eslint-config-prettier` 这类仲裁层。｜impact: 不处置则 B-6 之后 lint 恒红 → G-1 CI 门禁无法建立；改逐处 `eslint-disable` 则把冲突扩散进 `src/**` 并随 M1+ 新增代码复发。｜resolutionStrategy: remediate｜workPackageIds: **M1**（与 ESLint flat config 迁移同批接管互斥规则集）
+- **与 `03-lint-format-report.md:88` 禁令的边界**：该条禁止「放宽 `.eslintrc.json` 规则让 lint 通过」，针对的是用放宽阈值掩盖真实问题（如把 `no-unused-vars` 降为 `warn`）。本条不同：被关规则与项目自身格式化器**定义互斥**，其报告对象（prettier 强制插入的 ASI 分号）按 `no-extra-semi` 自身语义即为误报；且 `@typescript-eslint/no-extra-semi`（TS 变体）从未启用，关闭核心规则不引入新的漏检面。
+- 解除条件：互斥规则集由 `eslint-config-prettier`（或 flat config 等价物）统一提供，`no-extra-semi` 不再需要手工 `off`。在此之前，M1+ 每次出现同类冲突都应回到本条追加现场，而不是继续 `eslint-disable`。
+
 ## 3. 登记册自检（可复现）
 
 **唯一权威命令**：`node docs/baseline/2026-12-09/evidence/tools/tally-gaps.mjs`
 实测输出（本文件定稿时）：
 
 ```
-小节数=54 索引行数=54 evidenceIds行数=54
-ID 范围=1..54 缺号=无
+小节数=55 索引行数=55 evidenceIds行数=55
+ID 范围=1..55 缺号=无
 重复 ID=无
-严重性: {"Critical":5,"High":26,"Medium":23}
-优先级: {"P0":22,"P1":27,"P2":5}
-状态: {"deferred":4,"identified":35,"analyzing":1,"resolved":8,"planned":2,"in-progress":4}
+严重性: {"Critical":5,"High":26,"Medium":23,"Low":1}
+优先级: {"P0":22,"P1":27,"P2":6}
+状态: {"deferred":4,"identified":36,"analyzing":1,"resolved":8,"planned":2,"in-progress":4}
 字段缺失小节数=0
 词表违规数=0
 ✓ 自检通过
@@ -698,6 +712,12 @@ ID 范围=1..54 缺号=无
 > `analyzing:1 / planned:2`。**教训：登记册内的「实测输出」快照
 > 本身也是易漂移的第二份事实**，`tally-gaps.mjs` 不校验它 —— G-1 的 CI 若要覆盖，需把该块
 > 改为脚本生成或加入比对（本批不擅自改脚本口径）。
+>
+> **B-6 第四次刷新**：新增 GAP-055（`prettier semi:false` × ESLint `no-extra-semi` 互斥）使
+> `identified` 35 → 36、`P2` 5 → 6，并首次出现 `Low` 严重性。**同时发现新缺陷**：
+> `tally-gaps.mjs`（及 `tally-debt` / `tally-capability` / `tally-risks` / `scan-dependencies`）
+> 原本无论自检通过与否都 `exit 0` —— 打印 `✗ 自检未通过` 却不返回非零码，等于**无法作为门禁**。
+> 该缺陷已列入 G-1 前置修复（补 `process.exit(ok ? 1 : 0)`），修复前后各留一手输出为证。
 
 > **GAP-054 的加入过程（如实保留）**：首次加入后脚本报
 > `字段缺失小节数=1 / GAP-054 : 缺 resolutionStrategy:,workPackageIds:`，
