@@ -206,3 +206,45 @@ jobs:
           path: tests/playwright-report
           if-no-files-found: warn
           retention-days: 14
+
+  # ---------- 非阻塞：M7-09 跨浏览器矩阵（手动/定时，成本闸门）----------
+  # PW_MATRIX=1 才让 playwright.config.ts 挂上 firefox/webkit project（compat/ 目录）。
+  # 仅 workflow_dispatch / schedule 触发，避免每 PR 三浏览器全矩阵拖垮预算；仍 continue-on-error。
+  # GPU 相关行为 ubuntu-latest 无真实 GPU（RSK-IMP-022）→ 结论一律 not-verifiable，不作门禁。
+  compat-matrix:
+    name: compat matrix (chromium+firefox+webkit, NOT a gate, M7-09)
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: cache playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-all-${{ hashFiles('tests/package-lock.json') }}
+          restore-keys: pw-${{ runner.os }}-all-
+      - name: install browser harness deps
+        working-directory: tests
+        run: npm ci
+      - name: install chromium + firefox + webkit
+        working-directory: tests
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: run compat matrix
+        working-directory: tests
+        env:
+          PW_MATRIX: '1'
+        run: npm test -- compat
+      - name: upload compat report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compat-matrix-report
+          path: tests/playwright-report
+          if-no-files-found: warn
+          retention-days: 14
