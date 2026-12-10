@@ -369,8 +369,21 @@ bash docs/baseline/2026-12-09/evidence/B-3/derived/collect-b3-evidence.sh   # �
 python3 docs/baseline/2026-12-09/evidence/G-2/derived/negative-control.py   # 13 项双向门禁自检
 python3 docs/baseline/2026-12-09/evidence/B-3/derived/prove-checker-scope-defect.py
 bash docs/baseline/2026-12-09/evidence/B-3/derived/prove-tally-decl-check.sh   # 校验项 7 双向证明（A=0 / B=1）
-python3 docs/baseline/2026-12-09/evidence/E-6/gen-backlog.py                # 派生 Backlog（57 条）
+python3 docs/baseline/2026-12-09/evidence/E-6/gen-backlog.py                # 派生 Backlog（条数以 tally-gaps.mjs 输出为准，不在此写死）
 npm pack --dry-run | tail -3                                               # LICENSE 是否进 tarball
 ```
 
 > 采集器自身的 `exit` 只表示「采集跑完」，判定以文件内各步骤的 `exit=` 行为准。
+
+## R-1.7 第四项裁决的执行记录（2026-12-10，追加）
+
+维护者对「评审如何推进」裁定：**先做本记录 §13 裁决清单的 Issue 草稿**（远端 CI 与人工评审仍暂缓）。
+本 Revision 只登记执行结果，**不改动 §13 / R-1.5 的任何待裁决判定**：
+
+- 草稿以派生方式落 `docs/gates/G0-adjudication-issues.md`（生成器
+  `evidence/G-2/derived/gen-adjudication-drafts.py`，断言 A1～A6），条目 **27 = §13 的 21 + R-1.5 的 22~27**；
+  每份严格采用 Issue 模板实测的 10 段结构与 4 条 DoD。
+- **不调用远端 API、不创建 Issue** —— 创建动作需另行授权；`labels.md:80-82` 的扩展 area 标签在裁决前不贴。
+- 生成器的双向自检（9 例注入全部被捕获 + 1 例合规追加不误伤 + 基线三段）见
+  `evidence/G-2/raw/adjudication-drafts.txt`；口径与取舍见 `docs/governance/wp-tracker.md` §5.24。
+- 复算：`python3 docs/baseline/2026-12-09/evidence/G-2/derived/gen-adjudication-drafts.py --check-only`
