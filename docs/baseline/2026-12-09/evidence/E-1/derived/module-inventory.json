@@ -11,7 +11,7 @@
     "barrels": [
       "src/renderer/index.ts"
     ],
-    "importedByFiles": 4
+    "importedByFiles": 5
   },
   {
     "dir": "geometry",
@@ -25,13 +25,13 @@
     "barrels": [
       "src/geometry/index.ts"
     ],
-    "importedByFiles": 30
+    "importedByFiles": 31
   },
   {
     "dir": "scene",
-    "files": 11,
-    "lines": 2323,
-    "exportedSymbolNames": 125,
+    "files": 12,
+    "lines": 2438,
+    "exportedSymbolNames": 128,
     "deps": [
       "color",
       "composition",
@@ -41,7 +41,8 @@
       "geometry",
       "material",
       "motion",
-      "pipeline"
+      "pipeline",
+      "renderer"
     ],
     "barrels": [],
     "importedByFiles": 3
@@ -81,12 +82,13 @@
   {
     "dir": "core",
     "files": 8,
-    "lines": 1341,
+    "lines": 1371,
     "exportedSymbolNames": 52,
     "deps": [
       "domain",
       "geometry",
       "preset",
+      "render-graph",
       "renderer",
       "scene"
     ],
@@ -110,6 +112,21 @@
       "src/composition/index.ts"
     ],
     "importedByFiles": 3
+  },
+  {
+    "dir": "render-graph",
+    "files": 7,
+    "lines": 955,
+    "exportedSymbolNames": 75,
+    "deps": [
+      "geometry",
+      "pipeline",
+      "scene"
+    ],
+    "barrels": [
+      "src/render-graph/index.ts"
+    ],
+    "importedByFiles": 1
   },
   {
     "dir": "material",
@@ -137,21 +154,6 @@
       "renderer"
     ],
     "barrels": [],
-    "importedByFiles": 0
-  },
-  {
-    "dir": "render-graph",
-    "files": 5,
-    "lines": 772,
-    "exportedSymbolNames": 62,
-    "deps": [
-      "geometry",
-      "pipeline",
-      "scene"
-    ],
-    "barrels": [
-      "src/render-graph/index.ts"
-    ],
     "importedByFiles": 0
   },
   {

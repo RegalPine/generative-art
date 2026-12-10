@@ -32,6 +32,7 @@ import { createMaterialStage } from '../material/stage'
 // M2-01: the typed, command-free Scene Model coexists with the legacy
 // command-bearing builder above (ADR-IMP-016 Option B → A; the legacy path is
 // left byte-for-byte intact until the Step 10 cutover).
+import { buildSceneModelFromSemantic, type SceneModel } from './scene-model'
 export { buildSceneModelFromSemantic } from './scene-model'
 export type {
   SceneModel,
@@ -128,4 +129,21 @@ export function buildSceneViaPipeline(
   const pipeline = createFlowPipeline()
   const { results } = pipeline.run({ semantic, seed, viewport })
   return buildSceneFromSemantic(results, viewport)
+}
+
+/**
+ * M2-08 — the typed, command-free sibling of {@link buildSceneViaPipeline}: runs the same
+ * pipeline but produces a {@link SceneModel} (no `drawCommands`), which `runtime.ts` then
+ * snapshots → compiles → bridges. `null` for not-yet-migrated presets.
+ */
+export function buildSceneModelViaPipeline(
+  presetId: string,
+  semantic: SemanticParameters,
+  viewport: { width: number; height: number },
+  seed: number,
+): SceneModel | null {
+  if (!PIPELINE_PRESET_IDS.has(presetId)) return null
+  const pipeline = createFlowPipeline()
+  const { results } = pipeline.run({ semantic, seed, viewport })
+  return buildSceneModelFromSemantic(results, viewport)
 }

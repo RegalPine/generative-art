@@ -1,10 +1,10 @@
 {
   "generatedBy": "docs/baseline/2026-12-09/evidence/tools/scan-dependencies.mjs",
   "method": "静态解析 src/ 下全部非测试 .ts 的相对 from/import 说明符，解析到文件后归并为 src/<top-dir> 节点级有向图",
-  "productionFileCount": 139,
-  "productionLineCount": 20794,
+  "productionFileCount": 142,
+  "productionLineCount": 21122,
   "nodeCount": 19,
-  "edgeCount": 70,
+  "edgeCount": 72,
   "edges": [
     {
       "from": ".",
@@ -365,8 +365,8 @@
       "occurrences": 3,
       "evidence": [
         "src/core/math.ts:5",
-        "src/core/runtime.ts:27",
-        "src/core/runtime.ts:28"
+        "src/core/runtime.ts:32",
+        "src/core/runtime.ts:33"
       ]
     },
     {
@@ -374,8 +374,17 @@
       "to": "preset",
       "occurrences": 2,
       "evidence": [
-        "src/core/runtime.ts:26",
+        "src/core/runtime.ts:31",
         "src/core/types.ts:2"
+      ]
+    },
+    {
+      "from": "core",
+      "to": "render-graph",
+      "occurrences": 2,
+      "evidence": [
+        "src/core/runtime.ts:19",
+        "src/core/runtime.ts:20"
       ]
     },
     {
@@ -383,17 +392,20 @@
       "to": "renderer",
       "occurrences": 2,
       "evidence": [
-        "src/core/runtime.ts:24",
-        "src/core/runtime.ts:25"
+        "src/core/runtime.ts:29",
+        "src/core/runtime.ts:30"
       ]
     },
     {
       "from": "core",
       "to": "scene",
-      "occurrences": 2,
+      "occurrences": 5,
       "evidence": [
         "src/core/runtime.ts:15",
-        "src/core/runtime.ts:82"
+        "src/core/runtime.ts:16",
+        "src/core/runtime.ts:17",
+        "src/core/runtime.ts:18",
+        "src/core/runtime.ts:87"
       ]
     },
     {
@@ -710,10 +722,12 @@
     {
       "from": "scene",
       "to": "geometry",
-      "occurrences": 10,
+      "occurrences": 12,
       "evidence": [
         "src/scene/math-scene-builders.ts:8",
         "src/scene/math-scene-builders.ts:62",
+        "src/scene/render-bridge.ts:18",
+        "src/scene/render-bridge.ts:19",
         "src/scene/scene-bounds.ts:13",
         "src/scene/scene-bounds.ts:14",
         "src/scene/scene-model.ts:35",
@@ -751,6 +765,14 @@
         "src/scene/scene-snapshot.ts:18",
         "src/scene/scene-transform.ts:25",
         "src/scene/semantic-scene.ts:17"
+      ]
+    },
+    {
+      "from": "scene",
+      "to": "renderer",
+      "occurrences": 1,
+      "evidence": [
+        "src/scene/render-bridge.ts:20"
       ]
     },
     {
@@ -845,6 +867,30 @@
       "canonical": [
         "core",
         "material",
+        "scene"
+      ]
+    },
+    {
+      "cycle": [
+        "core",
+        "render-graph",
+        "geometry"
+      ],
+      "canonical": [
+        "core",
+        "geometry",
+        "render-graph"
+      ]
+    },
+    {
+      "cycle": [
+        "core",
+        "render-graph",
+        "scene"
+      ],
+      "canonical": [
+        "core",
+        "render-graph",
         "scene"
       ]
     },

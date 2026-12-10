@@ -12,7 +12,12 @@ import { createScheduler } from './scheduler'
 import { normalizeSemantic } from '../domain/semantic'
 import type { SemanticParameters } from '../domain/semantic'
 import { createPipelineError } from '../domain/errors'
-import { buildSceneViaPipeline } from '../scene/semantic-scene'
+import { buildSceneModelViaPipeline } from '../scene/semantic-scene'
+import type { SceneModel } from '../scene/scene-model'
+import { createSnapshot } from '../scene/scene-snapshot'
+import { toRenderScene } from '../scene/render-bridge'
+import { analyzeScene, compileRenderGraph, validateRenderGraph } from '../render-graph'
+import { buildExecutionPlan, type RenderExecutionPlan } from '../render-graph/execution-plan'
 import type {
   GenerativeArt,
   GenerativeArtConfig,
@@ -115,26 +120,51 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
   let viewport: Viewport = { width: 0, height: 0, dpr: 1, aspectRatio: 1 }
   let renderer: Renderer | null = null
   let canvas: HTMLCanvasElement | null = null
-  let currentScene: Scene = { layers: [], width: 0, height: 0, time: 0 }
+  let currentScene: RenderScene = { layers: [], width: 0, height: 0, time: 0 }
+  // The snapshot-bound execution plan produced by the render-graph compile (M2-08).
+  // Held for M3 backend wiring; the transition Canvas2D path consumes `currentScene`.
+  let _currentPlan: RenderExecutionPlan | null = null
   let animationTime = 0
 
   /**
-   * Rebuild the current scene. Whitelisted presets (flow) route through the
-   * Semantic Pipeline (GAP-001 — semantic parameters now change the picture);
-   * everything else falls back byte-for-byte to the legacy builder. The commit
-   * is atomic (a fresh frozen scene object), never an in-place mutation.
+   * Compile a flow {@link SceneModel} through the render graph and bridge the ordered,
+   * validated result into a renderer `RenderScene`. An invalid graph never reaches the
+   * bridge with a bad order — it degrades to the model's own order (still command-typed).
+   */
+  function bridgeFlowScene(model: SceneModel, vp: { width: number; height: number }): RenderScene {
+    const snapshot = createSnapshot(model)
+    const graph = compileRenderGraph(analyzeScene(snapshot))
+    const validation = validateRenderGraph(graph)
+    if (!validation.valid) {
+      _currentPlan = null
+      return toRenderScene(model, { width: vp.width, height: vp.height, time: animationTime })
+    }
+    _currentPlan = buildExecutionPlan(graph, 'canvas2d')
+    return toRenderScene(model, {
+      width: vp.width,
+      height: vp.height,
+      time: animationTime,
+      orderedNodeIds: graph.commands.map((c) => c.transformRef),
+    })
+  }
+
+  /**
+   * Rebuild the current scene. Whitelisted presets (flow) route through the typed Scene
+   * Model → Snapshot → Render Graph compile → Execution Plan → bridge (GAP-003/004).
+   * Everything else falls back byte-for-byte to the legacy builder. The commit is atomic
+   * (a fresh frozen scene object), never an in-place mutation.
    */
   function rebuild(): void {
     const presetId = typeof currentPreset === 'string' ? currentPreset : currentPreset?.id
     if (!presetId) return
-    const viaPipeline = buildSceneViaPipeline(
-      presetId,
-      committedSemantic,
-      { width: viewport.width, height: viewport.height },
-      _seed.value,
-    )
-    const scene = viaPipeline ?? buildScene({ ...normalized, preset: currentPreset }, viewport, _seed.value)
-    currentScene = Object.freeze({ ...scene, time: animationTime })
+    const vp = { width: viewport.width, height: viewport.height }
+    const model = buildSceneModelViaPipeline(presetId, committedSemantic, vp, _seed.value)
+    if (model) {
+      currentScene = Object.freeze(bridgeFlowScene(model, vp))
+      return
+    }
+    const scene = buildScene({ ...normalized, preset: currentPreset }, viewport, _seed.value)
+    currentScene = Object.freeze({ ...scene, time: animationTime }) as unknown as RenderScene
   }
 
   function resolveCanvas(target: HTMLCanvasElement | string): HTMLCanvasElement {
@@ -167,7 +197,7 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
     animationTime = time
     currentScene = { ...currentScene, time: animationTime }
     if (renderer && canvas) {
-      renderer.render(currentScene as unknown as RenderScene, {
+      renderer.render(currentScene, {
         time: animationTime,
         delta,
         viewport,
