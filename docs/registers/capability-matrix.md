@@ -167,7 +167,7 @@
 | 依赖方向守卫              | ESLint `no-restricted-imports`（C-5）：11 条违规仅覆盖 3 条                                         | **Partial**              | E2      | **GAP-049 / 052**                       |
 | 覆盖率统计                | `vitest.config.ts:12` 排除 `src/**/index.ts`                                                        | **Partial（虚高）**      | E2      | **GAP-046**                             |
 | **视觉回归（GAQ-09-07）** | **无 Golden Image、无像素比较**；原 `visual-regression.test.ts` 已 B-4 更名为 `determinism.test.ts` | **Missing** → M7-07 交付 | E2      | **GAP-016 已闭合（命名失真）**、GAP-020 |
-| 浏览器 / E2E              | 无（Playwright 属 M3/M7，M0 禁止引入）                                                              | **Missing**              | E2      | GAP-015                                 |
+| 浏览器 / E2E              | M7-01 起 `tests/` Playwright 子包（非 root devDeps），chromium 冒烟本地实测过（真 canvas getImageData 非空白 + 同 seed 帧哈希相等）；WebGL/WebGPU/矩阵待 M7-05～09 | **Partial**（landed，远端 CI 未绿） | E2      | GAP-015                                 |
 | 性能基准 CI 分离          | `perf.bench.test.ts` 30 断言仍在默认 `npm test`（D-5 以 observe 记录处置）                          | **Partial**              | E4      | **GAP-028**                             |
 
 ### GAQ-10 Engineering / 发布

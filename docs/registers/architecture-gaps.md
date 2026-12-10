@@ -271,6 +271,7 @@
 - evidenceIds: `04-test-report.md`（基线 5 files / 7 failed）→ `10-c-phase-guardrail-report.md`（9 files / 0 failed）；`capability-matrix.md` §2 GAQ-09 表｜等级 **E4**
 - description: M0 补齐了契约层（C-1/C-2/C-3）与真实渲染路径 harness（D），浏览器与视觉层仍缺。M4-10 新增 node 层 Worker conformance/stress 测试（`src/worker/{m4.conformance,stress,pool,scheduler,envelope,task,isolation,manager.characterization}.test.ts`），浏览器层测试仍延后。｜rootCause: 历史仅做纯函数测试｜impact: 视觉/交互回归无护栏｜resolutionStrategy: remediate｜workPackageIds: **M7-01～M7-12**
 - 解除条件：GAQ-09 的 10 份规范逐条有对应测试类型与证据。
+- **M7-01 进度注**：测试治理基线已交付（`docs/testing/{TEST_ARCHITECTURE,NAMING_AND_NUMBERING,FIXTURE_GOVERNANCE,ENVIRONMENT_MATRIX}.md`），跨环境平台底座以 `tests/` Playwright 子包落地并**本地实测跑通**首条真实浏览器 Canvas2D 断言（`tests/browser/canvas2d.smoke.spec.ts`：真 `<canvas>` + `getImageData` 非空白 + 同 seed 帧哈希相等，补上 node stub 从不光栅的 TD-007 空洞）。状态仍 `in-progress`——浏览器 lane 非阻塞（远端 CI 首绿未达成）、WebGL/WebGPU/视觉回归/DPR/矩阵归 M7-05～09。
 
 #### GAP-016 — `visual-regression.test.ts` 无图像比较，命名与能力不符
 
@@ -281,6 +282,7 @@
 - evidenceIds: `git show 2b6aaad --stat`；`grep -rn "Visual Regression" src` = **0 命中**（M0 验证项）｜等级 **E2**
 - description: 原名给出虚假的视觉质量保障感（GAQ-09-07 能力实际 Missing）。｜rootCause: 命名先于能力｜impact: 已消除｜resolutionStrategy: remediate｜workPackageIds: **M0-05（B-4）**；真实视觉回归 → M7-07
 - §8.3 达成度：①②③④ ✅（`npx vitest run` 全绿、总数不变）；⑤⑥ 留待 G-2。
+- **M7-01 澄清注**：`docs/IMPLEMENTATION_PLAN.md` §13.3 的 M7-07 行「替换当前无图像比较的 `visual-regression.test.ts`（GAP-016）」为**过时表述**——该文件已于 M0/B-4（commit `2b6aaad`）`git mv` 为 `src/determinism.test.ts`，`grep -rn "Visual Regression" src` = 0。M7-07 的真实剩余工作是**比较器 + Golden Store**（见 `docs/testing/FIXTURE_GOVERNANCE.md` §4），非重命名。
 
 #### GAP-017 — README 指标与实际不符
 

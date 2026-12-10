@@ -16,6 +16,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased] — M7-01 测试治理基线 + 跨环境测试平台底座（基础设施批次，尚未发布）
+
+> M7「测试体系与视觉质量验证」的**第一轮（基础设施批次）**：交付 M7-01 治理基线（分层/命名/Fixture/
+> 环境矩阵）+ 跨环境测试平台底座，**不写 M7-02～M7-12 的功能测试本体**。全程 **零触碰** root
+> `devDependencies`（仍 9 项，`m6.conformance.test.ts:319` `FROZEN_DEV_DEPS` 不动）、`vitest.config.ts`
+> （include 受 PLAN §D-5 冻结）、`src/**` 与 `package-lock.json`：node 基线 **77 files / 1214 tests 不变**。
+
+### Added
+
+- **M7-01 治理基线**（`docs/testing/`，纯文档，不入 CI 派生 freshness 范围）：`TEST_ARCHITECTURE.md`
+  （10 层矩阵 + WP→project→目录映射，M7-AC-001 证据）、`NAMING_AND_NUMBERING.md`（后缀语义/用例 ID/
+  describe 约定，存量 observe、增量强制）、`FIXTURE_GOVERNANCE.md`（8 分类 + `TestFixtureDescriptor` 契约
+  + Golden 审批链，复用 `src/pipeline/hash.ts` 的 `stableStringify`）、`ENVIRONMENT_MATRIX.md`
+  （环境矩阵 + GPU `not-verifiable + blockedBy RSK-IMP-022`，M7-09 输入）。
+- **M7-01 跨环境平台底座**（`tests/` 独立 Playwright 子包，非 root devDeps）：`tests/package.json`
+  （`@playwright/test` + `esbuild`，隔离安装）、`tests/playwright.config.ts`（本 round 只启 chromium，
+  firefox/webkit 注释留 M7-09）、`tests/fixtures/entry.ts`（esbuild 打包 `src/index` 为浏览器 IIFE）、
+  `tests/browser/canvas2d.smoke.spec.ts`（**首条真浏览器渲染断言**：一次性 rAF 桩在 t=0 触发单帧 →
+  真 `<canvas>` + `getImageData` 非空白 + 同 seed 帧哈希相等，补 TD-007 / GAP-015 空洞）、
+  `tests/{contract,integration,compat,visual/golden}/` 占位。
+
+### Changed
+
+- `.gitignore`：忽略 `tests/test-results/`、`tests/playwright-report/`、`tests/browser/.out/`。
+- `package.json`：新增 **script 糖** `"test:browser": "cd tests && npm test"`（不装依赖、不改任何门禁）；
+  `devDependencies` 保持 9 项不变。
+- `.github/workflows/ci.yml`：追加**非阻塞** `browser-tests` job（`continue-on-error: true`，缓存
+  `~/.cache/ms-playwright`，仅 chromium）；`quality` 阻塞门禁 **一字未改**。
+- `docs/registers/architecture-gaps.md`：GAP-015 追加 M7-01 进度注（状态仍 `in-progress`）；GAP-016 追加
+  澄清注（PLAN §13.3「替换 visual-regression.test.ts」措辞过时，该文件已于 M0 `git mv` → `determinism.test.ts`）。
+- `docs/registers/capability-matrix.md`：GAQ-09「浏览器 / E2E」`Missing → Partial（landed，远端未绿）`。
+
+### 未纳入本切片（归后续 M7 WP）
+
+- M7-07 视觉回归体系（比较器 + Golden Store，见 `docs/testing/FIXTURE_GOVERNANCE.md` §4）。
+- M7-05 WebGL/WebGPU 跨后端 conformance、M7-09 firefox/webkit/DPR/reduced-motion/GPU 矩阵
+  （CI 无真 GPU → RSK-IMP-022）、M7-06 Worker+OffscreenCanvas 真实卸载（GAP-014）。
+- 浏览器 lane 转正式阻塞门禁 = M7-11（届时或需 ADR-IMP-025 裁定把 Playwright 提到 root devDeps）。
+- **远端 CI 首次绿跑**（GAP-022）需用户授权 push 后才能证明；本切片证据为「本地实测通过」。
+
+### 验证
+
+- `npm run typecheck` 0 错；`npm run lint` 0 error / 12 warning；`npm run format:check` 干净；
+  `npx vitest run` **77 files / 1214 tests 全过**（node 基线零回归）；7 治理校验器 + `check-forbidden` PASS。
+- `cd tests && npm test`（chromium）**1 passed**（真浏览器光栅 + 确定性，本地实测）。
+
+---
+
 ## [Unreleased] — M6 扩展体系与框架适配（端到端最小垂直切片 · node 内核 + 注入式 Adapter，尚未发布）
 
 > 本切片在 M5 已交付的性能/评价内核之上,为 M6「Extension 与 Framework Adapter」补上 **17 个工作包
