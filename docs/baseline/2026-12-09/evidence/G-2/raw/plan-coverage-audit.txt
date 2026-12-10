@@ -1,0 +1,38 @@
+# M0 计划 39 步完成度审计 + 审计脚本的阴性对照（G-2 收尾）
+# 采集命令 1：python3 docs/baseline/2026-12-09/evidence/G-2/derived/audit-plan-coverage.py
+# 采集命令 2：python3 docs/baseline/2026-12-09/evidence/G-2/derived/negative-control-audit.py
+# 锚点：HEAD=c7f59df（PR-18b 之后），计划文件 = M0_基线与治理落地_ddc79c38.md（本机 cache 目录，
+#   不在仓库内 → 本审计不可进 CI，见决策记录 §13 第 6 项与 tracker §5.9）
+# 期望：两条命令均以零码退出，且各自末行给出全绿结论（复算口径 = 看该命令段的末行，
+#   本头部不复述结论字面量，以免 grep 计数被自身污染）。
+# 计数口径：注入用例行以两空格 + 方括号标记开头，异常行用另一种方括号标记；
+#   本头部刻意不复述任何方括号标记字面量，复算用 grep -c 而不是肉眼数。
+
+## 一、完成度审计（命令 1）
+V1 步骤小节=39 阶段=A、B、C、D、E、F、G
+V2 步骤去重数=39 tracker 覆盖=39/39（无主步骤=无）
+V3 交付物路径校验=63 条通过｜例外=3 条｜非路径实体=2 条
+    · 例外 LICENSE → B-3 提交2 遗留（GAP-018），M0 不擅自选许可证
+    · 例外 src/visual-regression.test.ts → B-4 重命名的**旧**路径，存在即为回归
+    · 例外 docs/baseline/npm-publish-status.md → 计划 :68/:478 的口径与自身 <date> 约定不一致，实际交付 `docs/baseline/2026-12-09/00-npm-publish-status.md`（见 §5.21）
+    · 非路径 perf-baseline → 是 `ci.yml` 的 job 名 / 产物归档名（计划 :261「产出 `perf-baseline` artifact 归档」、:412「`perf-baseline` job：observe-only」）；job 存在性由 `raw/g2-evidence-*.txt` 的 ci.yml 结构段实测（该 job steps=5）
+
+RESULT: PASS —— 39 步全部映射，引用交付物全部存在（例外均附理由）
+命令 1 exit=0
+
+## 二、审计脚本的阴性对照（命令 2）
+=== 基线：未注入必须 exit=0 ===
+  exit=0 全绿
+
+=== 注入用例：退出码与失败原因都必须对 ===
+  [OK] V1 删掉一个步骤小节（G-2）→ 小节数 39→38 → exit=1（期望 1）｜✗ V1 计划步骤小节数 = 38，期望 39（按小节计，重号不合并）
+  [OK] V1 阶段内重号（D-6 改成 D-5） → exit=1（期望 1）｜✗ V1 步骤 ID 重号：['D-5']
+  [OK] V1 步骤总数改错（新增一个假的 E-99 小节 → 40） → exit=1（期望 1）｜✗ V1 计划步骤小节数 = 40，期望 39（按小节计，重号不合并）
+  [OK] V2 tracker 抹掉 F-1 的全部 token → 该步骤无主 → exit=1（期望 1）｜✗ V2 未在 wp-tracker.md 出现的步骤：['F-1']
+  [OK] V3 把 A-1 的产出路径改成不存在的文件 → exit=1（期望 1）｜✗ V3 A-1 引用的交付物不存在：docs/baseline/2026-12-09/nope-404.md
+  [OK] V3 例外清单被绕过（把 B-4 的旧路径换成一个真不存在的第三路径） → exit=1（期望 1）｜✗ V3 B-4 引用的交付物不存在：src/visual-regression-RENAMED-GONE.ts
+  [OK] 口径错误：计划文件不可读 → exit=2（须与「通过」「发现问题」都不同） → exit=2（期望 2）｜FATAL: 计划文件不可读 /var/folders/x4/jc5rn39j5jd8kj80p99nnpvw0000gn/T/auditneg-tksq2m1j/missing-plan.md
+
+=== 结论：7 例注入 + 1 例基线，未达期望 0 处 ===
+RESULT: PASS —— 完成度审计对全部注入均按预期报警
+命令 2 exit=0
