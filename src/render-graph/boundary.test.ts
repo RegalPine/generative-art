@@ -1,3 +1,4 @@
+/// <reference path="../../types/node-test-env.d.ts" />
 /**
  * M2-10 — AC-005 (dependency direction) source-level evidence.
  *

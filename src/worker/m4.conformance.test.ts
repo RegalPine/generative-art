@@ -1,3 +1,4 @@
+/// <reference path="../../types/node-test-env.d.ts" />
 /**
  * M4-10 — Worker core conformance suite (node, end-to-end).
  *

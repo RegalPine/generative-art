@@ -1,3 +1,4 @@
+/// <reference path="../../types/node-test-env.d.ts" />
 /**
  * M6-17 — the M6 self-proof, in six sections (GAQ-12-06 / AC-001…010 evidence layer).
  *

@@ -1,3 +1,4 @@
+/// <reference path="../../types/node-test-env.d.ts" />
 /**
  * M2-01 — Scene Model unit tests (node env, no DOM).
  *

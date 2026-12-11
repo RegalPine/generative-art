@@ -1,9 +1,10 @@
 {
   "extends": "./tsconfig.json",
+  "//": "本仓库按 M6「零新依赖」裁定不安装 @types/node，故 types/ 下提供测试专用的最小 node 模块声明（types/node-test-env.d.ts），仅覆盖 src 下源码级自证测试用到的 node:fs / node:url / node:path API 面。根 tsconfig.json 不 include 它，主 typecheck 与派生证据链均不受影响。",
   "compilerOptions": {
     "types": ["@webgpu/types", "vitest/globals"],
     "noEmit": true
   },
-  "include": ["src/**/*.ts"],
+  "include": ["src/**/*.ts", "types/**/*.d.ts"],
   "exclude": ["node_modules", "dist"]
 }

@@ -1,3 +1,4 @@
+/// <reference path="../../types/node-test-env.d.ts" />
 /**
  * M5-10 — end-to-end conformance + source-level boundary + forbidden self-proof.
  *
