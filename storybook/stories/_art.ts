@@ -27,6 +27,7 @@ import {
   getTierConfig,
 } from '@engine/index'
 import type { GenerativeArt, GenerativeArtConfig, SemanticArtConfig } from '@engine/core/types'
+import type { AppearanceConfig, BlendMode } from '@engine/index'
 import type { ArgTypes } from '@storybook/html'
 
 /** 八个语义参数键，与 `src/adapter/auto/index.ts:62` 的 data-attribute 清单同序 */
@@ -41,11 +42,26 @@ export const SEMANTIC_KEYS = [
   'focus',
 ] as const satisfies readonly (keyof SemanticArtConfig)[]
 
+/**
+ * 「未设置」在 select 控件里的占位值。
+ * 空串在 Storybook 的下拉里显示为可选项但语义模糊，且和 color picker 的空默认撞车，
+ * 所以用一个不可能成为合法 CSS 值的中文哨兵。
+ */
+export const APPEARANCE_UNSET = '（跟随 preset）'
+
 export interface ArtArgs extends SemanticArtConfig {
   seed: number
   renderer: NonNullable<GenerativeArtConfig['renderer']>
   animated: boolean
   maxDpr: number
+  /** 外观：线条主色（'' = 不覆盖） */
+  appearanceColor: string
+  /** 外观：色带第二色，只在主色已设置时参与 OKLab 渐变 */
+  appearanceColorSecondary: string
+  /** 外观：线宽（DIP），0 = 不覆盖 */
+  appearanceLineWidth: number
+  /** 外观：混合模式（{@link APPEARANCE_UNSET} = 不覆盖） */
+  appearanceBlendMode: string
 }
 
 export const ART_ARGS: ArtArgs = {
@@ -54,7 +70,24 @@ export const ART_ARGS: ArtArgs = {
   renderer: 'auto',
   animated: true,
   maxDpr: 2,
+  appearanceColor: '',
+  appearanceColorSecondary: '',
+  appearanceLineWidth: 0,
+  appearanceBlendMode: APPEARANCE_UNSET,
 }
+
+export const BLEND_MODE_OPTIONS: readonly BlendMode[] = [
+  'normal',
+  'multiply',
+  'screen',
+  'overlay',
+  'darken',
+  'lighten',
+  'soft-light',
+  'hard-light',
+  'color-dodge',
+  'color-burn',
+]
 
 /** 中文语义名，用于 controls 面板与 HUD 标签 */
 const SEMANTIC_LABELS: Record<(typeof SEMANTIC_KEYS)[number], string> = {
@@ -107,6 +140,34 @@ export const ART_ARG_TYPES = {
     description: 'devicePixelRatio 上限，默认 2；影响 backing store 尺寸而非 CSS 尺寸。',
     table: { category: '实例配置' },
     control: { type: 'number', min: 1, max: 4, step: 0.5 },
+  },
+  appearanceColor: {
+    description:
+      '外观覆盖：线条主色。空串 = 不覆盖，由 preset 自己的配色决定（flow 是 `hsl(210, 70%, …)` 渐变）。' +
+      '只给主色时是纯色；同时给第二色才会在两端之间做 OKLab 感知渐变。',
+    table: { category: '外观参数', defaultValue: { summary: APPEARANCE_UNSET } },
+    control: 'text',
+  },
+  appearanceColorSecondary: {
+    description: '外观覆盖：色带第二色。仅在主色非空时生效。',
+    table: { category: '外观参数', defaultValue: { summary: APPEARANCE_UNSET } },
+    control: 'text',
+  },
+  appearanceLineWidth: {
+    description:
+      '外观覆盖：线宽（DIP）。0 = 不覆盖。' +
+      '在 pipeline 路径（flow）作用于全部线条；在 legacy 路径只作用于 curve/line 命令，' +
+      '不会把 filled-curve 的色带宽或 points 的点半径一起改掉（见 `src/scene/appearance-override.ts`）。',
+    table: { category: '外观参数', defaultValue: { summary: APPEARANCE_UNSET } },
+    control: { type: 'number', min: 0, max: 20, step: 0.2 },
+  },
+  appearanceBlendMode: {
+    description:
+      '外观覆盖：混合模式。legacy 路径会写到每条 draw command；' +
+      '未列出的名字由 renderer 兜底为 source-over。CSS 侧没有对应变量（`--ga-blend-mode` 故意不存在）。',
+    table: { category: '外观参数', defaultValue: { summary: APPEARANCE_UNSET } },
+    control: 'select',
+    options: [APPEARANCE_UNSET, ...BLEND_MODE_OPTIONS],
   },
 } satisfies ArgTypes<ArtArgs>
 
@@ -276,6 +337,10 @@ export function mountArt(args: ArtArgs, options: MountOptions & { preset?: strin
   if (showHud) {
     const tier = detectInitialTier()
     hudRow(hud, 'preset', presetId)
+    // 打的是**控件原值**而不是 `normalizeAppearance` 之后的生效值（clamp 到 [0.1, 512] 发生在
+    // 引擎侧，所以 `appearanceLineWidth: 520` 在这里仍显示 520）。取证脚本靠它区分
+    // 「控件没值」和「值没传到引擎」这两类完全不同的空白。
+    hudRow(hud, '外观', JSON.stringify(pickAppearance(args) ?? APPEARANCE_UNSET))
     hudRow(hud, '请求后端', args.renderer)
     hudRow(hud, '能力探测', detectBestRenderer())
     hudRow(hud, '档位', `Tier ${tier} · ${getTierConfig(tier).label}`)
@@ -288,6 +353,7 @@ export function mountArt(args: ArtArgs, options: MountOptions & { preset?: strin
     target: canvas,
     preset: presetId,
     semantic: options.semantic ?? pickSemantic(args),
+    appearance: pickAppearance(args),
     seed: args.seed,
     renderer: args.renderer,
     animated,
@@ -407,6 +473,31 @@ export function pickSemantic(args: ArtArgs): SemanticArtConfig {
     if (value !== undefined) out[key] = value
   }
   return out
+}
+
+/**
+ * 把四个外观控件的「未设置」哨兵（''、0、APPEARANCE_UNSET）折叠回 undefined。
+ *
+ * 全未设置时返回 **undefined 而不是 `{}`**：`update()` 按字段合并，空对象虽然等价于无覆盖，
+ * 但传 undefined 才让「这一路没有外观配置」在 HUD 和 story 代码里都读得出来。
+ */
+export function pickAppearance(args: ArtArgs): AppearanceConfig | undefined {
+  // 逐字段可变草稿：`AppearanceConfig` 的字段是 readonly（契约不可变），
+  // 剥掉 readonly 的写法和 `normalizeAppearance` 内部一致，不另造类型。
+  const out: { -readonly [K in keyof AppearanceConfig]: AppearanceConfig[K] } = {}
+  const color = args.appearanceColor.trim()
+  if (color) out.color = color
+  const secondary = args.appearanceColorSecondary.trim()
+  if (secondary) out.colorSecondary = secondary
+  if (args.appearanceLineWidth > 0) out.lineWidth = args.appearanceLineWidth
+  if (
+    args.appearanceBlendMode &&
+    args.appearanceBlendMode !== APPEARANCE_UNSET &&
+    (BLEND_MODE_OPTIONS as readonly string[]).includes(args.appearanceBlendMode)
+  ) {
+    out.blendMode = args.appearanceBlendMode as BlendMode
+  }
+  return Object.keys(out).length > 0 ? out : undefined
 }
 
 /**

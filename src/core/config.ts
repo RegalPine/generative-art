@@ -5,7 +5,8 @@
  *   Default → Preset → Theme → CSS → Data Attribute → JavaScript → Runtime update()
  */
 
-import type { GenerativeArtConfig, SemanticArtConfig } from './types'
+import type { AppearanceConfig, GenerativeArtConfig, SemanticArtConfig } from './types'
+import { normalizeAppearance, type AppearanceParameters } from '../domain/appearance'
 
 /** Default semantic configuration values */
 export const DEFAULT_SEMANTIC: Required<SemanticArtConfig> = {
@@ -41,13 +42,28 @@ export function normalizeSemanticConfig(
   }
 }
 
+/**
+ * Normalize appearance overrides into the plain-data descriptor the stages read.
+ *
+ * @remarks
+ * Unlike {@link normalizeSemanticConfig} the result keeps absent fields absent:
+ * "not configured" and "configured to the layer's own default" must stay
+ * distinguishable, otherwise an empty config would pin every preset to one color
+ * and one width. Validation (trim, clamp, drop non-finite) lives in
+ * `domain/appearance.ts`.
+ */
+export function normalizeAppearanceConfig(config?: AppearanceConfig): AppearanceParameters {
+  return normalizeAppearance(config)
+}
+
 /** Normalize full GenerativeArtConfig with defaults */
 export function normalizeConfig(config: GenerativeArtConfig): Required<
-  Omit<GenerativeArtConfig, 'target' | 'preset' | 'semantic'>
+  Omit<GenerativeArtConfig, 'target' | 'preset' | 'semantic' | 'appearance'>
 > & {
   target: GenerativeArtConfig['target']
   preset: GenerativeArtConfig['preset']
   semantic: Required<SemanticArtConfig>
+  appearance: AppearanceParameters
 } {
   return {
     target: config.target,
@@ -57,5 +73,6 @@ export function normalizeConfig(config: GenerativeArtConfig): Required<
     maxDpr: config.maxDpr ?? 2,
     animated: config.animated ?? true,
     semantic: normalizeSemanticConfig(config.semantic),
+    appearance: normalizeAppearanceConfig(config.appearance),
   }
 }

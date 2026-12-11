@@ -3,10 +3,10 @@
   "entries": {
     ".": {
       "file": "src/index.ts",
-      "total": 592,
+      "total": 598,
       "byCategory": {
-        "value": 416,
-        "type": 175,
+        "value": 420,
+        "type": 177,
         "both": 1
       },
       "names": [
@@ -111,6 +111,24 @@
           "flagBits": 16,
           "category": "value",
           "declaredIn": "src/extension/states.ts"
+        },
+        {
+          "name": "APPEARANCE_VARIABLES",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/css/parser.ts"
+        },
+        {
+          "name": "AppearanceConfig",
+          "flagBits": 524288,
+          "category": "type",
+          "declaredIn": "src/core/types.ts"
+        },
+        {
+          "name": "AppearanceParameters",
+          "flagBits": 64,
+          "category": "type",
+          "declaredIn": "src/domain/appearance.ts"
         },
         {
           "name": "applyCompositePipeline",
@@ -272,7 +290,7 @@
           "name": "BlendMode",
           "flagBits": 524288,
           "category": "type",
-          "declaredIn": "src/material/types.ts"
+          "declaredIn": "src/domain/appearance.ts"
         },
         {
           "name": "blendModeToCompositeOp",
@@ -1035,6 +1053,12 @@
           "flagBits": 2,
           "category": "value",
           "declaredIn": "src/performance/adaptive.ts"
+        },
+        {
+          "name": "DEFAULT_APPEARANCE",
+          "flagBits": 2,
+          "category": "value",
+          "declaredIn": "src/domain/appearance.ts"
         },
         {
           "name": "DEFAULT_BREAKPOINTS",
@@ -1823,6 +1847,12 @@
           "declaredIn": "src/renderer/offscreen.ts"
         },
         {
+          "name": "isParseableCSSColor",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/material/color.ts"
+        },
+        {
           "name": "isPresetCompatible",
           "flagBits": 16,
           "category": "value",
@@ -2181,6 +2211,12 @@
           "flagBits": 2,
           "category": "value",
           "declaredIn": "src/adapter/scheduling.ts"
+        },
+        {
+          "name": "normalizeAppearance",
+          "flagBits": 16,
+          "category": "value",
+          "declaredIn": "src/domain/appearance.ts"
         },
         {
           "name": "normalizeConfig",

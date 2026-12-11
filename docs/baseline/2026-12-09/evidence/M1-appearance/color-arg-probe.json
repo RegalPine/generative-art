@@ -1,0 +1,47 @@
+[
+  {
+    "label": "裸色值无 #（命名色）",
+    "query": "&args=appearanceColor:red",
+    "hud": "{\"color\":\"red\"}",
+    "control": {
+      "kind": "none",
+      "value": null
+    }
+  },
+  {
+    "label": "!23 转义（storybook 文档写法）",
+    "query": "&args=appearanceColor:!23ff6b35",
+    "hud": "\"（跟随 preset）\"",
+    "control": {
+      "kind": "none",
+      "value": null
+    }
+  },
+  {
+    "label": "%23 百分号编码",
+    "query": "&args=appearanceColor:%23ff6b35",
+    "hud": "{\"color\":\"#ff6b35\"}",
+    "control": {
+      "kind": "none",
+      "value": null
+    }
+  },
+  {
+    "label": "rgb() 函数值",
+    "query": "&args=appearanceColor:rgb(255,0,0)",
+    "hud": "{\"color\":\"rgb(255,0,0)\"}",
+    "control": {
+      "kind": "none",
+      "value": null
+    }
+  },
+  {
+    "label": "hsl() 带百分号",
+    "query": "&args=appearanceColor:hsl(20,100%25,50%25)",
+    "hud": "{\"color\":\"hsl(20,100%,50%)\"}",
+    "control": {
+      "kind": "none",
+      "value": null
+    }
+  }
+]

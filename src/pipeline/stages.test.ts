@@ -10,6 +10,7 @@ import { stableStringify } from './hash'
 import { normalizeSemantic } from '../domain/semantic'
 import type { SemanticStage } from '../domain/stage'
 import type { SemanticLayerId } from '../domain/seed'
+import type { ColorStageOutput, MaterialStageOutput } from '../domain'
 
 const input = (density: number): PipelineInput => ({
   semantic: normalizeSemantic({
@@ -83,5 +84,72 @@ describe('Six-layer Stage contract (M1-AC-004)', () => {
     expect(low).toBeLessThan(mid)
     expect(mid).toBeLessThan(high)
     expect(mid).toBe(12) // default reproduces the legacy flow layer count
+  })
+})
+
+/**
+ * Appearance wiring (line color / width). The invariant that matters is two-sided: an
+ * appearance-free run must still produce the pre-appearance constants, and a run with one must
+ * produce the override *inside* the StageResult — so the pipeline hash/caching sees it too.
+ */
+describe('Appearance overrides reach the stages', () => {
+  const runWith = (appearance?: Parameters<typeof createColorStage>[0]) =>
+    createSemanticPipeline([
+      createGeometryStage(),
+      createPatternStage(),
+      createLayoutStage(),
+      createMotionStage(),
+      createColorStage(appearance),
+      createMaterialStage(appearance),
+    ]).run(input(0.5)).results
+
+  const colorOut = (r: ReturnType<typeof runWith>) => r.color!.value as ColorStageOutput
+  const materialOut = (r: ReturnType<typeof runWith>) => r.material!.value as MaterialStageOutput
+
+  it('without appearance the defaults survive untouched (baseline guard)', () => {
+    const plain = runWith()
+    expect(colorOut(plain).colors[0]).toBe('hsl(210, 70%, 45%)')
+    expect(materialOut(plain).materials[0]?.lineWidth).toBe(1.2)
+    expect(materialOut(plain).materials[0]?.blendMode).toBe('screen')
+    expect(plain).toEqual(runWith(undefined))
+  })
+
+  it('a lone color flattens the ramp to that color', () => {
+    const colors = colorOut(runWith({ color: '#ff0000' })).colors
+    expect(colors).toHaveLength(12)
+    expect(new Set(colors)).toEqual(new Set(['#ff0000']))
+  })
+
+  it('two colors build an OKLab ramp and the material layer carries it through', () => {
+    const r = runWith({ color: '#ff0000', colorSecondary: '#0000ff' })
+    const colors = colorOut(r).colors
+    expect(new Set(colors).size).toBeGreaterThan(1)
+    expect(colors[0]).toMatch(/^rgb\(/)
+    // the material stage resolves per-layer color from the color layer, not from the constant
+    expect(materialOut(r).materials[0]?.color).toBe(colors[0])
+  })
+
+  it('an unmixable color degrades to flat instead of to black', () => {
+    // `orange` is paintable by the browser but parseCSSColor cannot read it; silently mixing it
+    // with a second endpoint would produce rgb(0,0,0) strokes.
+    const colors = colorOut(runWith({ color: 'orange', colorSecondary: '#0000ff' })).colors
+    expect(new Set(colors)).toEqual(new Set(['orange']))
+  })
+
+  it('lineWidth and blendMode override the material defaults', () => {
+    const materials = materialOut(runWith({ lineWidth: 6, blendMode: 'multiply' })).materials
+    expect(new Set(materials.map((m) => m.lineWidth))).toEqual(new Set([6]))
+    expect(new Set(materials.map((m) => m.blendMode))).toEqual(new Set(['multiply']))
+  })
+
+  it('appearance participates in the stage input hash (cache must not collide)', () => {
+    const ctx = { semantic: normalizeSemantic({}) } as never
+    const base = createColorStage()
+    const colored = createColorStage({ color: '#ff0000' })
+    const thick = createMaterialStage({ lineWidth: 8 })
+    const plainMaterial = createMaterialStage()
+    expect(base.buildInput(ctx, {})).not.toEqual(colored.buildInput(ctx, {}))
+    expect(plainMaterial.buildInput(ctx, {})).not.toEqual(thick.buildInput(ctx, {}))
+    expect(thick.buildInput(ctx, {})).toMatchObject({ lineWidth: 8 })
   })
 })

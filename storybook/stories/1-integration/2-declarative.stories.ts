@@ -3,11 +3,12 @@ import {
   autoInit,
   createGenerativeArt,
   CSS_VARIABLES,
+  APPEARANCE_VARIABLES,
   parseCSSVariables,
   semanticToCSSVariables,
 } from '@engine/index'
 import type { SemanticArtConfig } from '@engine/core/types'
-import { ART_ARGS, ART_ARG_TYPES, autoDispose, pickSemantic } from '../_art'
+import { ART_ARGS, ART_ARG_TYPES, autoDispose, pickAppearance, pickSemantic } from '../_art'
 import type { ArtArgs } from '../_art'
 
 /**
@@ -34,7 +35,15 @@ export const AutoInit: Story = {
 
     const specs = [
       { preset: 'flow', attrs: { 'data-ga-density': '0.85', 'data-ga-energy': '0.2' } },
-      { preset: 'aurora', attrs: { 'data-ga-softness': '0.9', 'data-ga-depth': '0.8' } },
+      {
+        preset: 'aurora',
+        attrs: {
+          'data-ga-softness': '0.9',
+          'data-ga-depth': '0.8',
+          'data-ga-color': '#ff6b35',
+          'data-ga-line-width': '3',
+        },
+      },
     ] as const
 
     const status = document.createElement('p')
@@ -82,15 +91,26 @@ const CSS_SAMPLE: SemanticArtConfig = {
   focus: 0.6,
 }
 
+/**
+ * 外观变量的样例基线。
+ * 它必须和 CSS_SAMPLE 分开：八个 intent 键能被 `parseFloat` + clamp01 表达，
+ * 而 `--ga-color` 是 token、`--ga-line-width` 不受 [0,1] 约束，
+ * 用同一张表按 `name.replace('--ga-','')` 反查会得到 `undefined`。
+ */
+const CSS_APPEARANCE_SAMPLE = { color: '#ff6b35', lineWidth: 2.4 }
+
 export const CssVariables: Story = {
   name: '--ga-* 变量 → parseCSSVariables',
   render: (args) => {
     const stage = document.createElement('div')
     stage.className = 'ga-stage'
     for (const name of CSS_VARIABLES) {
+      if (APPEARANCE_VARIABLES.includes(name)) continue
       const key = name.replace('--ga-', '') as keyof SemanticArtConfig
       stage.style.setProperty(name, String(CSS_SAMPLE[key]))
     }
+    stage.style.setProperty('--ga-color', CSS_APPEARANCE_SAMPLE.color)
+    stage.style.setProperty('--ga-line-width', String(CSS_APPEARANCE_SAMPLE.lineWidth))
 
     const heading = document.createElement('div')
     heading.className = 'ga-title'
@@ -106,23 +126,28 @@ export const CssVariables: Story = {
     frame.append(canvas)
 
     const sheet = document.createElement('pre')
-    sheet.textContent = semanticToCSSVariables(CSS_SAMPLE)
+    sheet.textContent = semanticToCSSVariables({
+      ...CSS_SAMPLE,
+      appearance: CSS_APPEARANCE_SAMPLE,
+    })
 
     stage.append(heading, frame, sheet)
 
     requestAnimationFrame(() => {
-      const fromCss = parseCSSVariables(canvas)
+      const parsed = parseCSSVariables(canvas)
+      const { appearance: fromCssAppearance, ...fromCssSemantic } = parsed
       const art = createGenerativeArt({
         target: canvas,
         preset: 'mesh',
         // 与 demo 页一致：显式配置覆盖 CSS 变量，CSS 只提供基线。
-        semantic: { ...fromCss, ...pickSemantic(args) },
+        semantic: { ...fromCssSemantic, ...pickSemantic(args) },
+        appearance: { ...fromCssAppearance, ...pickAppearance(args) },
         seed: args.seed,
         renderer: args.renderer,
         animated: args.animated,
       })
       art.start()
-      readback.textContent = `parseCSSVariables() → ${JSON.stringify(fromCss)}`
+      readback.textContent = `parseCSSVariables() → ${JSON.stringify(parsed)}`
       autoDispose(canvas, () => art.destroy())
     })
     return stage

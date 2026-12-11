@@ -11,6 +11,11 @@
 >   - 第 82 行的 `setPreset(name: string): void` **当前为空实现**（`src/core/runtime.ts:152-153`）
 >     → **GAP-006**，M1-13 实现。
 >   - 语义参数（`update()` / `semantic`）**当前不改变画面** → **GAP-001**（Critical/P0），M1 修复。
+>     （M1 起已失效：flow 端到端接通；2026-12-11 外观参数接线后 `update()` 亦接受 `appearance`。）
+>   - 「CSS Integration」节的三条签名与实现不符：`semanticToCSSVariables` 在快照之前就已返回
+>     `string`（而非 `Record<string, string>`），`createCSSObserver` 实际返回 `{ start; stop }`
+>     而非 `{ disconnect }`，`parseCSSVariables` 的返回类型自 2026-12-11 起额外携带 `appearance`。
+>     以 `src/css/parser.ts` 与导出面快照为准。
 >   - 文件头声明的 **`Version: 2.0.0` 属快照内容**，不代表已发布版本；仓库的 version /
 >     CHANGELOG 不一致问题登记为 **GAP-018 / GAP-038**，待 B-3 用户决策。
 > - 修改本文件需同步 `docs/specs/INDEX.md` 与登记册；如与 `public-api-inventory.md` 冲突，
@@ -60,6 +65,7 @@ function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt
 - `seed?: number` — Random seed
 - `renderer?: 'auto' | 'canvas2d' | 'webgl' | 'webgpu'` — Renderer type
 - `semantic?: Partial<SemanticArtConfig>` — Semantic overrides
+- `appearance?: AppearanceConfig` — Appearance overrides（2026-12-11 追加，见下）
 
 **SemanticArtConfig:**
 - `density: number` (0~1) — Element count density
@@ -77,11 +83,55 @@ function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt
 - `resume(): void` — Resume rendering
 - `stop(): void` — Stop rendering
 - `destroy(): void` — Dispose all resources
-- `update(semantic: Partial<SemanticArtConfig>): void` — Update semantic params
+- `update(config: Partial<SemanticArtConfig> & { appearance?: AppearanceConfig }): void` — Update semantic and/or appearance params（2026-12-11 起接受 `appearance`）
+- `resetAppearance(): void` — 丢弃全部外观覆盖，回到 preset 自带外观（2026-12-11 新增）
 - `setSeed(seed: number): void` — Change seed
 - `setPreset(name: string): void` — Change preset
 - `getState(): LifecycleState` — Current lifecycle state
 - `getFPS(): number` — Current FPS
+
+### Appearance Controls（2026-12-11 追加，**非** 2026-10-29 快照内容）
+
+八个语义旋钮表达不了「线条什么颜色 / 多粗」，`appearance` 是为此新增的正交入口。
+每个字段都是**覆盖**而非默认值：不传 = 保持该层自己产出的外观，因此
+`appearance: {}` 与完全不传在像素上等价（默认零行为变更由
+`src/pipeline/stages.test.ts`、`src/semantic-e2e.test.ts` 与视觉基线共同守住）。
+
+```typescript
+type AppearanceConfig = {
+  color?: string // 线条主色，任意 CSS 颜色
+  colorSecondary?: string // 色带第二色，仅与 color 同时给出才做 OKLab 渐变
+  lineWidth?: number // 线宽 DIP，normalizeAppearance clamp 到 [0.1, 512]
+  blendMode?: BlendMode // 10 值联合，写错是编译错误而非静默回退
+}
+```
+
+| 入口                                                      | 载体       | 生效路径                                                                  |
+| --------------------------------------------------------- | ---------- | ------------------------------------------------------------------------- |
+| `createGenerativeArt({ appearance })`                     | 配置对象   | pipeline stage（进入 StageResult 哈希）或 legacy `applyAppearanceToScene` |
+| `art.update({ appearance })`                              | 按字段合并 | 同上；省略字段保留上一次覆盖值                                            |
+| `art.resetAppearance()`                                   | 方法       | 清空全部覆盖并重建                                                        |
+| `--ga-color` / `--ga-color-secondary` / `--ga-line-width` | CSS 变量   | `parseCSSVariables` → `appearance`                                        |
+| `data-ga-color` / `-color-secondary` / `-line-width`      | HTML 属性  | `autoInit()`，优先级高于 CSS 变量                                         |
+
+> `--ga-blend-mode` **故意不存在**：合成方式与图层栈/后处理交互，且 `BlendMode`（10 值）是
+> `ExtendedBlendMode`（16 值）的子集，用字符串变量表达会绕过编译期拼写检查。需要它时走
+> 可编程的 `appearance.blendMode`。
+>
+> **优先级链（2026-12-11 起三级）**：用户 `appearance` > `PresetSchema.material` > 各层内置默认值。
+> 中间级由 `src/preset/material-appearance.ts` 的 `resolveAppearance` 在 `rebuild()` 里**单点解析**，
+> 两条构建路径（pipeline stage / legacy 末端 shim）同源。投影范围只有
+> `color` / `color.secondary` / `lineWidth` / `blendMode` 四个字段；颜色对**成对**裁决 ——
+> 用户给了 `color` 则整对归用户（丢弃 preset 的 `secondary`），只给 `colorSecondary` 则保留 preset 的
+> base；`lineWidth` / `blendMode` 逐字段合并。
+>
+> ⚠ **默认渲染因此改变**：`preset.material` 生效后，60 个内置 preset 的默认色是各自声明的单色
+> （flow `#4488cc` / aurora `#44cc88`），不再是 builder 调色板或 `hsl(210, 70%, …)` 派生色；
+> flow 的默认 `blendMode` 也由 stage 的 `'screen'` 变为声明的 `'normal'`。
+>
+> 未接入项：`material.opacity` / `gradient` / `glow` / `blur` / `grain` / `noise` / `depth`
+> 仍只声明未消费（appearance 契约没有这些字段，刻意不投影）→ 登记为 **GAP-007** 的未闭合部分。
+> 另：60 个内置 preset 无一声明 `color.secondary`，故 legacy 路径的 `colorEnd` 会被抹平为单色。
 
 ### Seed & Math
 
@@ -346,6 +396,23 @@ mergeResponsiveConfig(base, overrides): SemanticArtConfig
 DEFAULT_BREAKPOINTS: ResponsiveBreakpoint[]
 ```
 
+**2026-12-11 实况**（上面三条签名属 2026-10-29 快照，与实现不符，见文件头说明）：
+
+```typescript
+parseCSSVariables(el: HTMLElement): Partial<SemanticArtConfig> & { appearance?: AppearanceConfig }
+createCSSObserver(el, cb): { start(): void; stop(): void }
+semanticToCSSVariables(config: SemanticArtConfig & { appearance?: AppearanceConfig }): string
+
+CSS_VARIABLES: string[]         // **11 项**（8 条意图 + 3 条外观），2026-12-11 由 8 项扩容
+APPEARANCE_VARIABLES: string[]  // ['--ga-color', '--ga-color-secondary', '--ga-line-width']
+```
+
+> 分表而非合表的原因：八条意图变量走 `parseFloat` + `clamp01`，而颜色是不透明 token、
+> 线宽是无界像素值，共用一张映射会把 `#f00` 变成 `NaN`、把 `3` 变成 `1`。
+> 因此**构建控制面板时不要拿 `CSS_VARIABLES` 统一 clamp**，外观三项请用 `APPEARANCE_VARIABLES`。
+> 另：`createCSSObserver` 的变更检测此前有缺陷（用变量名索引以字段名为键的对象，恒判「未变化」），
+> 2026-12-11 已修 —— 在此之前「改 `--ga-*` 无反应」属缺陷而非配置问题。
+
 ---
 
 ## Plugin System
@@ -480,7 +547,11 @@ createMockMarketplaceAPI(): MarketplaceAPI
 本包的公共 API 契约由**可执行快照**权威定义，不是自由文本：
 
 - **`src/public-api.snapshot.test.ts`** 锁定 `src/index.ts` 的导出名集合 ——
-  **175 项 type-only 快照** + **两张 inline snapshot**（导出名清单）。任何导出增删/改名都会使其变红。
+  **177 项 type-only 快照** + **两张 inline snapshot**（导出名清单）。任何导出增删/改名都会使其变红。
+  （口径 2026-12-11 由 175 → 177：外观参数接线新增 `AppearanceConfig` / `AppearanceParameters`
+  两个 type-only 导出；值侧另有 `APPEARANCE_VARIABLES` / `DEFAULT_APPEARANCE` /
+  `normalizeAppearance` / `isParseableCSSColor`，只进 inline 清单、不影响 type-only 差值。
+  历史文档与 M8 批次记录中的「175」均指本次变更前状态。）
 - 因此**「API 变更」在物理上无法静默发生**：滚动快照 = 一次显式的、需在 commit/PR 里论证的评审动作。
   「API Diff = 空集」本身即是一项可核验的交付成果（见 CHANGELOG M8-04 节）。
 
@@ -491,10 +562,20 @@ createMockMarketplaceAPI(): MarketplaceAPI
 | 变更类型 | 版本位 | 快照影响 | 处置 |
 |----------|--------|----------|------|
 | Bug fix / 内部重构（导出集合不变） | PATCH `x.y.Z` | 无 | 常规；`check-dist-ast-equivalence` 守运行时等价 |
-| 新增向后兼容导出（`export` 新符号） | MINOR `x.Y.0` | 滚动 175 快照 +1 | 强制评审：新符号必须进快照并说明稳定性 |
+| 新增向后兼容导出（`export` 新符号） | MINOR `x.Y.0` | 滚动 type-only 快照 +1 | 强制评审：新符号必须进快照并说明稳定性 |
 | 破坏性变更（删/改导出名、改签名语义、改默认值） | MAJOR `X.0.0` | 滚动快照 | **需 ADR + 弃用流程**；默认值类属破坏性契约变更（如 seed）由用户裁定 |
 
 `0.y.z` 阶段（当前 `0.1.0`，**从未发布 registry**）MINOR/MAJOR 边界从宽，但快照门不变。
+
+**2026-12-11 外观批次的归类（ADR-IMP-025 §9）**：
+
+| 变更                                                 | 归类                            | 说明                                                                                                                                |
+| ---------------------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 6 个新增导出                                         | MINOR                           | 纯新增，`REMOVED = []`（E-3 实测）                                                                                                  |
+| `update()` 参数放宽（新增可选 `appearance`）         | MINOR（向后兼容）               | 旧调用签名完全可用                                                                                                                  |
+| **`GenerativeArt` 新增必需方法 `resetAppearance()`** | MINOR，但**对实现方是破坏性的** | 调用方无感；**自行 `implements GenerativeArt` 的第三方升级即编译失败**，须补 1 个方法。是否降级为 optional 记为 M8-08 前待决（MR2） |
+| `CSS_VARIABLES` 取值 8 → 11 项                       | MINOR（行为变更，非签名变更）   | 导出名与类型不变；依赖其内容做统一 clamp 的宿主需改用 `APPEARANCE_VARIABLES`                                                        |
+| 默认渲染输出                                         | **零变更**                      | `DEFAULT_APPEARANCE = {}`，未配置外观时代码路径与数值逐字同改动前                                                                   |
 
 ### 弃用流程（Deprecation）
 

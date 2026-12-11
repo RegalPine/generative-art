@@ -97,8 +97,8 @@ export function okLabToRGB(lab: OKLabColor): RGBColor {
 
 /** Interpolate two colors in OKLab space (perceptual) */
 export function interpolateOKLab(color1: string, color2: string, t: number): string {
-  const rgb1 = parseHexColor(color1)
-  const rgb2 = parseHexColor(color2)
+  const rgb1 = parseCSSColor(color1)
+  const rgb2 = parseCSSColor(color2)
   const lab1 = rgbToOKLab(rgb1)
   const lab2 = rgbToOKLab(rgb2)
 
@@ -118,13 +118,53 @@ export function okLabToCSS(lab: OKLabColor): string {
   return `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`
 }
 
-/** Parse any CSS color string to RGB (simplified — supports hex and rgb()) */
+/** `rgb()` / `rgba()` triple — alpha is read but dropped (RGB model has none). */
+const RGB_RE = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i
+/** `hsl()` / `hsla()` — comma (`hsl(210, 70%, 45%)`) and space syntax both match. */
+const HSL_RE = /^hsla?\(\s*(-?[\d.]+)(?:deg)?[,\s]+(-?[\d.]+)%?[,\s]+(-?[\d.]+)%?/i
+
+/** Map one HSL channel to sRGB (0–255), `t` normalized to [0, 1). */
+function hueToRgb(p: number, q: number, tRaw: number): number {
+  let t = tRaw
+  if (t < 0) t += 1
+  if (t > 1) t -= 1
+  if (t < 1 / 6) return p + (q - p) * 6 * t
+  if (t < 1 / 2) return q
+  if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6
+  return p
+}
+
+/** Parse `hsl(h, s%, l%)` / `hsla(...)` into sRGB, or `null` when unparseable. */
+function parseHslColor(color: string): RGBColor | null {
+  const m = HSL_RE.exec(color)
+  if (!m) return null
+  const h = parseFloat(m[1]!)
+  const s = parseFloat(m[2]!) / 100
+  const l = parseFloat(m[3]!) / 100
+  if (!Number.isFinite(h) || !Number.isFinite(s) || !Number.isFinite(l)) return null
+  if (s === 0) {
+    const gray = Math.round(Math.max(0, Math.min(1, l)) * 255)
+    return { r: gray, g: gray, b: gray }
+  }
+  const clampedS = Math.max(0, Math.min(1, s))
+  const clampedL = Math.max(0, Math.min(1, l))
+  const q = clampedL < 0.5 ? clampedL * (1 + clampedS) : clampedL + clampedS - clampedL * clampedS
+  const p = 2 * clampedL - q
+  const hk = (((h % 360) + 360) % 360) / 360
+  return {
+    r: Math.round(hueToRgb(p, q, hk + 1 / 3) * 255),
+    g: Math.round(hueToRgb(p, q, hk) * 255),
+    b: Math.round(hueToRgb(p, q, hk - 1 / 3) * 255),
+  }
+}
+
+/** Parse any CSS color string to RGB (supports `#hex`, `rgb()/rgba()`, `hsl()/hsla()`) */
 export function parseCSSColor(color: string): RGBColor {
   if (color.startsWith('#')) {
     return parseHexColor(color)
   }
 
-  const rgbMatch = color.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/)
+  const rgbMatch = color.match(RGB_RE)
   if (rgbMatch) {
     return {
       r: parseInt(rgbMatch[1]!, 10),
@@ -133,6 +173,26 @@ export function parseCSSColor(color: string): RGBColor {
     }
   }
 
+  const hsl = parseHslColor(color)
+  if (hsl) return hsl
+
   // Fallback: return black
   return { r: 0, g: 0, b: 0 }
+}
+
+/**
+ * Can the engine actually read this color string?
+ *
+ * @remarks
+ * Browsers paint far more than {@link parseCSSColor} understands (named colors,
+ * `color()`, `lab()`…), so any code that *mixes* colors — the OKLab ramp, the
+ * derived luminance — must gate on this predicate instead of silently mixing an
+ * unknown string as black.
+ */
+export function isParseableCSSColor(color: string): boolean {
+  if (typeof color !== 'string') return false
+  const value = color.trim()
+  if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)) return true
+  if (RGB_RE.test(value)) return true
+  return parseHslColor(value) !== null
 }

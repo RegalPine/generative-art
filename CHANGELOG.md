@@ -16,6 +16,227 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased] — 外观参数接线批次（线条颜色 / 粗细首次可控；尚未发布）
+
+> 起因是一句用户提问：「线条颜色 线条粗细不能控制吗」—— 答：**此前无任何入口**
+> （`color/stage.ts` 硬编码 `hsl(210, 70%, …)`、`material/stage.ts` 硬编码 `lineWidth: 1.2`，
+> 而三后端的 `DrawCommand.style` 完全认这两个字段）。用户经 AskUserQuestion 选定
+> **「全链路接线（推荐）」**：stage 支持注入配置、`GenerativeArtConfig` 新增 `appearance`、
+> `update()` 生效、`MaterialConfig` 补 `lineWidth`，**默认值不变以保像素一致性**，同步滚动公共 API 快照。
+> 决策与偏离记录见 **ADR-IMP-025**（M0 之后首个续号 ADR）。
+> ⚠ 第一批把已批准优先级链的中间级 `preset.material` 记为**刻意未接**并请求复核；用户随后批准
+> 「现在就全量接入」，该偏离已在本节闭合 —— **代价是默认渲染不再逐字节不变**（见下 Changed 与
+> Other 段），`tests/visual/golden/` 的三张基线图因此陈旧、待获批环境滚动。
+
+### Added
+
+- **`src/domain/appearance.ts`（新契约，零依赖叶子层）**：`AppearanceParameters`
+  （`color` / `colorSecondary` / `lineWidth` / `blendMode`，全 readonly 可选）、
+  `DEFAULT_APPEARANCE = Object.freeze({})`、`normalizeAppearance`（trim 去空、`lineWidth` 限定
+  [0.1, 512]、非有限值**丢弃**而非夹紧）、`sameAppearance`。契约核心是
+  「**每个字段都是 override，不是 default**」——`{}` 必须等价于「没传」，否则默认渲染会被钉死。
+- **五个生效入口首次贯通**：① `createGenerativeArt({ appearance })`；② `art.update({ appearance })`
+  （逐字段与已提交值合并，缺省字段保持既有覆盖）；③ `art.resetAppearance()`（`update()` 会合并，
+  「省略」在它里面无法表达「撤销」，故单列一个方法）；④ CSS 变量 `--ga-color` /
+  `--ga-color-secondary` / `--ga-line-width`；⑤ 声明式 `data-ga-color` / `data-ga-color-secondary` /
+  `data-ga-line-width`（autoInit，次序与意图量一致：`data-*` > CSS 变量）。
+  `--ga-blend-mode` **刻意不存在**：CSS 侧无法校验联合成员，合成只保留程序侧旋钮。
+- **pipeline 路径注入**：`createColorStage(appearance)` / `createMaterialStage(appearance)` 在**构造期**
+  接收覆盖，并把 `lineWidth` / `blendMode` 写进 `buildInput` 返回值 → 进入 `inputHash` 与 StageResult
+  缓存语义；`createFlowPipeline(appearance)` 只递给 color / material 两层，结构层永不见外观。
+  缺省常量 `1.2` / `'screen'` 原样保留。
+- **legacy 路径 shim（`src/scene/appearance-override.ts`）**：其余 59 个 preset 无 stage 可注入，
+  覆盖改在唯一咽喉 `RenderScene` 上施加，规则**刻意收窄**：`lineWidth` 仅作用 `'curve'` / `'line'`
+  （`filled-curve` 的同名字段是带宽、`points` 的是半径），`color` 跟随 `colorEnd` / `glowColor`，
+  无覆盖时**返回同一实例**（默认路径零分配、零差异）。
+- **6 个向后兼容导出**：`normalizeAppearance`、`DEFAULT_APPEARANCE`、`AppearanceParameters`、
+  `AppearanceConfig`、`isParseableCSSColor`、`APPEARANCE_VARIABLES`。E-3 重跑实测
+  **ADDED 恰为此 6 个、REMOVED 为空集**；type-only 口径 **175 → 177**，`total 592 → 598`，
+  `src/public-api.snapshot.test.ts` 两张 inline snapshot 已滚动。
+- **新增测试文件**：`src/scene/appearance-override.test.ts`、`src/core/runtime-appearance.test.ts`、
+  `src/css/parser.test.ts`；并在 `src/pipeline/stages.test.ts` 断言「带 appearance 的 stage 输入
+  ≠ 不带的输入」、在 `src/domain/domain.test.ts` / `src/core/core.test.ts` 覆盖归一化与配置面。
+  （依 ADR-IMP-024 §10 MR3「先补测试再改冻结文件」的前提执行。）
+- **`MaterialConfig.lineWidth`** 声明补齐（`src/material/types.ts:33`）：该层此前只能把线宽埋在
+  builder 常量里。**注意**：第二批起它已有消费者（经 `resolveAppearance` 投影），但 60/60 内置 preset
+  无一声明它，故默认路径的线宽仍由 builder 常量决定（见 Changed）。
+- **`src/preset/material-appearance.ts`（第二批，内部模块，不导出）**：`presetMaterialToAppearance` +
+  `resolveAppearance` —— 三级优先级链的中间级。投影范围**刻意收窄**为
+  `material.color.value → color`、`material.color.secondary → colorSecondary`、
+  `material.lineWidth → lineWidth`、`material.blendMode → blendMode`；`opacity` / `gradient` / `glow` /
+  `blur` / `grain` / `noise` / `depth` **不投影**（appearance 契约没有这些字段，凭空发明会静默加宽公共
+  契约）。合并规则不对称：`lineWidth` / `blendMode` 逐字段合并；颜色对**成对**裁决 —— 用户给了 `color`
+  则整对归用户（丢弃 preset 的 `secondary`，与外来 base 配出没人要的渐变更糟），只给 `colorSecondary`
+  则保留 preset 的 base（没有 base 的端点不是颜色）。preset 数据与用户输入走同一个 `normalizeAppearance`。
+  新增 `src/preset/material-appearance.test.ts`（10 例）+ `src/core/runtime-appearance.test.ts` 补 3 例。
+
+### Changed
+
+- **`BlendMode` 声明位迁移**：`src/material/types.ts` → `src/domain/appearance.ts`，原位置改
+  `export type { BlendMode }` re-export。动因是 `core/types.ts` 需要该联合收窄
+  `AppearanceConfig.blendMode`，而 `material` 已依赖 `core`，反向 import 会闭合
+  `core ↔ material` 目录级环（E-2 图定义见 `docs/baseline/2026-12-09/dependency-graph.md:8-9`）。
+  效果：`BlendMode` 仍可从 `material` 导入，**公共导出集逐字节不变**，且实测零新增目录级边。
+  手法与 ADR-IMP-012「契约所有者目录 vs 文件位置」同构。
+- **`CSS_VARIABLES` 取值 8 → 11 项**（导出名与类型不变）：意图量与外观量分表，因为颜色是不透明
+  token、线宽是无界像素值，共表会把 `#f00` 变成 `NaN`、把 `3` 变成 `1`。为避免宿主沿用
+  「统一 clamp01」的旧假设，同批拆出 `APPEARANCE_VARIABLES` 供控制面板使用。
+- **`interpolateOKLab` 由 `parseHexColor` 改走 `parseCSSColor`**，`parseCSSColor` 自身补
+  `hsl()` / `rgba()`（逗号与空格两种语法）支持。hex 输入路径逐字节不变（`#` 前缀仍走 `parseHexColor`）。
+  配套新增 `isParseableCSSColor` 作为**混合前的网关**：浏览器能画但引擎不能混的颜色
+  （`orange`、`lab()`…）此前被静默当成黑色参与 OKLab 混合。
+- **`buildScene()` 参数收窄**为 `Pick<GenerativeArtConfig, 'preset'>`（内部函数，非公共面）：
+  其余字段都在别处解析（semantic 走 builder 自身常量、appearance 走 `rebuild()` 末端覆盖），
+  只声明真实依赖以避免归一化后的 `appearance` 形状在此不可赋值。
+- **`preset.material` 中间级：先记偏离、后经批准接入**。第一批把它登记为对已批准方案的**单点偏离**
+  （实测 `src/preset/built-in.ts` 的 **60/60** preset 都声明 `material: { color, opacity, blendMode }`，
+  一旦生效即覆盖 color 层派生色、**默认渲染全量改变**，与「默认值零行为变更」前提互斥），并请求复核；
+  用户随后批准「现在就全量接入」，第二批由 `src/preset/material-appearance.ts` 的 `resolveAppearance`
+  在 `runtime.ts` 的 `rebuild()` 里**单点解析**，pipeline 与 legacy 两条路径同源喂入。
+  **行为后果（全部如实登记）**：
+  ① 默认渲染**不再逐字节不变** —— 60 个 preset 的默认色由各自 builder 调色板变为声明的单色
+  （flow `#4488cc`、aurora `#44cc88`），flow 的 `blendMode` 由 stage 默认 `'screen'` 变为声明的
+  `'normal'`（浏览器侧实测 `composite='source-over'`）；
+  ② legacy 路径的渐变被**抹平为单色** —— 60/60 preset 无一声明 `color.secondary`，而
+  `appearance-override.ts:56` 的 `colorEnd = colorSecondary ?? color` 会把 builder 的另一端点一并改成
+  base 色（实测 aurora `gradientStops=[]`），视觉丰富度下降是**事实**；
+  ③ `tests/visual/golden/canvas2d/dpr1/` 的三张基线图（flow / mesh / waves）**已陈旧**，本批
+  **只登记不重生成**（`golden/index.json` 要求覆盖需审批，且禁止用 `--update-snapshots` 掩盖回归），
+  滚动须在获批环境单独做；
+  ④ `material.opacity` / `gradient` / `glow` / `blur` / `grain` / `noise` / `depth` 仍只声明未消费
+  → **GAP-007** 维持 `identified`，口径与 `docs/API_REFERENCE.md`「Appearance Controls」节一致。
+
+### Fixed
+
+- **`createCSSObserver` 此前对所有变量都静默失效**：`hasChanged` 用 CSS 变量名（`--ga-density`）
+  去索引以配置字段名（`density`）为键的对象，两侧恒为 `undefined` → 恒判「未变化」。
+  改为按 `Object.values(map)` 比对并追加 appearance 一轮。即「改 `--ga-*` 没反应」不是配置问题，
+  是这个缺陷。
+- **治理采集器的 Windows 缺陷（b1）**：`scan-public-api.mjs` / `scan-dependencies.mjs` /
+  `scan-spec-index.mjs` 三处 —— `new URL(...).pathname` 在本机得到 `/F:/…` 而非可解析路径、
+  `path.relative` 产出反斜杠导致键不匹配、Python `open()` 未指定 encoding 落 cp936。
+  一手实测后果：**未改动的** `scan-spec-index.mjs` 在 Windows 上把 111 行全部判为过期，
+  同一文件在 ubuntu 上 0 行。根因（缺 `.gitattributes` + `core.autocrlf=true`）登记为 **TD-021**。
+- **storybook 热更新页的日志把关键信息冲掉**：`button()` 包装器在 `run()` 之后无条件写
+  `${label} → ok`，而 `run()` 内部刚写完 `update → appearance={…}` —— 于是「实际提交了哪组外观」
+  这行最有取证价值的内容被覆盖，浏览器侧只能靠像素反推。改为 `run()` 可返回一句更具体的日志。
+- **同页 density 首点是空操作**：`DENSITY_STEPS` 从 `0` 起步时第一下落在 `0.5`
+  === `DEFAULT_SEMANTIC.density`，被 `update()` 的 `sameSemantic` 短路（GAP-002）判为无变化直接
+  return，画面不动却被记成 ok。两个计数器改从 `-1` 起步，第一击即序列首格。
+- **本批 `pickAppearance()` 的 3 处 readonly 赋值**（`storybook/stories/_art.ts`）：
+  `AppearanceConfig` 的字段是 `readonly`（契约不可变），往空对象上直接写字段是 **TS2540**。
+  之所以到取证阶段才被发现：`storybook/tsconfig.json` 不在任何 CI 门禁里，stories 又由 vite
+  的 esbuild 转译（不做类型检查）。改为沿用 `normalizeAppearance` 的
+  `{ -readonly [K in keyof AppearanceConfig]: AppearanceConfig[K] }` 同型写法
+  （`src/domain/appearance.ts:93`），**运行时逐字节等价**（重跑 `appearanceProbe` 数值不变），
+  修后 `npx tsc -p tsconfig.json --noEmit`（storybook 目录）**EXIT=0**。
+- **本批引入并即时修掉的 9 个测试侧类型错误**：`buildInput(ctx)` → `buildInput(ctx, {})`
+  （`domain/stage.ts:80` 要求两个必填参数），4 处 `GenerativeArt` mock 补 `resetAppearance`
+  （`AdapterEngine = GenerativeArt`，`adapter/contract.ts:85`）。修完经 A/B 比对确认
+  `typecheck:test` 报错集合与 HEAD **逐条相同**（各 24 条，新增 0 / 消除 0）。
+
+### Other
+
+- **质量门禁实测**：`npm run typecheck` **EXIT=0**、`npm run lint` **EXIT=0（0 error / 13 既有 warning）**、
+  `npm run build` **EXIT=0**、`npm test` = **80 文件 / 1264 测试**，失败**全部是墙钟超时**：
+  两次全量分别 **2 例**（`src/worker/pool.test.ts`、`src/adapter/ssr.test.ts:114`）与 **1 例**（只剩 pool）
+  ⇒ ssr 属间歇。定性判据（可复用）：`npx vitest run --reporter=basic --testTimeout=30000`
+  同一份代码 **80 文件全绿**；而 `vitest.config.ts` 根本**没配** `testTimeout`，所有用例都吃
+  vitest 默认的 5000ms，ssr 那条独跑就要 **4948ms**（余量 52ms）。已连根因一起登记进 **TD-008**。
+  pool 一实例沿用既有归因：同一台机器交替各跑 3 轮「HEAD 工作树 vs 本批工作树」
+  实证：HEAD = 4028 / 4065 / **5265(TIMEOUT)** ms，本批 = 4038 / **5246(TIMEOUT)** / **5252(TIMEOUT)** ms，
+  通过态两侧一致（≈4.03 s）⇒ **既有 flaky，与本批无关**。
+- **格式化只碰本批文件**（依 RSK-IMP-017 的教训，未跑全仓 `npm run format`）：对 28 个触碰文件跑
+  `prettier --write`，并逐行核对 prettier 想改的行**全部**落在新增代码上。全仓文件数口径
+  （本批不合规 **250** vs HEAD **273**）会被 Windows CRLF 淹没而失真，因此另做一版
+  **LF 归一后统计 prettier 需要改动的行数**的精确口径（同一把尺同时量 HEAD 与工作树）：
+  新建 / 大改的 markdown 全部收敛到 **0 差异行**（`ADR-IMP-025.md`、证据目录 `README.md`、
+  `docs/adr/INDEX.md` 15 → 0、`storybook/README.md` 6 → 0、`technical-debt.md` 回到 0 = HEAD 0），
+  `CHANGELOG.md` 停在 **50 = HEAD 50**（本批新增行零贡献），`architecture-gaps.md` **59 < HEAD 60**，
+  `capability-matrix.md` 69 = HEAD 69、`API_REFERENCE.md` 71 = HEAD 71
+  —— 存量表格的不合规不随本批重写，以免格式 diff 淹没 review。
+  判据是「**working ≤ HEAD**」而不是「绝对 0」；这把尺已收进仓库，退出码可直接当门禁：
+  `python docs/baseline/2026-12-09/evidence/tools/check-md-prettier-drift.py <文件…>`（实测 **EXIT=0**）。
+  对照事实：HEAD 的 `ADR-IMP-021～024.md` 同口径差异行均为 **0**，说明仓库约定里 **markdown 也归
+  prettier 管**，新建文档不能豁免。
+- **两个测量坑（都是本批自己写的尺子带出来的）**：
+  ① 用 `subprocess(text=True)` 把 CRLF 内容喂给 `prettier --stdin-filepath`，会被 Python 再翻一次
+  换行（`\r\n` → `\r\r\n`），`CHANGELOG.md` 一度被读成 107 乃至 956 条差异（bytes 管道后真值 50）。
+  ② 尺子初版**按行号逐行比对**，而 prettier 会增删行（markdown 列表前后补空行），行数一变整段错位——
+  `docs/API_REFERENCE.md` 被读成 HEAD 455 / working 520，改成 difflib opcodes 口径后真值 **71 / 88**。
+  错位噪声把「本批让文件更不合规」这件事掩盖了 4 倍，修好尺子才暴露出 3 处真实违规。
+  收敛办法不是整文件 `--write`（那会顺带重排存量 68 行），而是
+  `apply-prettier-to-added-lines.py` —— **只采纳落在本批改动区间内的 prettier 结果**；
+  表格类则靠压缩新增单元格文案（prettier 按显示宽度补白，CJK 计 2 列，
+  新行不超过该列原宽就不触发整列重排）。下钻工具一并入库：
+  `explain-md-prettier-drift.py`（哪几段）、`explain-md-table-width.py`（哪一列被谁顶宽）。
+  **换尺子之后要回头重测已经写进文档的每个数字** —— 本批这条教训兑现了两次。
+- **一次实际违反与回滚**：收尾时对 `CHANGELOG.md` 跑了 `prettier --write`，把该文件 HEAD 侧本就
+  存在的 **50 行不合规**一并重排，混进 diff。量化后逐行还原（对齐关系：`git show HEAD:` 原文与其
+  prettier 输出行数相同 ⇒ 按行号可一一对应），最终 `git diff --numstat -- CHANGELOG.md` = **`154 0`**
+  —— 154 行本批新增、**零删除**。教训：markdown 的 `--write` 不是无害操作，动手前先量 HEAD 基线，
+  动手后必须复测 diff 的行数构成（详见 `ADR-IMP-025.md` §13 RSK-IMP-017）。
+- **派生证据链字节级幂等**：重跑 ci.yml 的 freshness 链后，`docs/baseline` + `docs/registers` +
+  `docs/specs` 的 sha256 清单零漂移（不止 `git diff --numstat` 相同；比对时忽略 EOL，否则 TD-021 的
+  CRLF 会让清单永远「漂移」），9 个治理门禁
+  （`check-exports-artifacts` / `check-tracker` / `tally-gaps` / `tally-debt` / `tally-risks` /
+  `tally-capability` / `tally-adrs` / `check-forbidden` / G-2 `check-record-consistency`）**全部 EXIT=0**。
+  这条链原先只能手抄 15 条命令，漏跑就得到假绿 —— 已收进
+  `python docs/baseline/2026-12-09/evidence/tools/run-gates.py`（失败返回非 0，可当本地门禁）。
+  该入口在本批修掉一个**自身误判**：改了被扫描的文档（如 `docs/API_REFERENCE.md`）之后首轮必然重写
+  派生 JSON，旧逻辑把这报成 `NOT IDEMPOTENT`；现按**两轮**定性 —— 第二轮归零记 `SETTLED`，
+  连续两轮都漂移才算真不幂等。另加一条**仅本地**的门禁（本批触碰的 md 的 prettier 合规度
+  working ≤ HEAD），输出单独分节标注「不在 ci.yml」，防止把本地全绿读成 CI 全绿。
+- **登记册同步**：GAP-001 追加「五个入口首次贯通」进度、GAP-007 追加 `preset.material` 未接证据、
+  GAP-051 行数口径 230 → **321**（E-1 实测 `src/css/` 3 文件）、GAP-053 用 `git show HEAD:` 证明
+  「376 / `@deprecated` 0」在本批之前就已失真（HEAD 实为 total 592）；技术债新增 **TD-021**
+  （EOL 漂移）+ TD-008 新实例（20 条 → **21 条**）；risks.md 的 RSK→TD 反向映射补 `014↔TD-021`
+  并声明该映射自始不完整。
+- **浏览器侧实测已完成**（依 ADR-IMP-014 / RSK-IMP-020，不用 determinism 或单测冒充视觉证据）：
+  playwright-cli 0.1.7 + storybook dev 11.0.3 实测三条入口与热更新按钮，全部改变画面且方向正确 ——
+  线宽 0.6/2/4/10 的墨迹像素 `101675 / 141437 / 185302 / 284777` 单调递增、
+  `resetAppearance()` 后指纹与初始默认逐字段相同（`ink=120544` / `mean=[62,142,218]`）、
+  legacy 路径（aurora）覆盖生效、非 hex 的 `rgb(255,0,0)` 平均色实测就是 `[255,0,0]`；
+  声明式入口走**绝对**断言且同格回显「因」：继承 `--ga-color` 的格 mean `255,100,32`，
+  带 `data-ga-color` 的格 mean `255,102,51`（63% 网格采样命中），同页只写 `data-ga-density`
+  的格 mean `48,138,222` 保持 preset 默认蓝。按钮路径连采两帧的噪声地板为 0，且用入库脚本
+  重跑后 `ink` / `mean` 逐字段一致，故该路径数字可作回归参照；`appearanceProbe` 的 `shotPair`
+  则**同命令连跑五次**核对 —— 6 对结论与方向五次一致，但带动画格的基线侧聚合值随采集相位漂移，
+  且第 4、5 次又摆回第 1 次的值（实测某对基线 mean `73,191,118` → `58,188,95` → `73,191,118`），
+  所以引用的 `shotPair` 数字标注为单次采样、只作同次内成对比较。
+  证据留存 `docs/baseline/2026-12-09/evidence/M1-appearance/`（12 PNG + 4 JSON + README），三条路径
+  都收进了可重跑入口：`storybook/scripts/verify-render.mjs` 的 `appearanceProbe` /
+  `declarativeProbe`，以及同目录入库的 `collect-runtime.js` + `collect-runtime.py`。
+  ⚠ 顺带登记一处处置失当：`controls-evidence.json` / `declarative-evidence.json` 的一次性采集脚本
+  未入库即被清理，其「主色覆盖 99.6% 像素」一类数字（用的是较松的颜色阈值，且 JSON 没记阈值）
+  已不可复现，只作为当时那次采集的快照保留；本批起以 45 阈值的新口径为准。
+  另记两个坑：Storybook 11 不认 `!23` 转义（`%23` 才有效）、`run-code` 的 VM 里没有
+  `require`/`process`。`typecheck:test` job 仍为 observe-only（`ci.yml:113-125`，C-4 裁定），非阻塞。
+- **第二批（`preset.material` 中间级接入）实测**：
+  ① 全量 `npx vitest run --reporter=basic --testTimeout=30000` = **81 文件 / 1277 测试全绿**
+  （较第一批 +1 文件 / +13 测试）；`npm run typecheck` **EXIT=0**、`npm run lint` **EXIT=0
+  （0 error / 13 既有 warning）**、`npm run build` **EXIT=0**。
+  ⚠ 收尾首轮全量曾 **1 例失败**：`perf.bench.test.ts > parseVersion + compareVersions: 5000 ops < 20ms`
+  （实测 **22.90ms**）—— 该轮我**并行**执行了 `playwright-cli close` 与 `stop-dev.py`（终止 4 个进程），
+  属自造干扰；单跑该文件 **30/30 通过**、无并行操作的全量重跑 **81/1277 全绿**。该断言是绝对墙钟阈值
+  而非行为断言，是否登记为新技术债条目待 G-2 复核。
+  ② E-2 与 HEAD 逐项比对：边 **88 → 89**，**ADDED 恰为 `preset → domain`、REMOVED 为空集**，
+  `twoNodeCycles` / `threeNodeCycles` 与 HEAD **完全一致**（零新增环）；E-3 **零新增导出**
+  （新模块不进 `src/index.ts`，两张 inline snapshot 无需再滚动）。
+  ③ 治理链 `python docs/baseline/2026-12-09/evidence/tools/run-gates.py` 复跑：派生链 `SETTLED`
+  （首轮 2 处陈旧、第二轮归零）、9 个治理门禁全 **EXIT=0**。
+  ④ 浏览器侧（playwright-cli）新增「`preset.material` 落笔样式」段：包住 `stroke` / `fill` /
+  两个渐变工厂读**实际落笔参数** —— 平均色只能说明「变了」，说不出「变成的就是声明的那个值」。
+  实测 flow 默认 `strokeStyle='#4488cc'` / `composite='source-over'`、aurora 默认
+  `fillStyle='#44cc88'` / `composite='screen'`，加用户主色后分别为 `#ff6b35`：声明值与实测值
+  **逐字符相同**，且六对 `shotPair` 仍全部「改变」（中间级没有吃掉用户覆盖）。证据
+  `docs/baseline/2026-12-09/evidence/M1-preset-material/`；`M1-appearance/` 的**默认侧**数字已在其
+  README 顶部标注过期（覆盖侧仍有效）。
+  ⑤ `src/extension/m6.conformance.test.ts` 的行号锚点因 `runtime.ts` 新增解析行由 **228 → 235**，
+  被守语句逐字节未变（锚点与注释已同步为 `207 → 228 → 235`）。
+
+---
+
 ## [Unreleased] — M8 产品化准备批次（单包 + 子路径导出；尚未发布）
 
 > M7 出口门禁（7 项断言）全绿后启动。用户决策：**沿用单包 + 子路径导出，不迁 Monorepo**；

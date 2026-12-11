@@ -54,10 +54,14 @@
 | Runtime 生命周期状态机                        | `core/lifecycle.ts`（`VALID_TRANSITIONS` L19-25）+ `core/runtime.ts` | **Partial**            | E4（`core.test.ts` 14 tests） | **GAP-034**：`STOPPED` 唯一出边是 `DESTROYED` → `stop()` 后 `start()` 静默 return |
 | 配置解析与归一化                              | `core/config.ts:55`                                                  | **Partial**            | E4                            | **GAP-033**：`seed: config.seed ?? Date.now()` → 默认路径不可复现                 |
 | Semantic Pipeline（Stage/DAG/增量/取消/缓存） | 不存在                                                               | **Missing**            | E2                            | **GAP-002**                                                                       |
-| 语义参数真正驱动生成                          | `runtime.ts:149-151` 只替换内部副本                                  | **Broken**（声明可用） | E2                            | **GAP-001**（B-7 已在 `core/types.ts:126` 加 JSDoc 声明）                         |
+| 语义参数真正驱动生成                          | `runtime.ts:149-151` 只替换内部副本                                  | **Broken**（声明可用） | E2                            | **GAP-001**（B-7 已在 `core/types.ts:126` 加 JSDoc 声明）；例外**见注 ①**         |
 | Runtime 事件系统 / 可观测性                   | 不存在                                                               | **Missing**            | E2                            | GAP-001 邻域（M1-12）                                                             |
 | 资源所有权与释放                              | 不存在统一模型                                                       | **Missing**            | E2                            | GAP-014 邻域（M4）                                                                |
 | `createGenerativeArt` 主入口                  | `core/runtime.ts`，`dist/index.js` 可达                              | **Integrated**         | E4                            | —                                                                                 |
+
+> **注 ①（2026-12-11，ADR-IMP-025）**：`appearance` 一族（`color` / `colorSecondary` /
+> `lineWidth` / `blendMode`）经五类入口**真实生效**，是本行 `Broken` 结论的唯一例外；
+> 其余语义字段仍不生效。详见 `GAP-001` 进度注与 `API_REFERENCE.md`「Appearance Controls」。
 
 ### GAQ-02 六层语义
 

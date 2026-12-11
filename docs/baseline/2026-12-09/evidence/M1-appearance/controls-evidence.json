@@ -1,0 +1,149 @@
+{
+  "story": "入门/交互沙盘--playground",
+  "cases": [
+    {
+      "query": "(default args)",
+      "hud": "\"（跟随 preset）\"",
+      "fp": {
+        "canvas": "1246x623",
+        "state": "running",
+        "ink": 122391,
+        "opaque": 0,
+        "mean": [
+          68,
+          147,
+          222
+        ],
+        "hit": [
+          0,
+          0,
+          0,
+          753,
+          0,
+          0,
+          27086
+        ]
+      }
+    },
+    {
+      "query": "&args=appearanceColor:%23ff6b35;appearanceLineWidth:8",
+      "hud": "{\"color\":\"#ff6b35\",\"lineWidth\":8}",
+      "fp": {
+        "canvas": "1246x623",
+        "state": "running",
+        "ink": 262633,
+        "opaque": 0,
+        "mean": [
+          255,
+          112,
+          57
+        ],
+        "hit": [
+          262633,
+          0,
+          0,
+          0,
+          0,
+          3334,
+          0
+        ]
+      }
+    },
+    {
+      "query": "&args=appearanceColor:%23845ef7;appearanceColorSecondary:%235cc8ff;appearanceBlendMode:multiply",
+      "hud": "{\"color\":\"#845ef7\",\"colorSecondary\":\"#5cc8ff\",\"blendMode\":\"multiply\"}",
+      "fp": {
+        "canvas": "1246x623",
+        "state": "running",
+        "ink": 122391,
+        "opaque": 0,
+        "mean": [
+          115,
+          151,
+          253
+        ],
+        "hit": [
+          0,
+          0,
+          26701,
+          38701,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "query": "&args=appearanceColor:rgb(255,0,0)",
+      "hud": "{\"color\":\"rgb(255,0,0)\"}",
+      "fp": {
+        "canvas": "1246x623",
+        "state": "running",
+        "ink": 122391,
+        "opaque": 0,
+        "mean": [
+          255,
+          0,
+          0
+        ],
+        "hit": [
+          0,
+          0,
+          0,
+          0,
+          122391,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "query": "&args=appearanceColor:hsl(20,100%25,50%25);appearanceColorSecondary:hsl(160,80%25,45%25)",
+      "hud": "{\"color\":\"hsl(20,100%,50%)\",\"colorSecondary\":\"hsl(160,80%,45%)\"}",
+      "fp": {
+        "canvas": "1246x623",
+        "state": "running",
+        "ink": 122391,
+        "opaque": 0,
+        "mean": [
+          170,
+          162,
+          94
+        ],
+        "hit": [
+          12606,
+          0,
+          0,
+          0,
+          0,
+          13526,
+          0
+        ]
+      }
+    },
+    {
+      "query": "&args=appearanceLineWidth:520",
+      "hud": "{\"lineWidth\":520}",
+      "fp": {
+        "canvas": "1246x623",
+        "state": "running",
+        "ink": 776258,
+        "opaque": 532010,
+        "mean": [
+          205,
+          246,
+          254
+        ],
+        "hit": [
+          0,
+          0,
+          0,
+          217,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

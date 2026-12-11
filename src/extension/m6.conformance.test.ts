@@ -344,9 +344,13 @@ const ANCHORS: readonly (readonly [string, number, string])[] = [
     214,
     'expect(listPresets().length).toBe(RUNTIME_SWITCH_CASES.length)',
   ],
+  // 207 → 228 → 235: the appearance wiring (see `src/domain/appearance.ts`) added imports and
+  // state to `runtime.ts` above this line, and wiring the `preset.material` level added one
+  // import plus a resolved-appearance local and a doc paragraph in `rebuild()`. The guarded
+  // statement itself is byte-identical — only its line number moved.
   [
     'src/core/runtime.ts',
-    207,
+    235,
     'quality: { tier: 0 as const, dpr: viewport.dpr, maxGeometryCount: 1000 }',
   ],
   ['src/benchmarks/fixtures.ts', 292, 'export const BENCH_SCENARIOS: readonly BenchScenario[] = ['],

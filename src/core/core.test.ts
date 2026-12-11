@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { createSeed } from './seed'
 import { createLifecycleStateMachine, LifecycleState } from './lifecycle'
-import { normalizeSemanticConfig, DEFAULT_SEMANTIC } from './config'
+import { normalizeConfig, normalizeSemanticConfig, DEFAULT_SEMANTIC } from './config'
 
 describe('Seed', () => {
   it('should produce deterministic results', () => {
@@ -135,5 +135,41 @@ describe('Config Normalization', () => {
     const result = normalizeSemanticConfig({ density: 0.8 })
     expect(result.density).toBe(0.8)
     expect(result.energy).toBe(DEFAULT_SEMANTIC.energy)
+  })
+})
+
+/**
+ * `normalizeConfig` is the entry every preset goes through, so the appearance rule worth pinning is
+ * the one that separates it from the semantic knobs: the result must stay EMPTY when nothing was
+ * configured, otherwise every unconfigured preset would be pinned to one color and one width.
+ */
+describe('Config normalization — appearance', () => {
+  const canvas = {} as HTMLCanvasElement
+
+  it('leaves an unconfigured appearance empty', () => {
+    expect(normalizeConfig({ target: canvas, preset: 'flow' }).appearance).toEqual({})
+    expect(normalizeConfig({ target: canvas, preset: 'flow', appearance: {} }).appearance).toEqual(
+      {},
+    )
+  })
+
+  it('normalizes a configured appearance without filling the other fields', () => {
+    const result = normalizeConfig({
+      target: canvas,
+      preset: 'flow',
+      appearance: { color: '  #f00 ', lineWidth: 99999 },
+    }).appearance
+    expect(result).toEqual({ color: '#f00', lineWidth: 512 })
+    expect(Object.isFrozen(result)).toBe(true)
+  })
+
+  it('does not leak into the semantic defaults', () => {
+    const result = normalizeConfig({
+      target: canvas,
+      preset: 'flow',
+      appearance: { color: '#f00' },
+    })
+    expect(result.semantic).toEqual(DEFAULT_SEMANTIC)
+    expect(result).not.toHaveProperty('color')
   })
 })

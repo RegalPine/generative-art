@@ -22,8 +22,15 @@ import * as api from './index'
  * 本仓库未安装 `@types/node`（生产代码是纯浏览器库），且 `tsconfig.test.json` 的
  * `types` 只含 `["@webgpu/types", "vitest/globals"]` —— 故此处不使用 `node:path` /
  * `__dirname`，改用 `URL` + `import.meta.url`（DOM/ES2020 lib 已提供）。
+ *
+ * `URL.prototype.pathname` 在 Windows 上会保留盘符前的斜杠（`/F:/…/src/index.ts`），
+ * `ts.createProgram` 无法解析该路径 → 整个快照门会在本地静默 fail（等于门失效）。
+ * 显式剥掉前缀：POSIX 下正则不匹配，行为不变；`fileURLToPath` 是规范解法但需要 node 类型。
  */
-const ROOT_EXPORT_FILE = new URL('index.ts', import.meta.url).pathname
+const ROOT_EXPORT_FILE = new URL('index.ts', import.meta.url).pathname.replace(
+  /^\/([A-Za-z]:\/)/,
+  '$1',
+)
 
 /**
  * `getExportsAndPropertiesOfModule` 与 `SourceFile.symbol` 在 TypeScript 5.9 的公开
@@ -71,6 +78,7 @@ describe('Public API surface: runtime value exports', () => {
         "ALLOWED_ENVIRONMENT_FIELDS",
         "ALL_BLEND_MODES",
         "ALL_EXTENSION_STATES",
+        "APPEARANCE_VARIABLES",
         "ATMOSPHERE_PRESET",
         "AURORA_PRESET",
         "AdapterError",
@@ -93,6 +101,7 @@ describe('Public API surface: runtime value exports', () => {
         "CurlField",
         "CurveGeometry",
         "DEFAULT_ADAPTIVE_CONFIG",
+        "DEFAULT_APPEARANCE",
         "DEFAULT_BREAKPOINTS",
         "DEFAULT_COMPOSITION",
         "DEFAULT_DEPTH",
@@ -383,6 +392,7 @@ describe('Public API surface: runtime value exports', () => {
         "isGradedPreset",
         "isManifestLike",
         "isOffscreenCanvasAvailable",
+        "isParseableCSSColor",
         "isPresetCompatible",
         "isServerEnvironment",
         "isStability",
@@ -405,6 +415,7 @@ describe('Public API surface: runtime value exports', () => {
         "migratePreset",
         "negotiateCapabilities",
         "negotiatePreset",
+        "normalizeAppearance",
         "normalizeConfig",
         "normalizeGrants",
         "normalizeSemantic",
@@ -499,6 +510,7 @@ describe('Public API surface: declaration exports (includes type-only)', () => {
         "ALLOWED_ENVIRONMENT_FIELDS",
         "ALL_BLEND_MODES",
         "ALL_EXTENSION_STATES",
+        "APPEARANCE_VARIABLES",
         "ATMOSPHERE_PRESET",
         "AURORA_PRESET",
         "AdapterEngineConfig",
@@ -506,6 +518,8 @@ describe('Public API surface: declaration exports (includes type-only)', () => {
         "AdapterSsrError",
         "AdaptiveConfig",
         "AdaptivePerformance",
+        "AppearanceConfig",
+        "AppearanceParameters",
         "ArcLengthEntry",
         "AutoInitResult",
         "BUILT_IN_PRESETS",
@@ -540,6 +554,7 @@ describe('Public API surface: declaration exports (includes type-only)', () => {
         "Curve",
         "CurveGeometry",
         "DEFAULT_ADAPTIVE_CONFIG",
+        "DEFAULT_APPEARANCE",
         "DEFAULT_BREAKPOINTS",
         "DEFAULT_COMPOSITION",
         "DEFAULT_DEPTH",
@@ -986,6 +1001,7 @@ describe('Public API surface: declaration exports (includes type-only)', () => {
         "isGradedPreset",
         "isManifestLike",
         "isOffscreenCanvasAvailable",
+        "isParseableCSSColor",
         "isPresetCompatible",
         "isServerEnvironment",
         "isStability",
@@ -1008,6 +1024,7 @@ describe('Public API surface: declaration exports (includes type-only)', () => {
         "migratePreset",
         "negotiateCapabilities",
         "negotiatePreset",
+        "normalizeAppearance",
         "normalizeConfig",
         "normalizeGrants",
         "normalizeSemantic",
@@ -1105,6 +1122,7 @@ describe('Public API surface: cross-consistency', () => {
     // M2 Step10: +11 type-only（Scene Model/Snapshot/Transaction/ChangeSet + Render Graph/Execution Plan/Renderer Adapter）
     // M6 Step12: +8 type-only（Extension 契约 Extension/ExtensionContext/ExtensionManifest + PluginManifest
     //   + PresetRepository + Adapter 宿主绑定所需 AdapterEngineConfig/HostHooks/HostRef）
-    expect(declarationExports.length - valueExports.length).toBe(175)
+    // appearance 接线: +2 type-only（AppearanceConfig 公共配置形状 + AppearanceParameters 领域契约）
+    expect(declarationExports.length - valueExports.length).toBe(177)
   })
 })

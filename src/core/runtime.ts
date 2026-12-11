@@ -11,19 +11,29 @@ import { createSeed } from './seed'
 import { createScheduler } from './scheduler'
 import { normalizeSemantic } from '../domain/semantic'
 import type { SemanticParameters } from '../domain/semantic'
+import { DEFAULT_APPEARANCE, normalizeAppearance, sameAppearance } from '../domain/appearance'
+import type { AppearanceParameters } from '../domain/appearance'
 import { createPipelineError } from '../domain/errors'
 import { buildSceneModelViaPipeline } from '../scene/semantic-scene'
+import { applyAppearanceToScene } from '../scene/appearance-override'
 import type { SceneModel } from '../scene/scene-model'
 import { createSnapshot } from '../scene/scene-snapshot'
 import { toRenderScene } from '../scene/render-bridge'
 import { analyzeScene, compileRenderGraph, validateRenderGraph } from '../render-graph'
 import { buildExecutionPlan, type RenderExecutionPlan } from '../render-graph/execution-plan'
-import type { GenerativeArt, GenerativeArtConfig, SemanticArtConfig, Viewport } from './types'
+import type {
+  AppearanceConfig,
+  GenerativeArt,
+  GenerativeArtConfig,
+  SemanticArtConfig,
+  Viewport,
+} from './types'
 import type { Renderer, RenderScene, RenderLayer } from '../renderer/types'
 import { createRendererById } from '../renderer/registry'
 import { resolveSelection } from '../renderer/selection'
 import { Canvas2DPlanAdapter } from '../renderer/plan-adapter'
 import { getPreset } from '../preset/registry'
+import { resolveAppearance } from '../preset/material-appearance'
 import type { Point } from '../geometry/types'
 import { createSmoothCurve, type ArtCurve } from '../geometry/math-curves'
 import {
@@ -111,6 +121,7 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
   const scheduler = createScheduler()
 
   let committedSemantic: SemanticParameters = normalizeSemantic(normalized.semantic)
+  let committedAppearance: AppearanceParameters = normalizeAppearance(normalized.appearance)
   let currentPreset: GenerativeArtConfig['preset'] = normalized.preset
   let viewport: Viewport = { width: 0, height: 0, dpr: 1, aspectRatio: 1 }
   let renderer: Renderer | null = null
@@ -149,12 +160,24 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
    * Model → Snapshot → Render Graph compile → Execution Plan → bridge (GAP-003/004).
    * Everything else falls back byte-for-byte to the legacy builder. The commit is atomic
    * (a fresh frozen scene object), never an in-place mutation.
+   *
+   * The appearance is resolved **once** here — user `appearance` > `preset.material` >
+   * the layers' own constants (`preset/material-appearance.ts`) — and the same resolved
+   * value feeds both paths, so a preset declaration cannot mean one thing on the
+   * pipeline and another on the legacy builders.
    */
   function rebuild(): void {
     const presetId = typeof currentPreset === 'string' ? currentPreset : currentPreset?.id
     if (!presetId) return
     const vp = { width: viewport.width, height: viewport.height }
-    const model = buildSceneModelViaPipeline(presetId, committedSemantic, vp, _seed.value)
+    const appearance = resolveAppearance(getPreset(presetId)?.material, committedAppearance)
+    const model = buildSceneModelViaPipeline(
+      presetId,
+      committedSemantic,
+      vp,
+      _seed.value,
+      appearance,
+    )
     if (model) {
       currentScene = Object.freeze(bridgeFlowScene(model, vp))
       // Feed the compiled plan to the adapter so the Execution Plan becomes the paint-order
@@ -162,11 +185,16 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
       if (planAdapter && currentPlan) planAdapter.bind(currentPlan, currentScene)
       return
     }
-    const scene = buildScene({ ...normalized, preset: currentPreset }, viewport, _seed.value)
+    const scene = buildScene({ preset: currentPreset }, viewport, _seed.value)
     // Legacy builder already emits the renderer's RenderScene shape (command authority
     // lives in renderer/types after GAP-003), so no cast is needed on the commit.
+    // Appearance is applied here because these builders paint their own constants
+    // (TD-019); the pipeline path already folded the same overrides into its stages.
     currentPlan = null
-    currentScene = Object.freeze({ ...scene, time: animationTime })
+    currentScene = Object.freeze({
+      ...applyAppearanceToScene(scene, appearance),
+      time: animationTime,
+    })
   }
 
   function resolveCanvas(target: HTMLCanvasElement | string): HTMLCanvasElement {
@@ -257,11 +285,32 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
         renderer.resize({ width: viewport.width, height: viewport.height, dpr: viewport.dpr })
       currentScene = { ...currentScene, width: viewport.width, height: viewport.height }
     },
-    update(config: Partial<SemanticArtConfig>): void {
-      const next = normalizeSemantic({ ...committedSemantic, ...config })
-      if (sameSemantic(committedSemantic, next)) return
+    update(config: SemanticArtConfig & { appearance?: AppearanceConfig }): void {
+      const { appearance, ...semantic } = config
+      const nextSemantic = normalizeSemantic({ ...committedSemantic, ...semantic })
+      // Absent `appearance` means "leave the appearance alone"; an explicit
+      // `undefined` inside it clears that single override (spread → dropped by
+      // `normalizeAppearance`), which is how a field goes back to the layer default.
+      const nextAppearance =
+        appearance === undefined
+          ? committedAppearance
+          : normalizeAppearance({ ...committedAppearance, ...appearance })
+      if (
+        sameSemantic(committedSemantic, nextSemantic) &&
+        sameAppearance(committedAppearance, nextAppearance)
+      ) {
+        return
+      }
       // Atomic commit: replace the frozen reference (never mutate in place).
-      committedSemantic = next
+      committedSemantic = nextSemantic
+      committedAppearance = nextAppearance
+      if (lifecycle.is(LifecycleState.RUNNING) || lifecycle.is(LifecycleState.PAUSED)) {
+        rebuild()
+      }
+    },
+    resetAppearance(): void {
+      if (sameAppearance(committedAppearance, DEFAULT_APPEARANCE)) return
+      committedAppearance = DEFAULT_APPEARANCE
       if (lifecycle.is(LifecycleState.RUNNING) || lifecycle.is(LifecycleState.PAUSED)) {
         rebuild()
       }
@@ -295,8 +344,17 @@ export function createGenerativeArt(config: GenerativeArtConfig): GenerativeArt 
 
 /* ─── Scene Builder ─── */
 
+/**
+ * Legacy scene builder — dispatches on the preset id only.
+ *
+ * Its parameter is deliberately `Pick<…, 'preset'>`: every other config field is
+ * resolved elsewhere (semantic in the builders' own constants, appearance as a
+ * post-build override in `rebuild()`), and naming the real dependency keeps a
+ * normalized `GenerativeArtConfig` (whose `appearance` is the validated
+ * `AppearanceParameters`, not the user-facing union) from being unassignable here.
+ */
 function buildScene(
-  config: GenerativeArtConfig,
+  config: Pick<GenerativeArtConfig, 'preset'>,
   viewport: Viewport,
   seedValue: number,
 ): RenderScene {

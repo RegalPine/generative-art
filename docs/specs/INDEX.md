@@ -152,7 +152,7 @@
 | GAQ-13-08 | `docs/writing-block - 2026-12-09T203858.805.md` | 依赖升级、替换与技术栈迁移规范                               | Proposed   | —     | 1133 | M8（第二批）                                    | —                    |
 | GAQ-13-09 | `docs/writing-block - 2026-12-09T204123.587.md` | 历史版本兼容、弃用与破坏性变更治理规范                       | Proposed   | —     | 1082 | M8（第二批）                                    | —                    |
 | GAQ-13-10 | `docs/writing-block - 2026-12-09T204511.372.md` | 架构演进审查、规范收敛与最终基线冻结规范                     | Proposed   | —     | 1274 | M8（第二批）                                    | —                    |
-| —         | `docs/API_REFERENCE.md`                         |                                                              | **未标注** | 2.0.0 | 510  | 不适用（非规范，M0 计划本体）                   | 非规范；无状态       |
+| —         | `docs/API_REFERENCE.md`                         |                                                              | **未标注** | 2.0.0 | 591  | 不适用（非规范，M0 计划本体）                   | 非规范；无状态       |
 | —         | `docs/IMPLEMENTATION_PLAN.md`                   | 与实际生成文件标题不一致（H1≠属性）                          | Proposed   | V1.0  | 1231 | 不适用（非规范，M0 计划本体）                   | 非规范               |
 
 ## 3. 重复与字节级相同：`GAQ-10-05`
@@ -192,10 +192,10 @@
 | ----------------- | -------------------------------------------------- | ------------------------------------------ |
 | GAQ-02-02 Pattern | `src/field/`（8 文件 / 1,552 行，运行时调用点 ❌） | ADR-IMP-010 §6 / §10 MR2                   |
 | GAQ-02-03 Layout  | `src/composition/`（7 文件 / 1,217 行，❌ 纯导出） | ADR-IMP-011 §6 / §10 MR2                   |
-| GAQ-02-05 Color   | `src/material/color.ts`（8 个导出符号）            | ADR-IMP-012 §6 第 1 条 / §10 MR3           |
+| GAQ-02-05 Color   | `src/material/color.ts`（9 个导出符号）            | ADR-IMP-012 §6 第 1 条 / §10 MR3           |
 | GAQ-04-* Renderer | 仅 `src/renderer/canvas2d.ts` 接入运行时           | module-inventory 的 `renderer` 行、GAP-004 |
 
-> ⚠ `css/`（3 文件 / 230 行，派生自 module-inventory.json）在 **109 份带编号规范中无对应条目**（GAP-051）：本索引无法为其建立映射行，归类随 ADR-IMP-009 在 M1 完成。
+> ⚠ `css/`（3 文件 / 321 行，派生自 module-inventory.json）在 **109 份带编号规范中无对应条目**（GAP-051）：本索引无法为其建立映射行，归类随 ADR-IMP-009 在 M1 完成。
 
 ## 7. GAQ-00-01 §11 断链修正记录
 

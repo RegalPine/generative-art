@@ -103,7 +103,10 @@ def main() -> int:
         "   口径：两份指纹在同一同步块里取，以压掉动画相位差（分开采会把噪声当结论）。"
         "权威证据仍是「入门-最小接入--seed-determinism」的同页并排格与 src/determinism.test.ts，"
     )
-    lines.append("   本节只作全库趋势参考。")
+    lines.append(
+        "   本节只作全库趋势参考。⚠ 跨次重跑时带动画格的左侧哈希会变（实测 flow 基线格 e99b79a8 → "
+        "99ddb9a1，静态的 hilbert / organic 稳定），故本节的哈希只能同次内成对读，不可抄成回归基线。"
+    )
     for p in data["seedProbe"]:
         if p.get("bothBlank"):
             verdict = "两侧均未出图 → 不可判"
@@ -113,11 +116,94 @@ def main() -> int:
             )
         lines.append(f"[{unquote(p['id'])}] {p['hashA']} -> {p['hashB']}  {verdict}")
 
+    lines.append("")
+    lines.append("── 外观通道（只差 appearance args 的两个 iframe，同块取指纹）──")
+    lines.append(
+        "   口径：mean = 32×32 网格里 lit 点的平均色（判颜色），lit = 墨迹采样数（判线宽覆盖）。"
+        "成对给「基线 vs 覆盖」，所以「控件没进引擎」与「进了引擎但画面没变」分得开。"
+    )
+    for p in data.get("appearanceProbe", []):
+        if p.get("bothBlank"):
+            verdict = "两侧均未出图 → 不可判"
+        elif not p["differs"]:
+            verdict = "画面未改变 → 外观 args 没生效"
+        else:
+            verdict = "改变"
+        lines.append(f"[{p['name']}] {unquote(p['id'])}")
+        lines.append(f"    args: {unquote(p['argsA']) or '(默认)'} -> {unquote(p['argsB'])}")
+        lines.append(
+            f"    mean: {p['meanA']} -> {p['meanB']}   lit: {p['litA']} -> {p['litB']}   {verdict}"
+        )
+
+    lines.append("")
+    lines.append("── preset.material 落笔样式（包住 stroke/fill/渐变工厂读实际落笔参数，非平均色）──")
+    lines.append(
+        "   口径：strokeStyles / fillStyles / gradientStops / lineWidths / compositeOps 是采样窗口内"
+        "**实际落到画布**的值集合；默认格该等于 preset 声明（flow #4488cc / normal，"
+        "aurora #44cc88 / screen），覆盖格该等于用户 appearance —— 这才分得开「声明生效」与"
+        "「颜色碰巧变了」。legacy band 类 preset 走 fill()，色标在 gradientStops 里。"
+    )
+    for p in data.get("presetStyleProbe", []):
+        lines.append(f"[{p['name']}] {unquote(p['id'])}")
+        lines.append(f"    args: {unquote(p['args']) or '(默认)'}")
+        lines.append(
+            f"    stroke={p['strokeStyles']} fill={p.get('fillStyles')} "
+            f"stops={p.get('gradientStops')} lineWidth={p['lineWidths']} "
+            f"composite={p['compositeOps']} calls={p['calls']} lit={p['lit']}"
+        )
+
+    lines.append("")
+    lines.append("── 声明式入口（story 自己写死变量值，没有对照格 → 只能做绝对断言）──")
+    lines.append(
+        "   口径：主色看 mean（lit 采样的平均色离 #ff6b35 的曼哈顿距离 < 60 判「橙」）；"
+        "hit = 与目标色距离 < 45 的采样数，[orange, green] 依次是 #ff6b35 / #12b886。"
+        "**ratio 只在双色渐变下才有意义**：默认第二色也在画，所以橙占五成上下是预期内的，"
+        "别把 42% 读成「没生效」——判颜色用 mean，判线宽覆盖用 lit。"
+    )
+    lines.append(
+        "   预期：--css-variables 格该橙（继承 --ga-color），--auto-init 第二格该橙（data-ga-color），"
+        "第一格（flow，只写 density/energy）该保持 preset 默认蓝。declared / --ga-color 是这一格的「因」，"
+        "text 是页面回显的 parseCSSVariables() / autoInit() 原文，于是「CSS 解出的配置」和「像素结果」对得上。"
+    )
+    lines.append(
+        "   ⚠ `state=unmanaged` 是**装置**标记，不是引擎没接管：`data-ga-state` 由 `_art.ts` 的绑定器写，"
+        "而这两条 story 自己建 DOM 直接调 autoInit()/createGenerativeArt()，所以没有该属性。"
+        "接管是否成功看 text 里的实例数（期望 2）与像素结果。"
+    )
+    for s in data.get("declarativeProbe", []):
+        lines.append(f"[{unquote(s['id'])}] canvas={len(s['painted'])}")
+        for c in s["painted"]:
+            if "lit" not in c:
+                lines.append(f"    {c.get('note')}")
+                continue
+            lit = c["lit"]
+            hits = c.get("hit") or [0, 0]
+            ratio = (100.0 * hits[0] / lit) if lit else 0.0
+            mean = c["mean"] or []
+            dmean = (
+                sum(abs(a - b) for a, b in zip(mean, (255, 107, 53))) if len(mean) == 3 else 999
+            )
+            verdict = "主色=橙" if dmean < 60 else "主色≠橙"
+            lines.append(
+                f"    {verdict}（mean={','.join(str(v) for v in mean)} 距橙 {dmean}）"
+                f"  lit={lit}/1024 hit[orange]={hits[0]}（{ratio:.0f}%）hit[green]={hits[1]}"
+            )
+            lines.append(
+                f"    因: data-ga-color={c.get('declaredColor') or '-'}"
+                f" data-ga-line-width={c.get('declaredLineWidth') or '-'}"
+                f" --ga-color={c.get('cssColor') or '-'}  state={c.get('state')}"
+            )
+        lines.append(f"    text: {unquote(s['text'])[:700]!r}")
+
     report = ROOT / ".verify-report.txt"
     report.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print(f"report -> {report}")
     print(
-        f"stories={len(data['audit'])} docs={len(data['docsProbe'])} seedProbe={len(data['seedProbe'])} blank={len(set(blank))} offscreen={len(set(offscreen))}"
+        f"stories={len(data['audit'])} docs={len(data['docsProbe'])} seedProbe={len(data['seedProbe'])} "
+        f"appearance={len(data.get('appearanceProbe', []))} "
+        f"presetStyle={len(data.get('presetStyleProbe', []))} "
+        f"declarative={len(data.get('declarativeProbe', []))} "
+        f"blank={len(set(blank))} offscreen={len(set(offscreen))}"
     )
     return 0
 

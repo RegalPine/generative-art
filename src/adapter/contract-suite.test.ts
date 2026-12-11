@@ -837,6 +837,7 @@ function createEngineLedger(notify: (kind: string) => void): {
       update: (config: Partial<SemanticArtConfig>) =>
         void calls.push(`update:${String((config as Record<string, unknown>).density)}`),
       setPreset: (id: string) => void calls.push(`preset:${id}`),
+      resetAppearance: () => void calls.push('resetAppearance'),
       destroy: () => {
         destroyed.add(index)
         calls.push('destroy')
@@ -1419,6 +1420,10 @@ function createAutoFixture(dom: {
         setPreset: (id: string) => {
           calls.push(`preset:${id}`)
           engine.setPreset(id)
+        },
+        resetAppearance: () => {
+          calls.push('resetAppearance')
+          engine.resetAppearance()
         },
         destroy: () => {
           calls.push('destroy')

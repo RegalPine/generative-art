@@ -18,6 +18,7 @@ import type { Point } from '../geometry/types'
 import { createSmoothCurve } from '../geometry/math-curves'
 import { createSemanticPipeline, type StageResultSet } from '../pipeline'
 import type { SemanticParameters } from '../domain/semantic'
+import type { AppearanceParameters } from '../domain/appearance'
 import type {
   ColorStageOutput,
   GeometryStageOutput,
@@ -54,15 +55,19 @@ export type {
 export const PIPELINE_PRESET_IDS: ReadonlySet<string> = new Set(['flow'])
 
 /** Assemble the default six-layer DAG (geometry→pattern→layout→motion,
- *  color←geometry, material←{motion,color}) — a real graph, not a fixed array. */
-export function createFlowPipeline() {
+ *  color←geometry, material←{motion,color}) — a real graph, not a fixed array.
+ *
+ *  `appearance` is handed to the two layers that own appearance data (color,
+ *  material); the structural layers never see it. Omitting it reproduces the
+ *  pre-appearance graph exactly. */
+export function createFlowPipeline(appearance?: AppearanceParameters) {
   return createSemanticPipeline([
     createGeometryStage(),
     createPatternStage(),
     createLayoutStage(),
-    createColorStage(),
+    createColorStage(appearance),
     createMotionStage(),
-    createMaterialStage(),
+    createMaterialStage(appearance),
   ])
 }
 
@@ -124,9 +129,10 @@ export function buildSceneViaPipeline(
   semantic: SemanticParameters,
   viewport: { width: number; height: number },
   seed: number,
+  appearance?: AppearanceParameters,
 ): RenderScene | null {
   if (!PIPELINE_PRESET_IDS.has(presetId)) return null
-  const pipeline = createFlowPipeline()
+  const pipeline = createFlowPipeline(appearance)
   const { results } = pipeline.run({ semantic, seed, viewport })
   return buildSceneFromSemantic(results, viewport)
 }
@@ -141,9 +147,10 @@ export function buildSceneModelViaPipeline(
   semantic: SemanticParameters,
   viewport: { width: number; height: number },
   seed: number,
+  appearance?: AppearanceParameters,
 ): SceneModel | null {
   if (!PIPELINE_PRESET_IDS.has(presetId)) return null
-  const pipeline = createFlowPipeline()
+  const pipeline = createFlowPipeline(appearance)
   const { results } = pipeline.run({ semantic, seed, viewport })
   return buildSceneModelFromSemantic(results, viewport)
 }

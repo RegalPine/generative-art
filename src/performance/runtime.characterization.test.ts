@@ -1,13 +1,13 @@
 /**
  * M5-06 — Runtime characterization anchor (locks GAP-013 CURRENT state).
  *
- * `runtime.ts:207` hardcodes `quality: { tier: 0, dpr, maxGeometryCount: 1000 }`
+ * `runtime.ts:228` hardcodes `quality: { tier: 0, dpr, maxGeometryCount: 1000 }`
  * on every rendered frame — this is the GAP-013 defect (tier 0 whose real cap in
  * `tier.ts:37` is 50, not 1000; and tier is never derived from detection).
  *
  * This test does NOT assert the kernel is wired — it asserts the OPPOSITE: that
  * the wiring has NOT happened yet, pinning the exact hardcoded value so that if
- * anyone later replaces `runtime.ts:207` (the intended fix), THIS test goes red
+ * anyone later replaces `runtime.ts:228` (the intended fix), THIS test goes red
  * and forces an explicit review (per the plan's "measurement ruler for the
  * future wiring" intent). It aligns with `architecture-gaps.md` GAP-013 解除条件.
  */

@@ -1,0 +1,89 @@
+{
+  "cssVariables": {
+    "readback": [
+      "Sorry, but you either have no stories or none are selected somehow.",
+      "\n      If the problem persists, check the browser console, or the terminal you've run Storybook from.\n    ",
+      "\n      The component failed to render properly, likely due to a configuration issue in Storybook.\n      Here are some common causes and how you can address them:\n    ",
+      "parseCSSVariables() → {\"density\":0.85,\"complexity\":0.3,\"energy\":0.2,\"softness\":0.9,\"depth\":0.7,\"rhythm\":0.4,\"turbulence\":0.15,\"focus\":0.6,\"appearance\":{\"color\":\"#ff6b35\",\"lineWidth\":2.4}}"
+    ],
+    "fp": {
+      "canvas": "1246x623",
+      "ink": 172034,
+      "mean": [
+        255,
+        106,
+        53
+      ],
+      "hit": [
+        171278,
+        0,
+        0
+      ]
+    }
+  },
+  "autoInit": {
+    "readback": [
+      "Sorry, but you either have no stories or none are selected somehow.",
+      "\n      If the problem persists, check the browser console, or the terminal you've run Storybook from.\n    ",
+      "\n      The component failed to render properly, likely due to a configuration issue in Storybook.\n      Here are some common causes and how you can address them:\n    ",
+      "autoInit(): 2 个实例（期望 2）"
+    ],
+    "canvases": 2,
+    "byHandle": [
+      {
+        "attrs": {
+          "data-ga-seed": "20261211",
+          "data-ga-density": "0.85",
+          "data-ga-energy": "0.2"
+        },
+        "ink": 67824,
+        "mean": [
+          69,
+          147,
+          223
+        ],
+        "hit": [
+          0,
+          0,
+          33898
+        ]
+      },
+      {
+        "attrs": {
+          "data-ga-seed": "20261211",
+          "data-ga-softness": "0.9",
+          "data-ga-depth": "0.8",
+          "data-ga-color": "#ff6b35",
+          "data-ga-line-width": "3"
+        },
+        "ink": 174875,
+        "mean": [
+          255,
+          112,
+          57
+        ],
+        "hit": [
+          174171,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "auroraFresh": {
+    "fp": {
+      "canvas": "1246x623",
+      "ink": 489641,
+      "mean": [
+        81,
+        194,
+        132
+      ],
+      "hit": [
+        0,
+        511,
+        0
+      ]
+    }
+  }
+}

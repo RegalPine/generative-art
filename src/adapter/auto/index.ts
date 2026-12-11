@@ -6,6 +6,7 @@
  *
  * Usage:
  *   <canvas data-generative-art="flow" data-ga-density="0.6" data-ga-energy="0.4"></canvas>
+ *   <canvas data-generative-art="flow" data-ga-color="#ff6b35" data-ga-line-width="3"></canvas>
  *   <script>
  *     import { autoInit } from '@regalpine/generative-art/auto'
  *     autoInit()
@@ -20,6 +21,48 @@ import { parseCSSVariables } from '../../css/parser'
 export interface AutoInitResult {
   instances: Map<HTMLCanvasElement, GenerativeArt>
   destroy(): void
+}
+
+/**
+ * `data-ga-*` attributes that map to an appearance override rather than an intent knob.
+ * Kept as an explicit table because, unlike the semantic keys, the value parsers differ
+ * (color is a token, width is a number).
+ */
+const APPEARANCE_ATTRS: Record<string, 'color' | 'colorSecondary' | 'lineWidth'> = {
+  'data-ga-color': 'color',
+  'data-ga-color-secondary': 'colorSecondary',
+  'data-ga-line-width': 'lineWidth',
+}
+
+/**
+ * Writable projection of the public appearance config: the contract is readonly because it is a
+ * frozen snapshot handed to the runtime, but this reader fills fields one attribute at a time.
+ */
+type MutableAppearance = {
+  -readonly [K in keyof NonNullable<GenerativeArtConfig['appearance']>]: NonNullable<
+    GenerativeArtConfig['appearance']
+  >[K]
+}
+
+function readAppearanceAttributes(
+  el: HTMLCanvasElement,
+): NonNullable<GenerativeArtConfig['appearance']> {
+  const out: MutableAppearance = {}
+  for (const [attr, key] of Object.entries(APPEARANCE_ATTRS)) {
+    const raw = el.getAttribute(attr)?.trim()
+    if (!raw) continue
+    if (key === 'lineWidth') {
+      const width = parseFloat(raw)
+      if (Number.isFinite(width) && width > 0) out.lineWidth = width
+      continue
+    }
+    if (key === 'colorSecondary') {
+      out.colorSecondary = raw
+    } else {
+      out.color = raw
+    }
+  }
+  return out
 }
 
 /**
@@ -80,14 +123,20 @@ export function autoInit(root?: HTMLElement | Document): AutoInitResult {
       }
     }
 
-    // Also try CSS variables
+    // Also try CSS variables.
+    // `appearance` is peeled off before the semantic merge: spreading it in would leak a
+    // `{ color, lineWidth }` record into the eight intent knobs.
     const cssConfig = parseCSSVariables(el)
-    const mergedSemantic = { ...cssConfig, ...semantic }
+    const { appearance: cssAppearance, ...cssSemantic } = cssConfig
+    const mergedSemantic = { ...cssSemantic, ...semantic }
+    // data-* beats the CSS variable, mirroring the precedence the intent knobs already use.
+    const appearanceOverrides = { ...cssAppearance, ...readAppearanceAttributes(el) }
 
     const config: GenerativeArtConfig = {
       target: el,
       preset,
       semantic: mergedSemantic as SemanticArtConfig,
+      appearance: Object.keys(appearanceOverrides).length > 0 ? appearanceOverrides : undefined,
       seed: seed !== null ? parseInt(seed, 10) : undefined,
       renderer: renderer ?? 'auto',
       animated: true,

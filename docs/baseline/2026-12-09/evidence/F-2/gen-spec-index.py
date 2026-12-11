@@ -1,6 +1,9 @@
 import json, collections, re
 
-d = json.load(open('docs/baseline/2026-12-09/evidence/F-2/derived/spec-index.json'))
+# 所有 open 必须显式 encoding='utf-8'：省略时 Python 按 locale 取编码，
+# Windows 中文环境是 cp936，读到 JSON 里的 UTF-8 字符直接 UnicodeDecodeError，
+# 本生成器因此在 Windows 上完全跑不动（Linux CI 恒为 UTF-8，故一直没暴露）。
+d = json.load(open('docs/baseline/2026-12-09/evidence/F-2/derived/spec-index.json', encoding='utf-8'))
 rows = d['rows']
 
 # §6 的「现有实现」列同样是派生值：来源为 E-1 module-inventory.json 与 E-3 public-api.json
@@ -8,8 +11,8 @@ rows = d['rows']
 # 此前这些数字被写死为 228 / 1,465 / 1,185 行 —— B-6 格式化后已漂移为 230 / 1,510 / 1,168，
 # 属 GAP-056 登记的同一类缺陷，本批一并消除。
 inv = {m['dir']: m for m in json.load(
-    open('docs/baseline/2026-12-09/evidence/E-1/derived/module-inventory.json'))}
-api = json.load(open('docs/baseline/2026-12-09/evidence/E-3/derived/public-api.json'))
+    open('docs/baseline/2026-12-09/evidence/E-1/derived/module-inventory.json', encoding='utf-8'))}
+api = json.load(open('docs/baseline/2026-12-09/evidence/E-3/derived/public-api.json', encoding='utf-8'))
 
 
 def dir_stat(name):
@@ -267,5 +270,7 @@ w(f'**{len(MAP)} 行中 {len(MAP) - len(unmapped)} 行可映射到现存规范�
   f'{len(unmapped)} 行（{"、".join(unmapped)}）无对应条目** —— 该缺口不掩盖，登记为 GAP-051。')
 w('')
 
-open('docs/specs/INDEX.md', 'w', encoding='utf-8').write('\n'.join(out) + '\n')
+# newline='\n'：Windows 上文本模式会把 '\n' 翻成 CRLF，产出一个平台相关的派生文件。
+# 后续 `prettier --write` 会按 endOfLine: lf 拉回来，但不能把正确性寄托于下游那一步。
+open('docs/specs/INDEX.md', 'w', encoding='utf-8', newline='\n').write('\n'.join(out) + '\n')
 print('rows written:', len(rows), '| first batch size:', len(FIRST), '| lines:', len(out))

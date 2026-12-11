@@ -66,6 +66,7 @@ function fakeEngine(): CallLog {
     resize: (width: number, height: number) => void calls.push(`resize:${width}x${height}`),
     update: (config: Partial<SemanticArtConfig>) => void calls.push(`update:${config.density}`),
     setPreset: (id: string) => void calls.push(`preset:${id}`),
+    resetAppearance: () => void calls.push('resetAppearance'),
     destroy: () => void calls.push('destroy'),
   }
 }

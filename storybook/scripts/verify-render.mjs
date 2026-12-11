@@ -5,9 +5,12 @@
  * （daemon 可能是从别的工程目录起来的），读不到本仓库路径；而本文件走 `/scripts/...` 这条
  * vite 静态路由，同源加载即可，取证逻辑改由页面里的隐藏 iframe 完成。
  *
- * 口径：只回答两件事 —— ①「story 的 iframe 里到底有没有画出非透明像素」
- * ②「同一条 story 只换 seed，画面是否改变」。不产出任何性能/画质结论
- * （墙钟结论只认 docs/baseline/2026-12-09/perf-baseline.json 的口径）。
+ * 口径：只回答五件事 —— ①「story 的 iframe 里到底有没有画出非透明像素」
+ * ②「同一条 story 只换 seed，画面是否改变」
+ * ③「appearance 四件套（主色/第二色/线宽/blendMode）经 args 进引擎后画面是否改变」
+ * ④「`preset.material` 的声明值有没有**原样**落到画布的落笔参数上」（`presetStyleProbe`）
+ * ⑤「声明式入口（`--ga-*` / `data-ga-*`）解出的外观有没有落到像素上」（绝对断言，无对照格）。
+ * 不产出任何性能/画质结论（墙钟结论只认 docs/baseline/2026-12-09/perf-baseline.json 的口径）。
  *
  * 用法见 scripts/run-verify.py。
  */
@@ -30,8 +33,25 @@ function collectCanvases(root, acc) {
 }
 
 /**
+ * 外观取证的目标色（曼哈顿距离 < `COLOR_TOL` 记一次命中）。
+ * 阈值必须是 45 而不是 60：`#ff6b35` 与 `hsl(20,100%,50%)` 的曼哈顿距离实测 58，
+ * 取 60 会让「hex 生效」和「hsl 生效」两种结论互相串色。
+ */
+const COLOR_TARGETS = [
+  ['orange', [255, 107, 53]], // #ff6b35
+  ['green', [18, 184, 134]], // #12b886
+]
+const COLOR_TOL = 45
+
+/**
  * 画布指纹：32×32 网格采样，统计非透明点数并做 FNV-1a 哈希。
  * 够判断「这两格是不是同一张图」，不做逐像素回归（那是 M7 视觉基线的事）。
+ *
+ * `mean` 是 lit 采样的平均色，专为外观通道取证加的：只有 `differs` 布尔的话，
+ * 「色带换了」和「动画相位差了一点」在报告里长得一样，而外观批次的结论必须是
+ * 「颜色确实变了」而不是「两格不完全相同」。
+ * `hit` 是每个目标色的命中采样数，用于**绝对**断言（声明式入口那条没有对照格，
+ * 只能问「这一格里有多少像素就是那个橙色」）。
  */
 function fingerprint(canvas) {
   const ctx = canvas.getContext('2d')
@@ -39,13 +59,28 @@ function fingerprint(canvas) {
   const { width, height } = canvas
   const data = ctx.getImageData(0, 0, width, height).data
   let lit = 0
+  let sr = 0
+  let sg = 0
+  let sb = 0
+  const hit = COLOR_TARGETS.map(() => 0)
   let hash = 2166136261
   for (let gy = 0; gy < 32; gy++) {
     for (let gx = 0; gx < 32; gx++) {
       const x = Math.floor(((gx + 0.5) / 32) * width)
       const y = Math.floor(((gy + 0.5) / 32) * height)
       const i = (y * width + x) * 4
-      if (data[i + 3] > 0 || data[i] + data[i + 1] + data[i + 2] > 12) lit += 1
+      if (data[i + 3] > 0 || data[i] + data[i + 1] + data[i + 2] > 12) {
+        lit += 1
+        sr += data[i]
+        sg += data[i + 1]
+        sb += data[i + 2]
+        for (let t = 0; t < COLOR_TARGETS.length; t++) {
+          const [tr, tg, tb] = COLOR_TARGETS[t][1]
+          if (Math.abs(data[i] - tr) + Math.abs(data[i + 1] - tg) + Math.abs(data[i + 2] - tb) < COLOR_TOL) {
+            hit[t] += 1
+          }
+        }
+      }
       for (let k = 0; k < 3; k++) {
         hash ^= data[i + k]
         hash = Math.imul(hash, 16777619)
@@ -53,12 +88,20 @@ function fingerprint(canvas) {
     }
   }
   const box = canvas.getBoundingClientRect()
+  const cs = canvas.ownerDocument.defaultView.getComputedStyle(canvas)
   return {
     backing: [width, height],
     css: [Math.round(box.width), Math.round(box.height)],
     lit,
+    mean: lit ? [Math.round(sr / lit), Math.round(sg / lit), Math.round(sb / lit)] : null,
+    hit,
     hash: (hash >>> 0).toString(16),
     state: canvas.dataset.gaState || 'unmanaged',
+    // 声明式入口的「因」：这一格自己写了什么属性 / 继承到什么变量。
+    // 只有像素结果的话，「该橙的橙了」和「本来全都橙」在报告里长得一样。
+    declaredColor: canvas.dataset.gaColor ?? null,
+    declaredLineWidth: canvas.dataset.gaLineWidth ?? null,
+    cssColor: (cs.getPropertyValue('--ga-color') || '').trim() || null,
   }
 }
 
@@ -88,7 +131,7 @@ function fingerprint(canvas) {
  *    预算耗尽。预算耗尽仍全 0 才记入 blank，含义是「本口径内确实没画上」而不是「采早了」。
  */
 async function shot(id, args, opts = {}) {
-  const { budgetMs = 8000, settleMs = 0 } = opts
+  const { budgetMs = 8000, settleMs = 0, textChars = 90 } = opts
   const frame = await open(id, args)
   const deadline = performance.now() + budgetMs
   let nodes = []
@@ -124,7 +167,7 @@ async function shot(id, args, opts = {}) {
     id: encodeURIComponent(id),
     args: args ? encodeURIComponent(args) : null,
     painted: cells,
-    text: encodeURIComponent(text.slice(0, 90)),
+    text: encodeURIComponent(text.slice(0, textChars)),
     canvases: nodes.length,
     paintedCount: cells.length,
   }
@@ -182,11 +225,104 @@ async function shotPair(id, argsA, argsB, budgetMs = 9000) {
     hashA: painted.map((p) => p.hash ?? p.note).join(','),
     hashB: paintedB.map((p) => p.hash ?? p.note).join(','),
     differs: JSON.stringify(painted) !== JSON.stringify(paintedB),
+    // 平均色与 lit 计数：外观批次的结论要落在「色变了 / 墨迹覆盖变了」，而不是只有 differs
+    meanA: painted.map((p) => (p.mean ? p.mean.join(',') : '-')).join(';'),
+    meanB: paintedB.map((p) => (p.mean ? p.mean.join(',') : '-')).join(';'),
+    litA: painted.reduce((n, c) => n + (c.lit ?? 0), 0),
+    litB: paintedB.reduce((n, c) => n + (c.lit ?? 0), 0),
     // 两串都全空时「相同」毫无意义（可能是两个空白），记下来供报告区分
     bothBlank: !lit(painted) && !lit(paintedB),
   }
   fa.remove()
   fb.remove()
+  return out
+}
+
+/**
+ * 落笔样式探针：在已出图的 story iframe 里包一层 `CanvasRenderingContext2D` 的
+ * `stroke` / `fill` / 渐变工厂，采几帧后还原，记录**实际落到画布上**的
+ * `strokeStyle` / `fillStyle` / 渐变色标 / `lineWidth` / `globalCompositeOperation`。
+ *
+ * 为什么 `fingerprint` 的 mean 不够：`preset.material` 这一级要证明的是「声明值原样生效」
+ * （`#4488cc` 就是 `#4488cc`），而平均色会被 glow、透明度与背景混掉 —— 它只能说明「变了」，
+ * 说不出「变成了声明的那个值」。这里直接读落笔参数，声明值与实测值可以逐字符对。
+ *
+ * 三个必须做对的细节：
+ * 1. **等出图之后再挂钩**：第一帧在 `load` 前后就画完了，先挂钩会漏采。这里轮询到 lit>0 才挂钩。
+ * 2. **必须同时包 `fill` 与渐变工厂**：legacy 的 band / points 类 preset（aurora）走的是
+ *    `fill()`，且 `colorEnd` 存在时 `fillStyle` 是 `CanvasGradient` —— 只看 `stroke()` 会得到
+ *    `calls=0` 的假「无落笔」（实测），`String(gradient)` 也只会得到 `[object CanvasGradient]`，
+ *    所以色标要在 `addColorStop` 上取。
+ * 3. **必须还原原型**：不还原会污染同一页面后续所有 probe（它们共用 iframe 的 realm）。
+ */
+async function strokeStyleProbe(id, args, opts = {}) {
+  const { budgetMs = 9000, sampleMs = 700 } = opts
+  const frame = await open(id, args)
+  const deadline = performance.now() + budgetMs
+  for (;;) {
+    const cells = nodesOf(frame).map(fingerprint)
+    if (cells.some((c) => (c.lit ?? 0) > 0)) break
+    if (performance.now() >= deadline) break
+    await wait(250)
+  }
+  const proto = frame.contentWindow.CanvasRenderingContext2D.prototype
+  const strokes = new Set()
+  const fills = new Set()
+  const stops = new Set()
+  const widths = new Set()
+  const composites = new Set()
+  const calls = { stroke: 0, fill: 0 }
+
+  const originalStroke = proto.stroke
+  proto.stroke = function patchedStroke(...rest) {
+    calls.stroke += 1
+    strokes.add(String(this.strokeStyle))
+    widths.add(this.lineWidth)
+    composites.add(this.globalCompositeOperation)
+    return originalStroke.apply(this, rest)
+  }
+  const originalFill = proto.fill
+  proto.fill = function patchedFill(...rest) {
+    calls.fill += 1
+    const style = this.fillStyle
+    fills.add(typeof style === 'string' ? style : (style?.constructor?.name ?? String(style)))
+    composites.add(this.globalCompositeOperation)
+    return originalFill.apply(this, rest)
+  }
+  const gradientFactories = ['createLinearGradient', 'createRadialGradient']
+  const originals = new Map()
+  for (const name of gradientFactories) {
+    const original = proto[name]
+    originals.set(name, original)
+    proto[name] = function patchedFactory(...rest) {
+      const gradient = original.apply(this, rest)
+      const addStop = gradient.addColorStop.bind(gradient)
+      gradient.addColorStop = (offset, color) => {
+        stops.add(String(color))
+        return addStop(offset, color)
+      }
+      return gradient
+    }
+  }
+
+  await wait(sampleMs)
+
+  proto.stroke = originalStroke
+  proto.fill = originalFill
+  for (const [name, original] of originals) proto[name] = original
+
+  const out = {
+    id: encodeURIComponent(id),
+    args: args ? encodeURIComponent(args) : null,
+    calls,
+    strokeStyles: [...strokes].sort(),
+    fillStyles: [...fills].sort(),
+    gradientStops: [...stops].sort(),
+    lineWidths: [...widths].sort((a, b) => a - b),
+    compositeOps: [...composites].sort(),
+    lit: nodesOf(frame).reduce((n, c) => n + (fingerprint(c).lit ?? 0), 0),
+  }
+  frame.remove()
   return out
 }
 
@@ -233,6 +369,9 @@ export async function run() {
 
   // seed 敏感性：同一条 story 只换 seed，比较指纹。必须走 shotPair（同一个同步块取两份），
   // 否则差值里混着动画相位，结论不成立。
+  // ⚠ 同块只保证「一次运行内」两侧可比；**跨次重跑**左侧哈希会变（实测：flow 基线格两轮
+  // e99b79a8 → 99ddb9a1，静态的 hilbert / organic 则逐字符稳定）。所以本节只能同次内成对读，
+  // 不可把某次的哈希抄下来当回归基线；seed 的权威证据是 seed-determinism story 与 src/determinism.test.ts。
   const seedProbe = []
   const seedTargets = [
     ...pick('分形曲线--hilbert', 1),
@@ -244,6 +383,60 @@ export async function run() {
     seedProbe.push(await shotPair(id, 'seed:20261211', 'seed:7'))
   }
 
+  // 外观通道：只差 appearance args 的两个 iframe 同块取指纹（口径与 seedProbe 一致）。
+  // 每条都成对给出「基线 vs 覆盖」，所以「控件没生效」和「生效了但画面没变」能分开。
+  const playground = pick('交互沙盘--playground', 1)[0]
+  const aurora = pick('基础曲线--aurora', 1)[0]
+  const APPEARANCE_PAIRS = [
+    ['主色', playground, '', 'appearanceColor:#ff6b35'],
+    ['线宽', playground, '', 'appearanceLineWidth:8'],
+    [
+      '第二色参与 OKLab 渐变',
+      playground,
+      'appearanceColor:#ff6b35',
+      'appearanceColor:#ff6b35;appearanceColorSecondary:#12b886',
+    ],
+    ['blendMode', playground, '', 'appearanceBlendMode:multiply'],
+    ['非 hex 颜色（rgb）', playground, 'appearanceColor:#ff6b35', 'appearanceColor:rgb(255,0,0)'],
+    // aurora 不在 pipeline 白名单里 → 这条走的是 legacy builders + applyAppearanceToScene shim
+    ['legacy 路径覆盖', aurora, '', 'appearanceColor:#ff6b35;appearanceLineWidth:6'],
+  ]
+  const appearanceProbe = []
+  for (const [name, id, argsA, argsB] of APPEARANCE_PAIRS) {
+    if (!id) continue
+    appearanceProbe.push({ name, ...(await shotPair(id, argsA, argsB)) })
+  }
+
+  // 声明式入口（`--ga-*` 变量 / `data-ga-*` 属性）没有 args 可对照 —— 值是 story 自己写死的。
+  // 所以这里做的是**绝对**断言：该橙的格子必须真橙（hit[orange] 占 lit 的比例），
+  // 该跟随 preset 的格子必须不橙。同时把页面回显的 `parseCSSVariables() → {…}` 文本一起落盘，
+  // 这样「CSS 解出的配置」与「像素结果」两条证据链在同一份报告里对得上。
+  // ⚠ 回显必须放宽到 700 字符：`parseCSSVariables()` 返回的对象里 appearance 排在八个 intent
+  // 键之后，默认的 90 字符正好把它截掉 —— 而这条断言要的偏偏就是 color / lineWidth。
+  const DECLARATIVE_IDS = [
+    ...pick('声明式入口--css-variables', 1),
+    ...pick('声明式入口--auto-init', 1),
+  ]
+  const declarativeProbe = []
+  for (const id of DECLARATIVE_IDS) {
+    if (!id) continue
+    declarativeProbe.push(await shot(id, null, { settleMs: 1200, textChars: 700 }))
+  }
+
+  // preset.material 这一级：直接读画布上的落笔参数，证明「声明值原样生效」而不是「颜色变了」。
+  // 默认格 = 只有 preset 声明（用户未传 appearance）；覆盖格 = 用户 appearance 压过声明。
+  const PRESET_STYLE_TARGETS = [
+    ['flow（pipeline）默认', playground, ''],
+    ['flow + 用户主色', playground, 'appearanceColor:#ff6b35'],
+    ['aurora（legacy）默认', aurora, ''],
+    ['aurora + 用户主色', aurora, 'appearanceColor:#ff6b35'],
+  ]
+  const presetStyleProbe = []
+  for (const [name, id, args] of PRESET_STYLE_TARGETS) {
+    if (!id) continue
+    presetStyleProbe.push({ name, ...(await strokeStyleProbe(id, args)) })
+  }
+
   return JSON.stringify({
     indexStatus: res.status,
     storyCount: storyIds.length,
@@ -252,5 +445,8 @@ export async function run() {
     audit,
     docsProbe,
     seedProbe,
+    appearanceProbe,
+    presetStyleProbe,
+    declarativeProbe,
   })
 }

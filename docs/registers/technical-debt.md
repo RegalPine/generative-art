@@ -35,7 +35,7 @@
 > 的重新实测值。两者差异 100% 来自 B-5 的 lint 修复，**不是口径错误也不是估算偏差**。
 > 后续引用必须写明「当前值」或「基线值」，否则会出现同一文件两个"权威行数"。
 
-## 1. 索引表（20 条）
+## 1. 索引表（21 条）
 
 | Debt ID | 标题（缩写）                                                                   | 类型               | 等级     | 影响模块（实测）                                     | 偿还阶段      | 关联 GAP                  | 关联 RSK |
 | ------- | ------------------------------------------------------------------------------ | ------------------ | -------- | ---------------------------------------------------- | ------------- | ------------------------- | -------- |
@@ -46,7 +46,7 @@
 | TD-005  | 12 个零引用 barrel 文件且内容已漂移                                            | Maintenance Debt   | Medium   | 12 × `index.ts`                                      | M1-02         | GAP-026                   | 016      |
 | TD-006  | 8 个整目录 4,985 行（30.4%，格式化后 5,019 / 29.1%，见 GAP-056）从未接入运行时 | Architecture Debt  | High     | `field`/`composition`/`worker`/…                     | M2～M5        | GAP-013、GAP-014、GAP-050 | 001、007 |
 | TD-007  | 测试仅 node 环境，无浏览器 / 契约 / 集成层                                     | Test Debt          | High     | `vitest.config.ts`（environment: node）              | M7            | GAP-015                   | 013、022 |
-| TD-008  | 墙钟断言位于默认 `npm test`，门禁不稳定                                        | Test Debt          | Medium   | `src/benchmarks/perf.bench.test.ts`                  | M0-13 / M7-08 | GAP-028                   | 013      |
+| TD-008  | 墙钟断言位于默认 `npm test`，门禁不稳定                                        | Test Debt          | Medium   | `worker/pool.test.ts`、`perf.bench.test.ts`          | M0-13 / M7-08 | GAP-028                   | 013      |
 | TD-009  | 规范无索引 + 断链 + 命名混乱 + 重复文件                                        | Documentation Debt | Medium   | `docs/` 110 md / 109 id                              | M0-09（F-2）  | GAP-021、GAP-035          | 012      |
 | TD-010  | 无 CI/CD、无发布流水线                                                         | Maintenance Debt   | High     | `.github/`（不存在）                                 | M0-13（G-1）  | GAP-022                   | 015      |
 | TD-011  | `Scene`/`ArtCurve` 含闭包，不可结构化克隆                                      | Concurrency Debt   | High     | `core/types.ts`、`geometry`                          | M2-09         | GAP-030                   | 007      |
@@ -59,6 +59,7 @@
 | TD-018  | 依赖漏洞审计在当前 registry 下不可执行                                         | Security Debt      | Medium   | `package-lock.json`、npmmirror                       | M0-13 / M8-04 | GAP-022                   | 014      |
 | TD-019  | Legacy builder 迁移残留（flow 已走 pipeline，59 preset 仍 switch）             | Architecture Debt  | Medium   | `src/core/runtime.ts`、`src/scene/semantic-scene.ts` | M1-15         | GAP-008、GAP-001          | 003      |
 | TD-020  | Pattern/Layout/Color 契约名 ↔ field/composition/material 目录名映射            | Domain Debt        | Low      | `src/field`、`src/composition`、`src/color`          | M8-06         | GAP-008                   | 003      |
+| TD-021  | 无 `.gitattributes`：`core.autocrlf=true` 使派生证据按平台取到不同 EOL         | Maintenance Debt   | Medium   | `.gitattributes`、`.prettierrc`、`evidence/tools/`   | M1            | GAP-056                   | 014      |
 
 > **`Rendering Debt` 与 `Capacity` 类目的处理**：§9.1 的 `Rendering Debt`（后端一致性 / 资源问题）
 > 在 M0 没有可登记的实例 —— 只有 1 个后端接入运行时，跨后端一致性与 GPU 资源面**尚不存在**
@@ -254,9 +255,30 @@
 - Remediation Plan: **M0-13（G-1）** CI 中把 perf 设为 `continue-on-error` + observe-only；
   **M7-08** 迁移为独立性能门禁（相对阈值 + 环境记录）。
 - Target Milestone: M0-13 / M7-08
-- Acceptance Criteria: `npm test` 不含绝对墙钟断言；perf 结果进入趋势库而非 pass/fail。
+- Acceptance Criteria: `npm test` 不含绝对墙钟断言；perf 结果进入趋势库而非 pass/fail；
+  且 `vitest.config.ts` 显式设定 `testTimeout` / `hookTimeout`（不再依赖 5000ms 默认值）。
 - 关联：GAP-028｜RSK-IMP-013
 - M0 禁止改动依据：计划硬约束「禁止修改 perf 阈值」；且不得为此新增 devDependency。
+- **2026-12-11 新增实例（同口径缺陷）**：`src/worker/pool.test.ts` → `M4-03 concurrency bound +
+backpressure > never exceeds maxConcurrency in-flight over 1000 tasks (AC-003)` 在默认
+  `testTimeout = 5000ms` 下抖动。同一台机器上交替重跑 3 轮「HEAD 工作树 vs 本批工作树」实测：
+  HEAD = 4028 / 4065 / **5265（TIMEOUT）**ms，本批 = 4038 / **5246（TIMEOUT）** / **5252（TIMEOUT）**ms，
+  通过态耗时两侧一致（≈4.03 s）⇒ **该抖动与本批改动无关**（本批未触碰 `src/worker/`，
+  且该测试的 import 闭包只含 `./envelope ./scheduler ./pool ./task ./transport`）。
+  真实缺陷是该用例只有约 1 s 余量：1000 任务 × 至多 4000 轮 `flush()` 的吞吐受宿主 CPU 抢占影响，
+  满载 `npm test`（80 文件并行）时更易越界。归入本条同一偿还阶段（M7-08 独立性能门禁），
+  本批不擅改阈值（F-1 硬约束「禁止修改 perf 阈值」同样适用于此）。
+- **2026-12-11 再补两处（把根因从「个别用例」上移到「配置缺失」）**：
+  - **根因**：`vitest.config.ts` 全文**没有任何** `testTimeout` / `hookTimeout` 键（实测 `grep` 无匹配，
+    文件仅 16 行），因此**所有**用例都吃 vitest 1.6.1 的 **5000ms 默认值**。凡是成本由
+    「冷 `await import('../index')` 整个公共入口（598 导出）」或批量任务吞吐主导的用例，天然贴着这条线。
+  - **第三实例**：`src/adapter/ssr.test.ts:114`（用例 importing the public entry point does not throw
+    and touches nothing）单文件独跑 **4948ms**（离超时线仅 **52ms**）；默认 `npm test` 连跑两次挂 1 次，
+    属间歇性。同一次失败曾让本批报告误写成「唯一失败是 pool」——见下条判据。
+  - **区分「行为破坏」与「墙钟抖动」的最低成本实验（可复用）**：
+    `npx vitest run --reporter=basic --testTimeout=30000` 全量实测 **80 文件 / 0 失败**；
+    而默认超时下同一份代码 1～2 例失败。断言本身在放宽后全部通过 ⇒ 判定为抖动而非回归。
+    只做「重跑到绿」是不够的，必须给出**放宽超时**这一侧的证据，否则无法排除真实破坏。
 
 #### TD-009 — 规范无索引 + 断链 + 命名混乱 + 重复文件
 
@@ -448,6 +470,43 @@
 - Acceptance Criteria: 文档化单一映射表并让消费者无歧义；或经批准完成目录改名且快照零破坏。
 - 关联：GAP-008｜RSK-IMP-003
 
+### 2.3 2026-12-11 `config.appearance` 接线批次新增（TD-021）
+
+#### TD-021 — 仓库缺 `.gitattributes`，派生证据的 EOL 口径随开发者平台漂移
+
+- Category: Maintenance Debt｜Severity: Medium｜Affected Modules: 仓库根 `.gitattributes`（**不存在**）、
+  `.prettierrc:10`（`"endOfLine": "lf"`）、
+  `evidence/F-2/derived/spec-index.json`（111 行的 `bytes` / `sha256` 字段）、
+  `evidence/tools/scan-spec-index.mjs`、`docs/registers/*.md`（行数口径）
+- Root Cause: `core.autocrlf=true` 且仓库从未提交 `.gitattributes`，blob 侧恒为 LF、Windows 工作树侧为
+  CRLF。采集器若直接 `readFileSync` 工作树，就会把 CRLF 计入 `bytes` / `sha256` / `lines`。
+  一手实测：未改动的 `scan-spec-index.mjs` 在 Windows 上重跑会把 **111 行全部**判为过期
+  （`lines` / `id` / `title` / `status` 逐行相等，只有 `bytes` 与 `sha256` 变），
+  而同一命令在 ubuntu runner 上是 0 行 —— 即 `derived evidence must be up to date` 门禁的结论
+  取决于开发者机器而非代码。
+- Impact: ① 本地跑门禁必然误红，逼开发者提交被污染的基线证据（把 CRLF 值写进 LF 仓库，随后在 CI 上
+  反向误绿/误红）；② 任何新增的按字节哈希（快照、fixture 校验、发布产物比对）都会继承同一缺陷；
+  ③ 与 GAP-056 同源——登记册/证据里的数值口径缺少平台无关定义。
+  ④ **`.prettierrc:10` 设了 `endOfLine: "lf"`，所以格式化面也被同一根因污染**：一手实测（同一内容只换行尾，
+  落两份临时副本分别 `prettier --check`）—— HEAD 版 `src/color/stage.ts` 的 LF 副本 **exit=0**、
+  CRLF 副本 **exit=1**，即 `npm run format:check` 的**不合规文件数被行尾虚增**（本批 Windows 工作树
+  读到 250/273，两侧都含此类假阳性）；且 `prettier --write` 会把工作树文件顺手 CRLF→LF
+  （实测 `--write` 后残留 CRLF 数 = 0，输出与 LF blob **逐字节相同**）。后者因 `core.autocrlf=true`
+  不进 `git diff`（实测 `CHANGELOG.md` numstat = `154 0`，零删除），但对**本地工具链读数**是真实扰动。
+- Workaround: 本批已在 `scan-spec-index.mjs` 内把读取到的内容**按 LF 归一化后**再算
+  `bytes` / `sha256` / `lines`（实测二次重跑 diff 恒定、幂等），使采集器跨平台一致；
+  未修根因（不新增 `.gitattributes`，见下）。
+- Remediation Plan: **M1** 随派生链重建一并决定：提交 `.gitattributes`（`* text=auto eol=lf`，
+  并对二进制/产物标注 `-text`），同时把 `core.autocrlf` 策略写入贡献者文档。需先裁决「是否接受
+  全仓重新规范化带来的单次巨型 diff」（RSK-IMP-017 同类），故不在本批顺手做。
+- Target Milestone: M1
+- Acceptance Criteria: 在 `core.autocrlf=true` 与 `false` 两种本地配置下分别重跑
+  `node docs/baseline/2026-12-09/evidence/tools/scan-spec-index.mjs`，`git diff --exit-code docs/baseline`
+  结果一致（均为空或仅含真实内容变更）；且该结论有跨平台 CI 记录佐证。
+- 关联：GAP-056｜RSK-IMP-014
+- **本批不修根因的依据**：新增 `.gitattributes` 会改变 git 对所有已跟踪文件的检出形态，属全仓级重规范化，
+  超出单点修复范围（沿用 F-1 禁止清单精神：不制造淹没 review 的巨型 diff）。本批只把采集侧改为平台无关。
+
 ## 3. 分布与自检
 
 由脚本产出，不手写：
@@ -476,6 +535,20 @@ ID 范围=1..18 缺号=无 / 重复 ID=无
 
 §9.1 的 11 类中 **10 类有实例**，仅 `Rendering Debt` 留空（理由见 §1 表下的说明）。
 
+**2026-12-11 刷新后实测输出**（同一命令、当前工作区，含 TD-021；上面的 18 条块保留为 E-5 历史快照）：
+
+```
+小节数=21 索引行数=21 关联GAP行=21
+ID 范围=1..21 缺号=无 / 重复 ID=无
+类型分布: Runtime 1｜Performance 1｜Domain 3｜API 2｜Maintenance 4｜Architecture 3
+          ｜Test 3｜Documentation 2｜Concurrency 1｜Security 1
+等级分布: Critical 1｜High 10｜Medium 9｜Low 1
+偿还阶段（按首个 M 编号）: M0 4｜M1 9｜M2 3｜M3 1｜M5 1｜M7 1｜M8 2 = 21
+词表/阶段违规数=0 / 字段缺失小节数=0
+未使用类目=Rendering Debt → 文档已声明留空理由 ✓
+✓ 自检通过
+```
+
 ## 4. 债务接受条件核验（GAQ-12-06 §9.4）
 
 §9.4 允许债务带入后续版本的前提是 7 条全部满足。逐条核验：
@@ -486,17 +559,17 @@ ID 范围=1..18 缺号=无 / 重复 ID=无
 | ② 无不可接受的数据损坏风险 | 成立           | 无持久化写入面；`destroy()` 路径已有测试覆盖                                                               |
 | ③ 无不可控的资源泄漏       | **不可判定**   | 无浏览器/GPU 运行环境（TD-007）；内存指标未用 `--expose-gc`（GAP-048）→ 故 M0 不声称「无泄漏」             |
 | ④ 无严重安全问题           | **不可判定**   | TD-018：`npm audit` 在现有 registry 下 404，无法取得漏洞清单；缓解事实是零运行时依赖                       |
-| ⑤ 有明确责任和修复计划     | 成立           | 20 条均有 `Target Milestone` + `owner` + 关联 GAP/RSK                                                      |
+| ⑤ 有明确责任和修复计划     | 成立           | 21 条均有 `Target Milestone` + `owner` + 关联 GAP/RSK                                                      |
 | ⑥ 有可行的临时缓解方案     | 成立           | 每条 `Workaround` 非空（护栏测试 / 显式声明 / 归档证据）                                                   |
 | ⑦ 不阻断关键产品能力       | **不成立**     | TD-001/006/011 直接阻断 M1 语义管道、M2 Render Graph、M4 Worker —— 这正是 M0 必须先建基线与 Backlog 的理由 |
 
 > **诚实结论**：§9.4 的七条**并非全部满足**（③④ 不可判定、⑦ 明确不成立）。
-> 因此本登记册的 20 条债务**不构成「可接受带入 2.0 的债务」**，而是
+> 因此本登记册的 21 条债务**不构成「可接受带入 2.0 的债务」**，而是
 > 「M1～M8 的强制偿还清单」——已按 E-6 逐条映射到 WP 与验收条件。
 
 ## 5. 与其他文档的关系
 
-- **TD → GAP**：20 条全部有 GAP 锚点（§1 表第 7 列），无孤立债务条目。
+- **TD → GAP**：21 条全部有 GAP 锚点（§1 表第 7 列），无孤立债务条目。
 - **TD → RSK**：§1 表第 8 列；`risks.md` §5 给出反向映射。
 - **TD → F-1 禁止清单**：TD-002、TD-006、TD-011、TD-012、TD-017、TD-001、TD-004
   共 7 条显式写明「M0 禁止改动依据」，即 F-1 的条目来源。

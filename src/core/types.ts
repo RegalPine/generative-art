@@ -1,4 +1,5 @@
 import type { SemanticParameters } from '../domain/semantic'
+import type { AppearanceParameters, BlendMode } from '../domain/appearance'
 import type { PresetConfig as PresetSchemaConfig } from '../preset/types'
 
 // ─── Core Types ──────────────────────────────────────────────────────────────
@@ -12,6 +13,26 @@ import type { PresetConfig as PresetSchemaConfig } from '../preset/types'
  */
 export type SemanticArtConfig = {
   -readonly [K in keyof SemanticParameters]?: SemanticParameters[K]
+}
+
+/**
+ * Appearance configuration — the visual knobs the eight semantic parameters
+ * cannot express ("what color are the lines", "how thick").
+ *
+ * Every field is an **override**: unset means "keep what the layer produces", so
+ * `{}` is visually identical to not passing `appearance` at all. On the pipeline
+ * path the overrides are consumed inside the color / material stages (therefore
+ * hashed with the StageResult); on the legacy builder path they are applied to the
+ * built scene — see `scene/appearance-override.ts` for the per-command rules.
+ *
+ * `blendMode` is typed by the domain's {@link BlendMode} union rather than the
+ * domain contract's looser `string`, so a typo is a compile error instead of a
+ * silent fallback. The union is owned by `src/domain/appearance.ts` (and re-exported
+ * by `src/material/types.ts`) precisely so that this module can name it without
+ * depending on `material`, which would close a `core ↔ material` cycle.
+ */
+export type AppearanceConfig = Omit<AppearanceParameters, 'blendMode'> & {
+  blendMode?: BlendMode
 }
 
 /** Viewport information */
@@ -63,6 +84,11 @@ export interface GenerativeArtConfig {
   preset?: string | PresetConfig
   /** Semantic art overrides */
   semantic?: SemanticArtConfig
+  /**
+   * Appearance overrides (line color / width / blend). Unset fields keep the
+   * preset's own look.
+   */
+  appearance?: AppearanceConfig
   /** Seed for deterministic generation */
   seed?: number
   /**
@@ -112,15 +138,27 @@ export interface GenerativeArt {
   /** Resize to new viewport */
   resize(width: number, height: number): void
   /**
-   * Update semantic configuration at runtime.
+   * Update semantic and/or appearance configuration at runtime.
    *
    * @remarks
    * For pipeline-backed presets (currently `flow`), a change to any semantic
    * field triggers a transactional scene rebuild — semantic parameters now
    * affect the picture (GAP-001). Non-whitelisted presets keep the legacy path.
    * The commit is atomic (frozen snapshot) and no-op when nothing changed.
+   *
+   * `appearance` follows the same commit rule: any change rebuilds, and the
+   * fields are merged field-by-field against what is already committed (an
+   * omitted field keeps its previous override — pass `undefined`-free objects and
+   * use {@link GenerativeArt.resetAppearance} to go back to the preset's look).
    */
-  update(config: Partial<SemanticArtConfig>): void
+  update(config: Partial<SemanticArtConfig> & { appearance?: AppearanceConfig }): void
+  /**
+   * Drop every appearance override and rebuild with the preset's own appearance.
+   *
+   * Separate from `update()` because `update()` merges — an omitted field cannot
+   * mean "unset" there.
+   */
+  resetAppearance(): void
   /**
    * Switch preset.
    *

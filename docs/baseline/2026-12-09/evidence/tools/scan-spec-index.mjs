@@ -37,7 +37,10 @@ for (const name of fs.readdirSync(DOCS).sort()) {
     text.match(/\*\*Version:\*\*\s*(\S+)/)?.[1] ??
     text.match(/^\|\s*(?:规范)?版本\s*\|\s*(\S+)/m)?.[1] ??
     null
-  const buf = fs.readFileSync(file)
+  // 按 LF 口径取字节：本仓库 `core.autocrlf=true` 且无 `.gitattributes`，Windows checkout
+  // 出的工作树是 CRLF，而 git blob 恒为 LF。直接 hash 工作树会把全部 111 行的
+  // sha256/bytes 算成平台相关值，使 freshness 门禁在任何非生成环境里必然判「证据过期」。
+  const buf = Buffer.from(fs.readFileSync(file).toString('utf8').replace(/\r\n/g, '\n'), 'utf8')
   const attrTitle = titleAttr?.[1]?.replace(/^[*:：｜|\s]+/, '').trim() ?? null
   const h1Title = h1?.[2]?.trim() ?? null
   rows.push({
@@ -63,7 +66,9 @@ for (const r of rows) bySha.set(r.sha256, [...(bySha.get(r.sha256) ?? []), r.fil
 const byteIdentical = [...bySha.entries()].filter(([, v]) => v.length > 1)
 const titleMismatch = rows.filter((r) => r.titleMismatch).map((r) => r.file)
 fs.writeFileSync(
-  new URL('../F-2/derived/spec-index.json', import.meta.url).pathname,
+  // `.pathname` 在 Windows 上是 `/F:/…`，写出去会落到 `F:\F:\…` 或直接 ENOENT，
+  // 且静默的写失败会让下面的 freshness 门禁误判 —— 统一走 fileURLToPath。
+  url.fileURLToPath(new URL('../F-2/derived/spec-index.json', import.meta.url)),
   JSON.stringify(
     { total: rows.length, rows, duplicateIds: dupIds, byteIdentical, titleMismatch },
     null,

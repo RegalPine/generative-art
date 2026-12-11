@@ -80,13 +80,13 @@ scripts/stop-dev.py       按端口收尾 dev server（Windows 下 netstat + tas
 
 这些结论都进了 stories 的注释与 HUD，不是推测：
 
-| 事实 | 证据位置 |
-| --- | --- |
+| 事实                                                   | 证据位置                                                                                                                                                                                                                                                                                                     |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `animated: false` 时**连第一帧都不绘制**，画布始终空白 | `入门/最小接入 · 静态帧` 左格（`lit=0`，state=`no-frame-loop`）。根源 `src/core/runtime.ts:236`：`start()` 里的 `rebuild()` 只建场景不绘制，`scheduler.start(frame)` 是唯一绘制入口，且公开 API 没有「渲染单帧」的入口。`<generative-art animated="false">` 同理（`src/adapter/web-component/index.ts:495`） |
-| 要静态图只能「起循环 → 画一帧 → `pause()`」 | 同故事右格（`lit=399`，state=`frozen`），即 `mountArt(..., { singleFrame: true })`。**M7 的 golden-image 对照只能走这条路径** |
-| `singleFrame` 不能挂 IntersectionObserver | IO `observe()` 后的首次回调必然 `isIntersecting: true`，会把刚 `pause()` 的引擎又 `resume()` 回去，「一帧」白冻 |
-| 换 seed 不一定换画面：多数 preset 与 seed 无关 | `入门/最小接入 · seed 确定性对照`。`flow` 分叉、`hilbert`/`organic` 逐像素相同 —— 与 **GAP-040（51/60 个 preset 与 seed 无关）** 一致。**「seed 不敏感」不等于「不确定性」**，别把它当回归失败 |
-| 对比格必须定尺寸 | 自适应网格会把最后一格矮 20px，而 viewport 本身是渲染输入，尺寸不同的两格无法下「同图/异图」结论 |
+| 要静态图只能「起循环 → 画一帧 → `pause()`」            | 同故事右格（`lit=399`，state=`frozen`），即 `mountArt(..., { singleFrame: true })`。**M7 的 golden-image 对照只能走这条路径**                                                                                                                                                                                |
+| `singleFrame` 不能挂 IntersectionObserver              | IO `observe()` 后的首次回调必然 `isIntersecting: true`，会把刚 `pause()` 的引擎又 `resume()` 回去，「一帧」白冻                                                                                                                                                                                              |
+| 换 seed 不一定换画面：多数 preset 与 seed 无关         | `入门/最小接入 · seed 确定性对照`。`flow` 分叉、`hilbert`/`organic` 逐像素相同 —— 与 **GAP-040（51/60 个 preset 与 seed 无关）** 一致。**「seed 不敏感」不等于「不确定性」**，别把它当回归失败                                                                                                               |
+| 对比格必须定尺寸                                       | 自适应网格会把最后一格矮 20px，而 viewport 本身是渲染输入，尺寸不同的两格无法下「同图/异图」结论                                                                                                                                                                                                             |
 
 ## 取证（功能核验口径）
 
@@ -99,21 +99,56 @@ cd storybook; python scripts/run-verify.py
 ```
 
 报告落在 `.verify-report.txt`（连同其余 `.verify-*` 一起被 gitignore —— 哈希随帧变化，
-每次跑都不同，属可重生产物，不是可追溯证据；**要留的结论写进本文件**）。它回答两件事：
+每次跑都不同，属可重生产物，不是可追溯证据；**要留的结论写进本文件**）。它回答三件事：
 
 1. 抽查的 story iframe 里**到底有没有非透明像素**（32×32=1024 网格采样，`lit` 计数 + FNV-1a 哈希）；
 2. 同一条 story 只换 seed，画面是否改变。
+3. 只差 `appearance*` args 时画面是否改变（外观通道，2026-12-11 随 ADR-IMP-025 加入）。
 
 **不做**任何性能/画质结论 —— 墙钟结论只认 `docs/baseline/2026-12-09/perf-baseline.json` 的口径。
 
 最近一次实测：`story 73 / docs 5`，抽查 20 条全部有内容，canvas 类全部出图，
 唯一 `lit=0` 的格子是「静态帧」左格（`no-frame-loop`，即预期行为），`pageErrors: []`。
 
+外观通道 6 对全部「改变」，且差值方向与字段含义一致（`mean` 看颜色、`lit` 看线宽覆盖）：
+
+| 对照                           | mean                      | lit                             |
+| ------------------------------ | ------------------------- | ------------------------------- |
+| 主色 `#ff6b35`                 | `45,135,215 → 255,97,39`  | 532 → 532                       |
+| 线宽 `8`                       | `45,135,215 → 51,141,218` | **532 → 659**                   |
+| 第二色 `#12b886`（已给主色）   | `255,97,39 → 168,144,86`  | 532 → 532                       |
+| `blendMode:multiply`           | `45,135,215 → 44,133,215` | 532 → 532（只改合成，不改覆盖） |
+| 非 hex `rgb(255,0,0)`          | `255,97,39 → 255,0,0`     | 532 → 532                       |
+| legacy 路径（aurora）主色+线宽 | `73,191,118 → 255,102,52` | 920 → 920                       |
+
+⚠ 上表是**单次采样**。同一条命令连跑五次：6 对的结论与方向五次全一致，但**带动画格的基线侧**
+`lit` / `mean` 会漂（实测 `非 hex` 对基线 `255,97,39`/532 → `255,76,25`/439 → 又回到
+`255,97,39`/532，`legacy` 对基线 `73,191,118`/920 → `58,188,95`/861 → 回到 `73,191,118`/920）
+—— 即上面「哈希每次跑都不同」那句话同样适用于聚合值，只是幅度小，而且它不是单调发散是来回摆。
+所以本节的数只能同次内成对读，别抄成回归基线；漂移表见证据目录 README。
+
+紧随其后的「声明式入口」段是**绝对**断言（`declarativeProbe`）：`--ga-*` / `data-ga-*` 的值由 story
+自己写死、没有对照格，所以只能问「这一格的主色是不是它声明的那个色」，并同格回显 `data-ga-color` /
+计算后的 `--ga-color` 作为「因」。这两格的 `lit` / `mean` / `hit` 在第 4、5 次之间逐字段相同。
+
+逐格像素指纹与截图（含 `resetAppearance()` 回到初始指纹、`update()` 线宽单调、声明式两条入口）
+留存在 `docs/baseline/2026-12-09/evidence/M1-appearance/`，其 `README.md` 记录了口径与坑。
+
 ### 取证脚本踩过的坑（改它之前先读）
 
 - **模块跑在浏览器侧而不是 node 侧**。`playwright-cli run-code --filename=...` 受 daemon 的
   文件根守卫约束（daemon 可能是从别的工程目录起来的），读本仓库路径会被拒；而 dev server 本来
   就会伺服 `/scripts/verify-render.mjs`，同源 `import()` 一行 `eval` 就能跑。
+  即便守卫没拦住，`run-code` 的 VM 上下文里**既没有 `require` 也没有 `process`**，
+  `import()` 会抛 `ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING` —— 所以取证模块自己不能落盘。
+- **storybook 的类型错误没有任何门禁会拦**。`tsconfig.json` 不在 ci.yml 里，stories 由 vite
+  转译（`esbuild` 不做类型检查），所以 stories/辅助模块写错类型也能照常渲染出来、跑完取证。
+  改完这里要手工 `cd storybook; npx tsc -p tsconfig.json --noEmit`（2026-12-11 就是靠这条抓到
+  `pickAppearance()` 里 3 处对 readonly 字段的赋值）。
+- **args 里的 `#` 只能百分号编码，不能用 `!23`**。Storybook 11 对
+  `&args=appearanceColor:!23ff6b35` 直接把该 arg 丢掉（实测 HUD 回落到「跟随 preset」），
+  `%23ff6b35` 才有效；`verify-render.mjs` 走 `encodeURIComponent(args)` 所以天然正确。
+  在浏览器地址栏手工试色值时务必用 `%23`，否则会误判「颜色控件没接线」。
 - **跨 realm 的 `instanceof` 恒为 false**。取证模块住在 manager 页面，被采样的节点属于 iframe，
   `el instanceof HTMLCanvasElement` 一律 false（实测把 9 格全报成 0 canvas）。改用
   `tagName === 'CANVAS' && typeof getContext === 'function'`。

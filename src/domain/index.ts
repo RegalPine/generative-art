@@ -10,6 +10,9 @@
 export type { SemanticParameters } from './semantic'
 export { DEFAULT_SEMANTIC_PARAMETERS, normalizeSemantic } from './semantic'
 
+export type { AppearanceParameters } from './appearance'
+export { DEFAULT_APPEARANCE, normalizeAppearance, sameAppearance } from './appearance'
+
 export type { SemanticLayerId } from './seed'
 export { SEMANTIC_LAYER_IDS, deriveStageSeed } from './seed'
 

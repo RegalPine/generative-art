@@ -85,7 +85,7 @@
 | GAP-048 | 性能基线未在 `--expose-gc` 下采集，内存指标不可归因                                       | Verification Gap               | Medium   | P2     | defer              | M5-05（真实采集延后 M7-08） | in-progress                                                                                                                        | E2       |
 | GAP-049 | `core` 双角色 → `core ↔ geometry` **运行时**双向依赖 + `core ↔ scene` 模块图环路          | Dependency Violation           | High     | P0     | redesign           | M1（前置 ADR-IMP-009）    | identified                                                                                                                         | E2       |
 | GAP-050 | `marketplace/` 176 行仅由 `src/index.ts:247` re-export，零生产调用点                      | Missing Capability（对外承诺） | Medium   | P2     | accept-deviation   | M1-02 / M6-07             | in-progress（M6-07：Repository + 有界缓存交付,真实分发服务端仍缺）                                                                                                                         | E2       |
-| GAP-051 | `css/`（3 文件，行数以 E-1 派生为准，现 230）在 109 份规范中无对应条目                                        | Documentation Drift            | Medium   | P1     | remediate          | M1（随 ADR-IMP-009 归类） | identified                                                                                                                         | E2       |
+| GAP-051 | `css/`（3 文件，行数以 E-1 派生为准，现 321）在 109 份规范中无对应条目                                        | Documentation Drift            | Medium   | P1     | remediate          | M1（随 ADR-IMP-009 归类） | identified                                                                                                                         | E2       |
 | GAP-052 | `composition→core/seed`、`field→core/math` 等 VALUE 级下层→主干依赖，部分目录不在守卫范围 | Dependency Violation           | Medium   | P1     | remediate          | M1（随六层定义补守卫）    | identified                                                                                                                         | E2       |
 | GAP-053 | 376 导出仅 4 处 `@experimental`、0 处 `@internal`/`@deprecated`（标注覆盖率 1.1%）        | Documentation Drift            | Medium   | P1     | remediate          | M1-01 / M1-02 前置        | identified                                                                                                                         | E3       |
 | GAP-054 | ADR-IMP-001～008 只有「标题 + 一句决定」，未按 GAQ-13-01 §4.3 十五段建档                  | Documentation Drift            | Medium   | P1     | remediate          | M8（与 018/019 同批）     | identified                                                                                                                         | E2       |
@@ -124,6 +124,16 @@
 - evidenceIds: `api-audit.md` §1 #4（`src/core/runtime.ts:149-151`）、#7（`:175-186`）；`capability-matrix.md` §2 GAQ-01 行；`src/core/types.ts:120-128` JSDoc（B-7）｜等级 **E2**
 - description: 语义配置只被归一化存入内部变量，从未参与 Scene 构建。｜rootCause: 无 Semantic Pipeline（GAP-002）+ 构建逻辑与 preset 数据脱钩（GAP-007）｜impact: 对外承诺的语义可调能力实际无效，属能力虚报｜resolutionStrategy: redesign + migrate｜workPackageIds: **M1-08、M1-09、M1-11、M1-14**
 - 解除条件：`update(config)` 后画面按 config 变化，且由浏览器/离屏像素证据（M3+）与单元断言双重证明。
+- **2026-12-11 进度（外观参数）**：`appearance` 一侧首次做到「声明即生效」——
+  `createGenerativeArt({ appearance })` / `art.update({ appearance })` / `art.resetAppearance()` /
+  CSS 变量 `--ga-color`、`--ga-color-secondary`、`--ga-line-width` / `data-ga-*` 五个入口贯通到
+  `color` + `material` stage 与 legacy 构建路径，并有 `src/scene/appearance-override.test.ts`、
+  `src/core/runtime-appearance.test.ts`、`src/css/parser.test.ts` 单元断言，**并有浏览器侧像素证据**
+  （`docs/baseline/2026-12-09/evidence/M1-appearance/`，可重跑入口 `python storybook/scripts/run-verify.py`
+  的 `appearanceProbe` 六对全「改变」；线宽四步墨迹像素单调递增）。语义参数的其余字段
+  （geometry / field / composition / motion）仍未生效，59 preset 仍走 `switch (presetId)`，
+  故本条维持 `in-progress`；「像素证据双重证明」这一解除条件在 **appearance 一侧已满足**，
+  在语义一侧仍未满足。
 
 #### GAP-002 — 不存在 Semantic Pipeline（Stage / DAG / 增量 / 取消 / 缓存）
 
@@ -188,6 +198,24 @@
 - evidenceIds: `api-audit.md` §1 #7；`module-inventory.md` §preset 行（跨目录出边 5 个）｜等级 **E2**
 - description: 60 个 preset 的声明字段与 60 个硬编码构建器是两套并行真相。｜rootCause: 历史实现先写构建器后补 Schema｜impact: 新增 preset 需三处同步（RSK-IMP-019，Critical）｜resolutionStrategy: redesign｜workPackageIds: **M1-16、M2-01**
 - 解除条件：删除 `switch (presetId)`，preset 成为唯一输入；C-3 基线测试保持 60/60 通过。
+- **2026-12-11 追加证据（`config.appearance` 接线）**：外观参数（`color` / `colorSecondary` / `lineWidth` /
+  `blendMode`）的五个生效入口已交付（见 GAP-001 进度）。第一批只实现「用户 `appearance` → 内置默认值」
+  两级，并把中间的 `PresetSchema.material` 一级登记为**刻意未接**；**第二批经用户批准「现在就全量接入」
+  之后该偏离已闭合** —— `src/preset/material-appearance.ts` 的 `resolveAppearance` 由 `runtime.ts` 的
+  `rebuild()` 单点解析，pipeline 与 legacy 两条路径同源。一手实测：`src/preset/built-in.ts` 的 **60/60**
+  个 preset 均声明 `material: { color, opacity, blendMode }`（FLOW `:33-45` 为 `#4488cc` / `0.6` /
+  `normal`；AURORA `:89-101` 为 `#44cc88` / `0.5` / `screen`），其中 `color` 与 `blendMode` 现已进入
+  Scene 构建，浏览器侧落笔参数实测与声明值**逐字符相同**（证据
+  `docs/baseline/2026-12-09/evidence/M1-preset-material/`，可重跑入口
+  `python storybook/scripts/run-verify.py` 的「`preset.material` 落笔样式」段）。
+- **代价（如实登记）**：默认渲染全量改变 —— `material.color` 覆盖 color 层的 `hsl(210, 70%, …)` 派生色，
+  `material.blendMode` 覆盖 stage 默认值（flow 实测由 `'screen'` 变 `'normal'`）；因此
+  `tests/visual/golden/canvas2d/dpr1/` 的三张 golden **已陈旧**（本批只登记不重生成，覆盖 golden 需审批）。
+  另因 60/60 preset 无一声明 `color.secondary`，legacy 路径的 `colorEnd` 被抹平为单色。
+- **未闭合部分**：`material.opacity` / `gradient` / `glow` / `blur` / `grain` / `noise` / `depth`
+  仍只声明未消费（appearance 通道无对应字段，**刻意不投影**以免静默加宽公共契约）；
+  `switch (presetId)` 亦未删除。故本条状态维持 `identified`，口径与 `docs/API_REFERENCE.md`
+  「Appearance Controls」节一致（该节引用本条，必须同步）。
 
 #### GAP-008 — 目标六层缺 Pattern / Layout / Color（Field / Composition 归属未定）
 
@@ -683,7 +711,10 @@
 
 - category: Documentation Drift｜severity: Medium｜priority: P1｜status: identified
 - targetElements: 每个生产目录可映射到至少一份规范（GAQ-13-02 §11.1）
-- actualElements: `css/` 3 文件（行数以 E-1 派生为准，现 230；parser + responsive）在 `evidence/F-2/derived/spec-index.json` 的 109 个 GAQ  编号中**找不到对应条目**
+- actualElements: `css/` 3 文件（parser + responsive + index；行数以 E-1 派生为准，现 321，
+  2026-12-11 因 `appearance` 接线在 `css/parser.ts` 新增 `--ga-*` 映射而由 230 增长，
+  行数须注明刷新日期的口径见 GAP-056）在
+  `evidence/F-2/derived/spec-index.json` 的 109 个 GAQ 编号中**找不到对应条目**
 - affectedPackages: `src/css`｜affectedSpecifications: 无（缺口本身）；邻近 GAQ-01-04、GAQ-08-14｜owner: 文档负责人
 - evidenceIds: `module-inventory.md` §GAP-051（含逐目录 GAQ 映射表）；`evidence/F-2/derived/spec-index.json`｜等级 **E2**
 - description: 属「未被规范覆盖的实现自由区」——改它不会违反任何规范，也不会被任何规范约束。｜rootCause: 实现先于规范补齐｜impact: M1 的 CSS 变量接入点（M1-11 要求预留）缺少契约依据｜resolutionStrategy: remediate｜workPackageIds: **ADR-IMP-009 → M1-11**
@@ -708,6 +739,13 @@
 - evidenceIds: `evidence/E-3/derived/public-api.json`（`capabilityMarkers` 字段）；`evidence/tools/scan-public-api.mjs`（可复现）；`public-api-inventory.md` §4｜等级 **E3**
 - description: B-7 只完成 Runtime 能力声明的 4 处校正，其余 372 个符号无任何稳定性标注。｜rootCause: 历史上无标注约定｜impact: **M1 收窄导出面缺少可审计的声明依据**（无标注即无法区分「可删」与「承诺中」）｜resolutionStrategy: remediate｜workPackageIds: **M1-01、M1-02 前置**
 - 解除条件：`api-audit.md` §2 分级表的每一级在代码注释中可枚举（脚本可校验数量）。
+- **2026-12-11 复核（`config.appearance` 接线批次）**：标题里的 **376 / 0** 是 M0 快照，**早在本批之前就已失真**——
+  以 `git show HEAD:` 取上一版 `evidence/E-3/derived/public-api.json` 可比对：HEAD 侧 `entries['.']` 已是
+  `total 592`（`value 416 / type 175 / both 1`）、`capabilityMarkers = {@deprecated: 2, @experimental: 4, @internal: 0}`。
+  本批新增 6 个向后兼容导出后为 **`total 598`（`value 420 / type 177 / both 1`）**，markers **2 / 4 / 0 未变**
+  （新增符号一律未标稳定性等级，故覆盖率进一步下降：`4 / 598 ≈ 0.67%`，`@internal` 仍为 0）。
+  即本条的失真属 **GAP-056** 登记的「手写基线常量」同类，不由本批引入也不由本批修数掩盖——
+  复算命令：`node docs/baseline/2026-12-09/evidence/tools/scan-public-api.mjs`。
 
 ### 2.5 F-6 ADR 建档期间新增（GAP-054）
 

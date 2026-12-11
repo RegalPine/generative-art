@@ -28,6 +28,7 @@ export type {
   GenerativeArt,
   GenerativeArtConfig,
   SemanticArtConfig,
+  AppearanceConfig,
   Viewport,
   Scene,
   SceneLayer,
@@ -213,6 +214,7 @@ export type {
 export {
   parseHexColor,
   parseCSSColor,
+  isParseableCSSColor,
   rgbToOKLab,
   okLabToRGB,
   okLabToCSS,
@@ -333,11 +335,14 @@ export {
 } from './preset/migration'
 
 // ─── CSS ─────────────────────────────────────────────────────────────────────
+// `APPEARANCE_VARIABLES` is split out of `CSS_VARIABLES` because the two groups parse differently:
+// a host writing a control panel must not clamp `--ga-color` / `--ga-line-width` to [0, 1].
 export {
   parseCSSVariables,
   createCSSObserver,
   semanticToCSSVariables,
   CSS_VARIABLES,
+  APPEARANCE_VARIABLES,
 } from './css/parser'
 export {
   createResponsiveManager,
@@ -696,10 +701,20 @@ export type { PresetRepository } from './marketplace/repository'
 // Minimal curated public surface for the Semantic Pipeline. Per-layer
 // `create*Stage` factories and `*StageInput` stay in their directory barrels
 // (internal wiring), deliberately not re-exported here.
-export { normalizeSemantic, deriveStageSeed, PipelineError } from './domain'
+// `normalizeAppearance` / `DEFAULT_APPEARANCE` sit next to `normalizeSemantic`
+// because they are the two halves of one idea: the eight intent knobs, and the
+// appearance knobs (color / line width / blend) those knobs cannot express.
+export {
+  normalizeSemantic,
+  normalizeAppearance,
+  DEFAULT_APPEARANCE,
+  deriveStageSeed,
+  PipelineError,
+} from './domain'
 export { createSemanticPipeline } from './pipeline'
 export type {
   SemanticParameters,
+  AppearanceParameters,
   SemanticLayerId,
   StageContext,
   StageResult,

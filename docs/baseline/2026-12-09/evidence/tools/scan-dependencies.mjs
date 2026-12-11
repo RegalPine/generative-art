@@ -18,13 +18,20 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
+import url from 'node:url'
 
 const SRC = 'src'
-const HERE = path.dirname(new URL(import.meta.url).pathname)
+// 必须用 fileURLToPath：`new URL(...).pathname` 在 Windows 上带出盘符前导斜杠
+// （`/F:/…`），下一行 path.resolve 就拼出 `F:\F:\…`，process.chdir 直接 ENOENT——
+// 本脚本因此在 Windows 上完全跑不起来，而 CI 的「派生证据必须新鲜」门禁依赖它。
+const HERE = path.dirname(url.fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '../../../../..')
 const EVIDENCE = path.resolve(HERE, '..')
 const OUT_E1 = path.join(EVIDENCE, 'E-1', 'derived')
 const OUT_E2 = path.join(EVIDENCE, 'E-2', 'derived')
+
+/** 写进 JSON 的路径一律 POSIX 分隔符，使派生证据与采集平台无关（同 scan-public-api.mjs） */
+const toPosix = (p) => p.split(path.sep).join('/')
 
 /* 本脚本内一切路径都是「仓库根相对」口径（`src/...` 直接作为 JSON 里的节点名），
  * 因此必须与调用方的 cwd 解耦，否则在 CI 的其它工作目录里会静默扫到别的东西。 */
@@ -46,14 +53,16 @@ function productionFiles(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name)
     if (entry.isDirectory()) productionFiles(full, out)
-    else if (entry.isFile() && full.endsWith('.ts') && !isTest(full)) out.push(full)
+    else if (entry.isFile() && full.endsWith('.ts') && !isTest(full)) out.push(toPosix(full))
   }
   return out
 }
 
 const files = productionFiles(SRC).sort()
+// 分隔符两种都要认：入参既可能来自 productionFiles（已规范化为 `/`），
+// 也可能来自 `path.relative`（平台原生），此处只取目录段，不参与写出。
 const nodeOf = (rel) => {
-  const parts = rel.split(path.sep)
+  const parts = rel.split(/[\\/]/)
   return parts.length <= 2 ? '.' : parts[1]
 }
 const countLines = (text) => text.split('\n').length - 1

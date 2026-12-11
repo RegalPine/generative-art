@@ -115,6 +115,7 @@ const art = createGenerativeArt({
   preset: 'flow',                            // 内置 60 个 id，见「预设画廊」
   seed: 20261211,                            // 同 seed + 同参数 = 同图
   semantic: { density: 0.6, energy: 0.4, complexity: 0.5 },
+  appearance: { color: '#ff6b35', colorSecondary: '#12b886', lineWidth: 3 },
   renderer: 'auto',                          // 当前一律解析为 Canvas2D
   animated: true,
   maxDpr: 2,
@@ -122,6 +123,8 @@ const art = createGenerativeArt({
 
 art.start()
 art.update({ density: 0.8 })   // 原子提交；flow 系 preset 会事务化重建场景
+art.update({ appearance: { lineWidth: 8 } })  // 按字段合并，color 覆盖仍然生效
+art.resetAppearance()          // 丢掉全部外观覆盖，回到 preset 自带外观
 art.setPreset('aurora')        // 未注册的 id 抛 PipelineError(PRESET_NOT_FOUND)
 art.pause()
 art.resume()
@@ -137,6 +140,25 @@ depth · rhythm · turbulence · focus
 取值 0–1；normalizeSemantic 会 clamp01 并补默认值 0.5。
 它们经 src/domain → src/pipeline 的五段 stage 链影响画面，
 不是「透传的装饰字段」（GAP-001 已消除）。`,
+      },
+      {
+        heading: '外观参数（语义旋钮表达不了的那部分）',
+        body: `appearance: {
+  color,           // 线条主色，任意 CSS 颜色；不给 = 用 preset 自己的配色
+  colorSecondary,  // 色带第二色，仅与 color 同时给出才做 OKLab 渐变
+  lineWidth,       // 线宽 DIP，clamp 到 [0.1, 512]；非有限值被丢弃
+  blendMode,       // BlendMode 联合类型，写错编译期就报错
+}
+
+每个字段都是「覆盖」而不是「默认值」：不传 = 画面与没有 appearance 字段时逐像素一致。
+生效位置分两条路 ——
+· pipeline 路径（flow）：在 color/material stage 内折叠，因此进入 StageResult 的哈希与缓存；
+· legacy 路径（其余 59 个 preset）：在 runtime 提交场景时按命令覆盖
+  （src/scene/appearance-override.ts），且 lineWidth 只作用于 curve/line，
+  不会把 filled-curve 的色带宽或 points 的点半径一起改掉。
+
+CSS 侧：--ga-color / --ga-color-secondary / --ga-line-width（以及 data-ga-color 等
+data 属性，见 autoInit）。这三个变量**不**走 0–1 归一化；--ga-blend-mode 故意不存在。`,
       },
       {
         heading: '内置 preset 的权威来源',

@@ -17,6 +17,12 @@ import sys
 import pathlib
 import collections
 
+# 输出全是给人/CI 看的日志，不参与产物计算。Windows 控制台默认 cp936，日志里的
+# ✓ 会直接 UnicodeEncodeError —— 且崩在 OUT.write_text 之后，等于产物已正确却返回
+# 非零退出码，让 `derived evidence must be up to date` 这一步在 Windows 上必然误红。
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 ROOT = pathlib.Path(__file__).resolve().parents[5]
 SRC = ROOT / "docs/registers/architecture-gaps.md"
 OUT = ROOT / "docs/registers/migration-backlog.md"

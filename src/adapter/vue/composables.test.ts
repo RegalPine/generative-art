@@ -58,6 +58,7 @@ function fakeEngine(): CallLog {
     update: (config: Partial<SemanticArtConfig>) =>
       void calls.push(`update:${String(config.density)}`),
     setPreset: (id: string) => void calls.push(`preset:${id}`),
+    resetAppearance: () => void calls.push('resetAppearance'),
     destroy: () => void calls.push('destroy'),
   }
 }

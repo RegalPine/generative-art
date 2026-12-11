@@ -26,6 +26,9 @@ const REPO = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '../
 const ENTRIES = { '.': 'src/index.ts', './auto': 'src/auto.ts' }
 const OUT = path.join(REPO, 'docs/baseline/2026-12-09/evidence/E-3/derived/public-api.json')
 
+/** 仓库内所有写进 JSON 的路径都以 `/` 为准，使采集结果与运行平台无关 */
+const toPosix = (p) => p.split(path.sep).join('/')
+
 /** TS Compiler API 中不在公开 d.ts 的方法，按最小结构化接口使用 */
 const enumerate = (relEntry) => {
   const file = path.join(REPO, relEntry)
@@ -75,7 +78,10 @@ const enumerate = (relEntry) => {
       name: raw.getName(),
       flagBits: flags,
       category: isValue && isType ? 'both' : isValue ? 'value' : isType ? 'type' : 'other',
-      declaredIn: decl ? path.relative(REPO, decl.getSourceFile().fileName) : null,
+      // 统一成 POSIX 分隔符：`path.relative` 在 Windows 上给出 `src\core\types.ts`，
+      // 而本文件是**提交进仓库的派生证据**，CI 的门禁是「重跑后 git diff 必须为空」——
+      // 保留平台分隔符会让任何 Windows 上的重跑把整份清单判为过期（与采集结果无关）。
+      declaredIn: decl ? toPosix(path.relative(REPO, decl.getSourceFile().fileName)) : null,
     }
   })
 }

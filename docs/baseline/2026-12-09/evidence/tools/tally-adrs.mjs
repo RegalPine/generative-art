@@ -153,7 +153,7 @@ for (const f of files) {
 }
 
 console.log('=== F-6 ADR 结构校验 ===')
-console.log(`ADR 文件数=${files.length}（期望 16：ADR-IMP-009..024）`)
+console.log(`ADR 文件数=${files.length}（M0 交付 16：ADR-IMP-009..024；其后为 M1+ 续号）`)
 console.log(`完全合规=${okCount}/${files.length}`)
 console.log(`违规项数=${problems.length}`)
 if (problems.length) {
@@ -164,10 +164,17 @@ console.log('--- 逐份明细 ---')
 console.log(info.join('\n'))
 
 // 编号连续性检查
+// ⚠ 上界原先**硬编码为 024**（= M0 交付集），后果是 M0 之后新增的任何 ADR 都被判
+// 「编号不连续」→ RESULT: FAIL —— 等于用校验器把 ADR 集永久冻结在 M0，续号必须同时改校验器。
+// 现改为按实际最大编号推导区间：**缺口检测能力不变**（009..max 少一个号照样 NO），
+// 只是不再拒绝合法续号。触发批次见 ADR-IMP-025 §8。
 const nums = files.map((f) => Number(f.match(/ADR-IMP-(\d{3})/)[1])).sort((a, b) => a - b)
+const max = nums.length > 0 ? nums[nums.length - 1] : 8
 const expect = []
-for (let n = 9; n <= 24; n += 1) expect.push(n)
+for (let n = 9; n <= max; n += 1) expect.push(n)
 const same = nums.length === expect.length && nums.every((v, i) => v === expect[i])
-console.log(`编号连续 009..024 = ${same ? 'YES' : 'NO -> ' + nums.join(',')}`)
+console.log(
+  `编号连续 009..${String(max).padStart(3, '0')} = ${same ? 'YES' : 'NO -> ' + nums.join(',')}`,
+)
 console.log(problems.length === 0 && same ? 'RESULT: PASS' : 'RESULT: FAIL')
 process.exit(problems.length === 0 && same ? 0 : 1)

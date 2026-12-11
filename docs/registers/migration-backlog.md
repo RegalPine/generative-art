@@ -173,7 +173,7 @@ RESULT: PASS
 | GAP-001 | 六层语义与 Runtime 未贯通，语义参数不生效。 | Critical / P0 | M1-08、M1-09、M1-11、M1-14。 | GAP-002、GAP-007 | update(config) 后画面按 config 变化，且由浏览器/离屏像素证据（M3+）与单元断言双重证明。 | L |
 | GAP-002 | 不存在 Semantic Pipeline。 | Critical / P0 | M1-08、M1-09、M1-14。 | — | 存在可单测的 Stage 接口 + 至少一条真实链路走通并有 benchmark 对比。 | L |
 | GAP-006 | setPreset() 空实现。 | High / P0 | M1-13（依赖 M1-09、M1-10、M1-11）。 | GAP-001 | 切换后场景实际变化，或按 GAQ-00-01 §3.5 改为显式抛 NotImplemented（M0 禁止改行为 → F-1「setPreset 实现」条目）。 | M |
-| GAP-007 | Preset Schema 未被运行时消费。 | High / P0 | M1-16、M2-01。 | — | 删除 switch (presetId)，preset 成为唯一输入；C-3 基线测试保持 60/60 通过。 | L |
+| GAP-007 | Preset Schema 未被运行时消费。 | High / P0 | M1-16、M2-01。 | GAP-001 | 删除 switch (presetId)，preset 成为唯一输入；C-3 基线测试保持 60/60 通过。 | L |
 | GAP-008 | 目标六层缺 Pattern / Layout / Color。 | High / P0 | ADR-IMP-009（F-6） → M1-03、M1-04、M1-06、M1-07。 | — | ADR-IMP-009 定稿，且 src/ 目录名在 M0/M1 保持不变（计划硬约束）+ 提供映射表。 | L |
 | GAP-025 | 4 份语义模型 + 5 份 renderer 联合 + 2 份 PresetConfig 重复定义。 | High / P0 | M1-01。 | GAP-012 | docs/adr/ADR-IMP-011（领域类型归属）落地 + 重复定义清单归零。 | —（M0 已闭环） |
 | GAP-033 | seed 默认 Date.now()，默认路径不可复现。 | High / P0 | M1-01、M1-11。 | — | 默认 seed 固定（或显式 random 开关），M0 禁止改默认值（F-1「seed 默认值变更」条目）。 | M |
@@ -188,9 +188,9 @@ RESULT: PASS
 | GAP-042 | tsup dts 拆分使发布产物数（14）多于 files 预期且名称不稳定。 | Medium / P1 | M1-02、M8-02。 | — | npm pack --dry-run 清单与 exports 一致且无未声明文件。 | M |
 | GAP-044 | Preset 注册链从不调用校验 + 白名单 12 项 vs 60 preset（52 warning）。 | Medium / P1 | M1-16。 | — | 注册链调用校验且 60/60 无 warning；计划原预期「会报 error」已被实测证伪（0 error / 52 warning）。 | M |
 | GAP-047 | 场景构建函数全为 runtime.ts 私有，无单元级可测入口。 | High / P1 | M1-15。 | — | builder 提为可导出（或内部可注入）单元，并有独立基准指标。 | M |
-| GAP-051 | css/（3 文件，行数以 E-1 派生为准，现 230）在 109 份规范中无对应条目。 | Medium / P1 | ADR-IMP-009 → M1-11。 | — | 为 CSS 变量能力补规范条目，或在 ADR 中确认其归属并写入 docs/specs/KNOWN-ISSUES.md。 | M |
+| GAP-051 | css/（3 文件，行数以 E-1 派生为准，现 321）在 109 份规范中无对应条目。 | Medium / P1 | ADR-IMP-009 → M1-11。 | GAP-056 | 为 CSS 变量能力补规范条目，或在 ADR 中确认其归属并写入 docs/specs/KNOWN-ISSUES.md。 | M |
 | GAP-052 | composition→core/seed、field→core/math 等 VALUE 级下层→主干依赖，部分目录不在守卫范围。 | Medium / P1 | M1-01（随六层定义补守卫）。 | — | 守卫覆盖全部目录且首次运行为 0 error（当前为基线豁免态）。 | M |
-| GAP-053 | 376 导出仅 4 处 @experimental、0 处 @internal/@deprecated（标注覆盖率 1.1%）。 | Medium / P1 | M1-01、M1-02 前置。 | — | api-audit.md §2 分级表的每一级在代码注释中可枚举（脚本可校验数量）。 | M |
+| GAP-053 | 376 导出仅 4 处 @experimental、0 处 @internal/@deprecated（标注覆盖率 1.1%）。 | Medium / P1 | M1-01、M1-02 前置。 | GAP-056 | api-audit.md §2 分级表的每一级在代码注释中可枚举（脚本可校验数量）。 | M |
 | GAP-050 | marketplace/ 176 行仅由 src/index.ts:247 re-export，零生产调用点。 | Medium / P2 | M1-02、M6-07。 | — | 给出 @internal 标注 / 移除 / 真实实现三选一的 ADR 或 WP 结论。 | S |
 | GAP-055 | prettier semi:false 与 ESLint no-extra-semi 互斥，两门禁不可同时绿。 | Low / P2 | M1（与 ESLint flat config 迁移同批接管互斥规则集）。 | — | 互斥规则集由 eslint-config-prettier（或 flat config 等价物）统一提供，no-extra-semi 不再需要手工 off。在此之前，M1+ 每次出现同类冲突都应回到本条追加现场，而不是继续 eslint-disable。 | S |
 | GAP-056 | 治理证据内嵌手写基线常量（条数/行数），格式化或代码增长即失真。 | Low / P2 | M1（随派生链重建：登记册定量结论改为脚本生成或加基线对照行）。 | GAP-055 | 登记册的定量结论具备可重算路径（脚本或 CI 步骤输出与文件内容比对），且任何以「行数」为口径的指标都注明锚点 commit。在此之前，M1+ 的代码量变化都应视为口径漂移而非结论变化。 | S |

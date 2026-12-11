@@ -1,0 +1,53 @@
+外观批次浏览器侧取证摘录（由 storybook/scripts/run-verify.py 生成后另存）
+生成命令：npm run storybook（dev server 需在跑）→ python storybook/scripts/run-verify.py
+另存命令：python docs/baseline/2026-12-09/evidence/M1-appearance/save-excerpt.py（即本脚本）
+原始报告：storybook/.verify-report.txt（gitignored，可重跑）
+口径：32×32 网格采样的 lit 计数与平均色；成对 iframe 在同一同步块取值（压掉动画相位）。
+注：报告中「引擎未出图的空白格: 入门-最小接入--static-frame」是 animated:false 的刻意演示格，非缺陷。
+
+index.json HTTP 200 / story 73 条 / docs 页 5 条
+分组: 入门-最小接入 = 5 | 入门-交互沙盘 = 3 | 集成方式-web-component = 3 | 集成方式-声明式入口 = 4 | 性能与判定-档位与压力 = 3 | 预设画廊-基础曲线 = 8 | 预设画廊-参数曲线 = 7 | 预设画廊-调制函数 = 4 | 预设画廊-自然形态 = 3 | 预设画廊-分形曲线 = 7 | 预设画廊-拓扑曲线 = 5 | 预设画廊-经典曲线 = 6 | 预设画廊-摆线变体 = 3 | 预设画廊-特殊曲线 = 3 | 预设画廊-优美曲线 = 3 | 预设画廊-物理曲线 = 2 | 预设画廊-扩展曲线 = 3 | 预设画廊-艺术曲线 = 3 | 预设画廊-螺线族 = 3
+
+── seed 敏感性（同一条 story 并排两个 iframe：seed=20261211 vs seed=7）──
+   口径：两份指纹在同一同步块里取，以压掉动画相位差（分开采会把噪声当结论）。权威证据仍是「入门-最小接入--seed-determinism」的同页并排格与 src/determinism.test.ts，
+   本节只作全库趋势参考。⚠ 跨次重跑时带动画格的左侧哈希会变（实测 flow 基线格 e99b79a8 → 99ddb9a1，静态的 hilbert / organic 稳定），故本节的哈希只能同次内成对读，不可抄成回归基线。
+[预设画廊-分形曲线--hilbert] 2d076431 -> 2d076431  逐像素相同（该 preset 不吃 seed）
+[预设画廊-基础曲线--flow] 99ddb9a1 -> 51a90c6c  改变（该 preset 吃 seed）
+[预设画廊-基础曲线--organic] bd58bebb -> bd58bebb  逐像素相同（该 preset 不吃 seed）
+[预设画廊-基础曲线--aurora] e33f5eda -> 85f9b139  改变（该 preset 吃 seed）
+
+── 外观通道（只差 appearance args 的两个 iframe，同块取指纹）──
+   口径：mean = 32×32 网格里 lit 点的平均色（判颜色），lit = 墨迹采样数（判线宽覆盖）。成对给「基线 vs 覆盖」，所以「控件没进引擎」与「进了引擎但画面没变」分得开。
+[主色] 入门-交互沙盘--playground
+    args: (默认) -> appearanceColor:#ff6b35
+    mean: 45,135,215 -> 255,97,39   lit: 532 -> 532   改变
+[线宽] 入门-交互沙盘--playground
+    args: (默认) -> appearanceLineWidth:8
+    mean: 45,135,215 -> 51,141,218   lit: 532 -> 659   改变
+[第二色参与 OKLab 渐变] 入门-交互沙盘--playground
+    args: appearanceColor:#ff6b35 -> appearanceColor:#ff6b35;appearanceColorSecondary:#12b886
+    mean: 255,97,39 -> 168,144,86   lit: 532 -> 532   改变
+[blendMode] 入门-交互沙盘--playground
+    args: (默认) -> appearanceBlendMode:multiply
+    mean: 45,135,215 -> 44,133,215   lit: 532 -> 532   改变
+[非 hex 颜色（rgb）] 入门-交互沙盘--playground
+    args: appearanceColor:#ff6b35 -> appearanceColor:rgb(255,0,0)
+    mean: 255,97,39 -> 255,0,0   lit: 532 -> 532   改变
+[legacy 路径覆盖] 预设画廊-基础曲线--aurora
+    args: (默认) -> appearanceColor:#ff6b35;appearanceLineWidth:6
+    mean: 73,191,118 -> 255,102,52   lit: 920 -> 920   改变
+
+── 声明式入口（story 自己写死变量值，没有对照格 → 只能做绝对断言）──
+   口径：主色看 mean（lit 采样的平均色离 #ff6b35 的曼哈顿距离 < 60 判「橙」）；hit = 与目标色距离 < 45 的采样数，[orange, green] 依次是 #ff6b35 / #12b886。**ratio 只在双色渐变下才有意义**：默认第二色也在画，所以橙占五成上下是预期内的，别把 42% 读成「没生效」——判颜色用 mean，判线宽覆盖用 lit。
+   预期：--css-variables 格该橙（继承 --ga-color），--auto-init 第二格该橙（data-ga-color），第一格（flow，只写 density/energy）该保持 preset 默认蓝。declared / --ga-color 是这一格的「因」，text 是页面回显的 parseCSSVariables() / autoInit() 原文，于是「CSS 解出的配置」和「像素结果」对得上。
+   ⚠ `state=unmanaged` 是**装置**标记，不是引擎没接管：`data-ga-state` 由 `_art.ts` 的绑定器写，而这两条 story 自己建 DOM 直接调 autoInit()/createGenerativeArt()，所以没有该属性。接管是否成功看 text 里的实例数（期望 2）与像素结果。
+[集成方式-声明式入口--css-variables] canvas=1
+    主色=橙（mean=255,100,32 距橙 28）  lit=603/1024 hit[orange]=253（42%）hit[green]=0
+    因: data-ga-color=- data-ga-line-width=- --ga-color=#ff6b35  state=unmanaged
+    text: 'CSS 变量驱动\n\nparseCSSVariables() → {"density":0.85,"complexity":0.3,"energy":0.2,"softness":0.9,"depth":0.7,"rhythm":0.4,"turbulence":0.15,"focus":0.6,"appearance":{"color":"#ff6b35","lineWidth":2.4}}\n\n--ga-density: 0.85;\n--ga-complexity: 0.3;\n--ga-energy: 0.2;\n--ga-softness: 0.9;\n--ga-depth: 0.7;\n--ga-rhythm: 0.4;\n--ga-turbulence: 0.15;\n--ga-focus: 0.6;\n--ga-color: #ff6b35;\n--ga-line-width: 2.4'
+[集成方式-声明式入口--auto-init] canvas=2
+    主色≠橙（mean=48,138,222 距橙 407）  lit=743/1024 hit[orange]=0（0%）hit[green]=0
+    因: data-ga-color=- data-ga-line-width=- --ga-color=-  state=unmanaged
+    主色=橙（mean=255,102,51 距橙 7）  lit=895/1024 hit[orange]=562（63%）hit[green]=0
+    因: data-ga-color=#ff6b35 data-ga-line-width=3 --ga-color=-  state=unmanaged
+    text: '<canvas data-generative-art="flow">\n<canvas data-generative-art="aurora">\n\nautoInit(): 2 个实例（期望 2）'
