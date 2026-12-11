@@ -1,0 +1,21 @@
+{
+  "name": "@regalpine/generative-art-storybook",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "description": "Preset / API showcase workbench (isolated sub-package; NOT part of the published package or root devDependencies).",
+  "//": "Deps are isolated here for the same reason as the tests/ sub-package: src/extension/m6.conformance.test.ts:319 freezes root devDependencies at 9 items (M6 ruling 1「零新依赖」, see docs/testing/TEST_ARCHITECTURE.md §2 and docs/testing/QUARANTINE.md §3). Adding storybook to the root manifest would turn the blocking `test` gate red, so this workbench owns its own node_modules and never enters the root lockfile or the publish manifest. Storybook versions below are exact pins rather than carets: @storybook/html-vite@11.0.4 declares peer storybook@^11.0.4 while the highest published `storybook` is 11.0.3, so a caret range fails ERESOLVE.",
+  "scripts": {
+    "dev": "storybook dev -p 6006",
+    "dev:ci": "storybook dev -p 6006 --ci --quiet --no-version-updates",
+    "build": "storybook build -o storybook-static"
+  },
+  "devDependencies": {
+    "@storybook/addon-docs": "11.0.3",
+    "@storybook/html": "11.0.3",
+    "@storybook/html-vite": "11.0.3",
+    "@types/node": "^24.19.5",
+    "storybook": "11.0.3",
+    "vite": "^8.4.2"
+  }
+}

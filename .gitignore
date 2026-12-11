@@ -23,3 +23,15 @@ tests/playwright-report/
 tests/browser/.out/
 tests/.out/
 __pycache__/
+
+# Storybook 工作台（独立子包，同 tests/）：node_modules/ 已由上方通配覆盖，
+# .playwright-cli/ 与 *.log 也已在上方全局通配里，此处补齐其余可重生产物：
+# - storybook-static/：`npm run build` 的静态导出，含内联 bundle，入库只会污染 diff。
+# - .verify-*：`python scripts/run-verify.py` 的中间产物与报告，每次采样都变（哈希随帧变化），
+#   不属可追溯证据；要留的结论写进 storybook/README.md。详见该文件「取证」一节。
+storybook/storybook-static/
+storybook/.verify-out.json
+storybook/.verify-raw.txt
+storybook/.verify-stdout.txt
+storybook/.verify-err.txt
+storybook/.verify-report.txt

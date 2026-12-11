@@ -1,0 +1,16 @@
+{
+  "extends": "../tsconfig.json",
+  "//": "仅供编辑器/IDE 与 `npm run typecheck -p .` 使用，不进任何 CI 门禁。root tsconfig 的 include 只有 src/**，rootDir 也钉在 ./src，所以 stories 必须自带一份配置才能解析类型。paths 里的 @engine/* 与 .storybook/main.ts 的 vite alias 必须同义，否则类型对了但运行时解析不到（反之亦然）。",
+  "compilerOptions": {
+    "rootDir": "..",
+    "baseUrl": ".",
+    "types": ["node", "@webgpu/types"],
+    "noEmit": true,
+    "paths": {
+      "@engine/*": ["../src/*"],
+      "@/*": ["../src/*"]
+    }
+  },
+  "include": ["stories/**/*.ts", ".storybook/**/*.ts"],
+  "exclude": ["node_modules", "storybook-static"]
+}

@@ -246,6 +246,20 @@ src/
 └── marketplace/   # Preset Marketplace (Protocol, Loader, Cache)
 ```
 
+## 开发与核验工作台
+
+两个不发布、不进门禁的本地工具，用于在真实浏览器里看引擎输出：
+
+| 入口 | 启动 | 适用 |
+|------|------|------|
+| 单页 demo | 直接打开 `examples/demo.html` | 60 个 preset 的快速目测与参数调节 |
+| Storybook 工作台 | `npm run storybook:install && npm run storybook` | 逐 preset 对照、controls 面板、集成方式（web component / `data-generative-art` / `--ga-*`）、autodocs API 页 |
+
+Storybook 是 `storybook/` 下的**独立子包**（同 `tests/`），原因见
+`src/extension/m6.conformance.test.ts:319` 对 root devDependencies 的冻结裁定；
+它的挂载层、取证口径，以及本工作台实测出的引擎行为（如 `animated: false` 不补第一帧）
+记录在 [storybook/README.md](./storybook/README.md)。
+
 ## License
 
 MIT © RegalPine —— 全文见 [LICENSE](./LICENSE)（M0 / B-3 提交2 落地，此前该文件缺失，见 GAP-018）。
